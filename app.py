@@ -537,16 +537,71 @@ def favicon():
 
 
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+CSS_DIR = os.path.join(BASE_DIR, "css")
+JS_DIR = os.path.join(BASE_DIR, "js")
+
+
+def _safe_subdir(base_dir, filename):
+    """Resolve a file inside base_dir, rejecting traversal / absolute paths."""
+    if not filename or "\x00" in filename or "\\" in filename:
+        return None
+    if filename.startswith("/") or filename.startswith("\\"):
+        return None
+    norm = os.path.normpath(filename)
+    if norm in (".", "..") or norm.startswith(".." + os.sep) or norm == ".." or os.path.isabs(norm):
+        return None
+    base_abs = os.path.abspath(base_dir)
+    full = os.path.abspath(os.path.join(base_abs, norm))
+    if not (full == base_abs or full.startswith(base_abs + os.sep)):
+        return None
+    if not os.path.isfile(full):
+        return None
+    return full
 
 
 @app.get("/assets/<path:filename>")
 def assets_file(filename):
     """Serve the watercolor courtyard illustrations (day / night webp)."""
+    full = _safe_subdir(ASSETS_DIR, filename)
+    if not full:
+        abort(404)
     try:
-        resp = send_from_directory(ASSETS_DIR, filename)
+        resp = send_from_directory(ASSETS_DIR, os.path.relpath(full, ASSETS_DIR))
     except Exception:
         abort(404)
+    if filename.lower().endswith(".webp"):
+        resp.headers["Content-Type"] = "image/webp"
     resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+@app.get("/css/<path:filename>")
+def css_file(filename):
+    """Serve modular CSS (tokens / layout / views); blocks directory traversal."""
+    full = _safe_subdir(CSS_DIR, filename)
+    if not full:
+        abort(404)
+    try:
+        resp = send_from_directory(CSS_DIR, os.path.relpath(full, CSS_DIR))
+    except Exception:
+        abort(404)
+    resp.headers["Content-Type"] = "text/css; charset=utf-8"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.get("/js/<path:filename>")
+def js_file(filename):
+    """Serve native ES modules; blocks directory traversal, correct JS MIME."""
+    full = _safe_subdir(JS_DIR, filename)
+    if not full:
+        abort(404)
+    try:
+        resp = send_from_directory(JS_DIR, os.path.relpath(full, JS_DIR))
+    except Exception:
+        abort(404)
+    resp.headers["Content-Type"] = "text/javascript; charset=utf-8"
+    resp.headers["Cache-Control"] = "no-cache"
     return resp
 
 
