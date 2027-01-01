@@ -45,6 +45,15 @@
   <symbol id="ic-movie" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M8 9h13M8 14.5h13"/></symbol>
   <symbol id="ic-plane" viewBox="0 0 24 24"><path d="M2.5 11.6 L21.4 3.2 L15.6 20.8 L11.2 13.4 Z"/><path d="M11.2 13.4 L21.4 3.2"/></symbol>
   <symbol id="ic-lantern" viewBox="0 0 24 24"><path d="M8.4 3.6c0-1 1.6-1.7 3.6-1.7s3.6.7 3.6 1.7"/><path d="M7.4 4.2C6.2 8.2 5.4 11.4 6.4 15.1c.6 1.9 2.7 3 5.6 3s5-1.1 5.6-3c1-3.7.2-6.9-1-10.9z"/><path d="M9.4 8.8c1.7.9 3.5.9 5.2 0"/><path d="M12 18.1v2.5M10 20.6h4"/></symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6.4" y="5" width="4" height="14" rx="1.5"/><rect x="13.6" y="5" width="4" height="14" rx="1.5"/></symbol>
+  <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M18.4 5.6v12.8L9.6 12z"/><path d="M5.6 5.6v12.8"/></symbol>
+  <symbol id="ic-next" viewBox="0 0 24 24"><path d="M5.6 5.6v12.8L14.4 12z"/><path d="M18.4 5.6v12.8"/></symbol>
+  <symbol id="ic-repeat" viewBox="0 0 24 24"><path d="M4.6 11.2V8.9A2.7 2.7 0 0 1 7.3 6.2H19"/><path d="M16 3.2l3 3-3 3"/><path d="M19.4 12.8v2.3a2.7 2.7 0 0 1-2.7 2.7H5"/><path d="M8 21l-3-3 3-3"/></symbol>
+  <symbol id="ic-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.1c1.5 0 2.8.7 3.6 1.9l2.6 4.2c.8 1.2 2.1 1.9 3.6 1.9H20"/><path d="M4 17h3.1c1.5 0 2.8-.7 3.6-1.9l2.6-4.2c.8-1.2 2.1-1.9 3.6-1.9H20"/><path d="M17.2 4.2L20 7l-2.8 2.8"/><path d="M17.2 14.2L20 17l-2.8 2.8"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20.4 20.4"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
+  <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.6 9.4L12 5l4.4 4.4"/><path d="M4.4 19.6h15.2"/></symbol>
+  <symbol id="ic-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4.2 4.2 0 0 0 5.9 0l2.7-2.7a4.2 4.2 0 0 0-5.9-5.9l-1.5 1.5"/><path d="M13.8 10.2a4.2 4.2 0 0 0-5.9 0l-2.7 2.7a4.2 4.2 0 0 0 5.9 5.9l1.5-1.5"/></symbol>
 </defs></svg>
 
 <div id="app">
@@ -192,16 +201,36 @@
     <header class="view-head has-act">
       <div>
         <h2>草坪幕布 · 票根放映厅</h2>
-        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话。</p>
+        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；也能把 B 站、YouTube 或本地视频直接放进幕布里。</p>
       </div>
       <button type="button" class="lights-btn" id="btnLights" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg><span id="btnLightsLabel">关灯看片</span></button>
     </header>
+    <section class="src-bar" aria-label="常用片源">
+      <div class="src-bar-head">
+        <b><svg class="ic sm" aria-hidden="true"><use href="#ic-link"></use></svg>常用片源</b>
+        <span class="soft tiny">新标签打开，小院的倒计时、气泡和票根还在原地等你</span>
+      </div>
+      <div class="src-pills" id="cinemaSources"></div>
+    </section>
     <div class="screen-stage">
       <div class="screen-cloth" id="dmStage">
-        <span class="screen-badge"><svg class="ic"><use href="#ic-film"></use></svg>草坪幕布 · 飘屏弹幕</span>
+        <span class="screen-badge"><svg class="ic"><use href="#ic-film"></use></svg><b id="screenBadgeText">草坪幕布 · 飘屏弹幕</b></span>
+        <div class="screen-embed" id="screenEmbed" hidden></div>
         <div class="dm-layer" id="dmLayer"></div>
         <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
         <div class="screen-empty" id="dmEmpty">发一条弹幕，让它在幕布上飘过去</div>
+        <button type="button" class="embed-exit" id="embedExit" hidden aria-label="退出内嵌回到弹幕幕布">退出内嵌 ✕</button>
+      </div>
+      <div class="screen-play-bar">
+        <form class="embed-form" id="embedForm" autocomplete="off">
+          <input type="text" id="embedInput" maxlength="400" placeholder="贴 B站 / YouTube 链接或视频直链…" aria-label="幕布播放链接">
+          <button type="submit" class="btn small">在幕布上放</button>
+        </form>
+        <div class="embed-local-row">
+          <button type="button" class="btn tiny ghost" id="embedFileBtn"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>放本地视频</button>
+          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链都行，弹幕和反应气泡照常飘在上面</span>
+          <input type="file" id="embedFile" class="local-file" accept="video/mp4,video/webm,.mp4,.webm,video/*" aria-label="选择本地视频" tabindex="-1">
+        </div>
       </div>
       <div class="react-row" id="reactRow"></div>
       <form class="dm-form" id="dmForm" autocomplete="off">
@@ -266,12 +295,17 @@
   <section class="view" id="view-music" hidden>
     <header class="view-head">
       <h2>树下留声机</h2>
-      <p>一张慢慢转的唱片、五种小院的声音，还有一面点歌留言墙。</p>
+      <p>搜一首你们都喜欢的歌，一起听完整版；也能放自己的本地音频。连不上曲库时，会自己换成 iTunes 30 秒试听。</p>
     </header>
-    <div class="grid2">
+    <div class="grid2 music-main">
       <article class="card vinyl-card">
-        <div class="vinyl-stage">
-          <div class="vinyl" id="vinyl"><div class="vinyl-label"><span class="vl-top">小院</span><i class="vl-hole" aria-hidden="true"></i><span class="vl-bot">留声</span></div></div>
+        <div class="vinyl-stage" id="vinylStage">
+          <div class="vinyl" id="vinyl">
+            <div class="vinyl-label" id="vinylLabel">
+              <span class="vl-top">小院</span><i class="vl-hole" aria-hidden="true"></i><span class="vl-bot">留声</span>
+              <img class="vinyl-cover" id="vinylCover" alt="" decoding="async" hidden>
+            </div>
+          </div>
           <svg class="tonearm" id="tonearm" viewBox="0 0 90 150" aria-hidden="true">
             <circle cx="70" cy="18" r="10" fill="var(--surf-3)" stroke="#5b4132" stroke-width="2.5"/>
             <path d="M70 18 L32 116" stroke="#5b4132" stroke-width="6" stroke-linecap="round"/>
@@ -283,9 +317,19 @@
           <span class="np-artist" id="nowArtist"></span>
           <div id="nowApple" class="apple-row"></div>
         </div>
-        <div class="row" style="justify-content:center">
-          <button class="btn small ghost" id="btnPrev" type="button">上一首</button>
-          <button class="btn small ghost" id="btnNext" type="button">下一首</button>
+        <audio id="yardAudio" class="yard-audio" controls preload="none" hidden aria-label="留声机播放器"></audio>
+        <div class="player-bar" role="group" aria-label="播放控制">
+          <button class="pbt ghost" id="btnPrev" type="button" aria-label="上一首"><svg class="ic" aria-hidden="true"><use href="#ic-prev"></use></svg></button>
+          <button class="pbt main" id="btnPlayToggle" type="button" aria-label="播放"><svg class="ic" id="btnPlayIcon" aria-hidden="true"><use href="#ic-play"></use></svg></button>
+          <button class="pbt ghost" id="btnNext" type="button" aria-label="下一首"><svg class="ic" aria-hidden="true"><use href="#ic-next"></use></svg></button>
+          <button class="mode-btn" id="btnPlayMode" type="button" aria-label="播放模式"><svg class="ic sm" aria-hidden="true"><use href="#ic-repeat"></use></svg><span id="btnPlayModeLabel">列表循环</span></button>
+        </div>
+        <div class="lyrics-panel">
+          <div class="lyrics-head">
+            <b><svg class="ic sm" aria-hidden="true"><use href="#ic-note"></use></svg>滚动歌词</b>
+            <span id="lyricsHint">点一句就能跳过去听</span>
+          </div>
+          <div class="lyrics-box" id="lyricsBox" aria-label="滚动歌词"></div>
         </div>
         <div class="note-box" id="noteBox">
           <div class="note-box-head">
@@ -300,13 +344,49 @@
           <div class="note-chips" id="songNotes"></div>
         </div>
       </article>
-      <article class="card">
-        <h3><svg class="ic"><use href="#ic-rain"></use></svg>白噪音混音台</h3>
-        <p class="soft tiny">全部由浏览器离线合成 · 随手混出今晚的气氛</p>
-        <div id="mixer"></div>
-        <div class="row" style="margin-top:8px"><button class="btn small ghost" id="mixerStop" type="button">全部静音</button></div>
-      </article>
+
+      <div class="music-side">
+        <article class="card search-card" id="searchCard">
+          <div class="sc-head">
+            <h3><svg class="ic"><use href="#ic-search"></use></svg>搜歌 · 一起听</h3>
+            <button type="button" class="src-config-btn" id="btnMusicServer" aria-label="音源设置"><svg class="ic sm" aria-hidden="true"><use href="#ic-gear"></use></svg><span>音源</span></button>
+          </div>
+          <p class="soft tiny sc-sub">先翻 mhub 真曲库听整首，连不上会自动换成 iTunes 30 秒试听，不冷场。</p>
+          <form class="sc-form" id="musicSearchForm" autocomplete="off" role="search">
+            <input type="search" id="musicSearchInput" maxlength="60" placeholder="搜歌名、歌手，比如：晴天 周杰伦" aria-label="搜索歌曲或歌手">
+            <button type="submit" class="btn small" id="musicSearchBtn">搜歌</button>
+          </form>
+          <div class="sc-meta" id="musicSearchMeta" hidden></div>
+          <div class="search-results" id="searchResults"></div>
+          <div class="reco-block" id="recoBlock">
+            <div class="reco-head">
+              <b><svg class="ic sm" aria-hidden="true"><use href="#ic-star"></use></svg>今晚推荐</b>
+              <button type="button" class="btn tiny ghost" id="btnRecoRefresh"><svg class="ic sm" aria-hidden="true"><use href="#ic-refresh"></use></svg>换一批</button>
+            </div>
+            <div class="reco-list" id="recoList"></div>
+          </div>
+        </article>
+
+        <article class="card queue-card" id="queueCard">
+          <div class="q-head">
+            <h3><svg class="ic"><use href="#ic-note"></use></svg>今晚队列 <small id="queueCount">0 首</small></h3>
+            <div class="q-head-acts">
+              <button type="button" class="btn tiny ghost" id="btnImportAudio"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>导入本地音频</button>
+              <button type="button" class="btn tiny ghost" id="btnQueueClear">清空</button>
+            </div>
+          </div>
+          <p class="soft tiny q-sub">队列会记在这台设备上，刷新也不丢；本地音频存在浏览器里，单曲不超过 25MB。</p>
+          <input type="file" id="localAudioFile" class="local-file" accept=".mp3,.m4a,.wav,.flac,.ogg,audio/*" multiple aria-label="选择本地音频文件" tabindex="-1">
+          <div class="queue-list" id="queueList"></div>
+        </article>
+      </div>
     </div>
+    <article class="card" style="margin-top:14px">
+      <h3><svg class="ic"><use href="#ic-rain"></use></svg>白噪音混音台</h3>
+      <p class="soft tiny">全部由浏览器离线合成 · 随手混出今晚的气氛</p>
+      <div id="mixer"></div>
+      <div class="row" style="margin-top:8px"><button class="btn small ghost" id="mixerStop" type="button">全部静音</button></div>
+    </article>
     <article class="card sleep-card" id="sleepCard">
       <h3><svg class="ic"><use href="#ic-leaf"></use></svg>助眠小屋 · 同频深呼吸</h3>
       <div class="sleep-grid">
@@ -335,7 +415,7 @@
             <button type="button" data-min="30" aria-pressed="false">30 分钟</button>
             <button type="button" data-min="60" aria-pressed="false">60 分钟</button>
           </div>
-          <p class="timer-note" id="sleepNote">选一个时间，到点后雨声和试听会慢慢淡出、停下来。</p>
+          <p class="timer-note" id="sleepNote">选一个时间，到点后雨声和音乐都会慢慢淡出、停下来。</p>
         </div>
       </div>
     </article>
