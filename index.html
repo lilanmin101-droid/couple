@@ -648,7 +648,7 @@ h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:.02em
 .icon-btn{background:var(--surf);border:1.5px solid var(--bd);color:var(--txt);box-shadow:0 2px 0 #E7D5CD}
 input[type=text],input[type=date],input[type=number],input[type=url],input[type=search],textarea,select{background:#FFFDFB;border:1.5px solid var(--bd);border-radius:15px;color:var(--txt)}
 input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(214,87,104,.16)}
-input::placeholder,textarea::placeholder{color:#B7A5A7}
+input::placeholder,textarea::placeholder{color:#9A8689}
 input[type=range]::-webkit-slider-runnable-track{background:#F1E1DA}
 input[type=range]::-webkit-slider-thumb{background:var(--accent);border:3px solid #FFFDFB;box-shadow:0 2px 6px rgba(150,52,70,.3)}
 .seg{background:#FFFDFB;border:1.5px solid var(--bd)}
@@ -945,7 +945,235 @@ html[data-rain="1"] .veil-rain{opacity:1}
 .bead-item{background:var(--surf-2);border:1px solid var(--bd);border-radius:16px}
 .jar-sheet-visual{filter:drop-shadow(0 6px 12px rgba(140,80,90,.16))}
 
-@media(prefers-reduced-motion:reduce){.spot-dot::after,.sparkles i,.live-dot,.unread-dot,.proj-glow,.proj-glow::after{animation:none !important}}
+/* ============================================================================
+   v2 craft upgrade: real moon phase · sleep breathing + timer ·
+   wax-sealed open-when letters · theater lights-off · burst reactions ·
+   song timestamp notes · clickable doorplate · button contrast polish
+   ============================================================================ */
+
+/* ---------- contrast polish: crisp warm-rose buttons (white ink >= 4.5:1) ---------- */
+.btn{background:linear-gradient(180deg,#C93F59 0%,#B5304B 100%);color:#fff;box-shadow:0 3px 0 var(--btn-lip),0 9px 18px rgba(160,48,70,.26)}
+.btn.pink{background:linear-gradient(180deg,#C9425A 0%,#A82E48 100%);color:#fff;box-shadow:0 3px 0 var(--btn-lip),0 9px 18px rgba(160,48,70,.26)}
+.btn.ghost{background:var(--surf);color:var(--txt);border:1.5px solid #D9C3BB}
+.dock button[aria-current="page"]{background:linear-gradient(180deg,#C93F59 0%,#B5304B 100%);color:#fff;box-shadow:0 3px 0 rgba(110,30,46,.42),0 7px 16px rgba(160,48,70,.32)}
+.scene-switch button[aria-pressed="true"]{background:#B5304B;color:#fff}
+.seg button[aria-pressed="true"]{background:#B5304B;color:#fff}
+.pill.accent{background:#B5304B;color:#fff}
+.mix-toggle.on{background:#B5304B;color:#fff}
+.sheet-tabs button.on,.fx-preset.on{background:#B5304B;color:#fff}
+.preview-tag{color:#A82E48}
+.game-card .g-tag{color:#A33748}
+.hearts .ic.on{color:#C93F59;fill:#C93F59}
+.heart-btn{color:#8C7378}
+.heart-btn.on{color:#C93F59}
+.heart-btn.on .ic{fill:#C93F59}
+.like-btn{color:#8C7378}
+.like-btn.on{color:#C93F59}
+.like-btn.on .ic{fill:#C93F59}
+.song.double .like-btn{color:#C93F59}
+.star-pick button{color:#8C7378}
+.mail-grid{grid-template-columns:minmax(0,1fr)}
+.mail-grid>*{min-width:0}
+@media(min-width:860px){.mail-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)}}
+#app{padding-bottom:calc(134px + env(safe-area-inset-bottom))}
+.view{padding-bottom:14px}
+
+/* ---------- clickable doorplate title badge ---------- */
+.brand{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .22s var(--spring),box-shadow .2s,background .2s}
+.brand .brand-txt{display:flex;flex-direction:column;min-width:0}
+.brand .brand-hint{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(181,48,75,.12);color:#B5304B;transition:transform .28s var(--spring),background .2s}
+.brand .brand-hint .ic{width:13px;height:13px;stroke-width:2.1}
+.brand:hover .brand-hint{background:rgba(181,48,75,.22);transform:rotate(32deg)}
+.brand:active{transform:scale(.965)}
+
+/* ---------- moon phase pill in courtyard status strip ---------- */
+.moon-strip{display:flex;justify-content:center;margin:10px clamp(12px,3.2vw,26px) 0}
+.moon-strip[hidden]{display:none}
+.moon-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 7px;border-radius:999px;background:linear-gradient(180deg,#2E3768 0%,#202850 100%);color:#FFF3DC;border:1px solid rgba(255,224,160,.36);box-shadow:0 6px 18px rgba(30,34,70,.28),inset 0 1px 0 rgba(255,255,255,.14);font-size:12.5px;font-weight:700;letter-spacing:.03em;transition:transform .22s var(--spring),box-shadow .2s;animation:moonIn .5s var(--spring) both}
+@keyframes moonIn{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+.moon-pill .moon-mini{width:27px;height:27px;flex:none;display:block;filter:drop-shadow(0 0 6px rgba(255,226,160,.5))}
+.moon-pill .moon-mini svg{width:100%;height:100%;display:block}
+.moon-pill .moon-tx{display:inline-flex;align-items:baseline;gap:5px}
+.moon-pill b{font-family:var(--font-display);font-weight:700;font-size:13.5px;color:#FFE9C2;letter-spacing:.05em}
+.moon-pill .moon-pct{font-family:var(--font-num);font-size:11.5px;color:#BFD0FF;font-weight:600}
+.moon-pill .moon-go{font-size:11px;color:#DCD0FF;font-weight:600;opacity:.88;letter-spacing:.02em}
+.moon-pill:hover{box-shadow:0 8px 22px rgba(30,34,70,.36),inset 0 1px 0 rgba(255,255,255,.18)}
+.moon-pill:active{transform:scale(.95);transition-duration:.06s}
+.moon-sheet-visual{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 8px;padding:18px 12px 16px;border-radius:24px;background:radial-gradient(120% 120% at 50% 0%,#2B3466 0%,#1B2247 58%,#121834 100%);color:#F5EDDE;box-shadow:inset 0 0 46px rgba(130,150,226,.2)}
+.moon-sheet-visual .moon-big{width:132px;height:132px;filter:drop-shadow(0 0 24px rgba(255,228,165,.42))}
+.moon-sheet-visual .moon-big svg{width:100%;height:100%;display:block}
+.moon-sheet-visual h3{font-family:var(--font-display);font-size:24px;color:#FFE9C2;letter-spacing:.06em}
+.moon-sheet-visual .moon-meta{font-size:12.5px;color:#C3CBF2;letter-spacing:.02em}
+.moon-quote{margin:10px 0 2px;text-align:center;font-family:var(--font-display);font-size:16px;color:#7A3548;padding:10px 6px;letter-spacing:.04em;background:linear-gradient(90deg,rgba(214,87,104,0),rgba(214,87,104,.10) 50%,rgba(214,87,104,0))}
+.moon-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.moon-fact{background:var(--surf-2);border:1px solid var(--bd);border-radius:16px;padding:10px 12px}
+.moon-fact small{display:block;font-size:11px;color:var(--txt-3);font-weight:700;letter-spacing:.03em;margin-bottom:2px}
+.moon-fact b{font-family:var(--font-display);font-size:15px;color:var(--txt)}
+
+/* ---------- sleep: breathing orb + sleep timer ---------- */
+.sleep-card{margin-top:14px}
+.sleep-card>h3 .ic{color:var(--accent)}
+.sleep-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch}
+@media(min-width:760px){.sleep-grid{grid-template-columns:1.02fr 1fr}}
+.breath-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:14px 12px 16px;border-radius:22px;background:radial-gradient(115% 100% at 50% 0%,#FDF3EC 0%,#FBEAE4 58%,#F7E0DF 100%);border:1px solid #F1D6D2}
+.breath-orb{position:relative;width:200px;height:200px;display:grid;place-items:center;flex:none;--s:.7}
+.breath-orb .halo{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%) scale(var(--s));pointer-events:none}
+.breath-orb .halo.h1{width:174px;height:174px;background:radial-gradient(circle,rgba(214,87,104,.30) 0,rgba(214,87,104,.13) 46%,rgba(214,87,104,0) 70%);opacity:.92}
+.breath-orb .halo.h2{width:196px;height:196px;border:1.5px solid rgba(214,87,104,.30);opacity:.72}
+.breath-orb .halo.h3{width:152px;height:152px;border:1.5px dashed rgba(230,169,107,.62);opacity:.8}
+.breath-orb:not(.on) .halo{animation:breathIdle 5.2s ease-in-out infinite}
+.breath-orb:not(.on) .halo.h2{animation-delay:.4s}
+.breath-orb:not(.on) .halo.h3{animation-delay:.8s}
+@keyframes breathIdle{0%,100%{opacity:.34}50%{opacity:.86}}
+.breath-orb .core{position:relative;width:116px;height:116px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transform:scale(var(--s));transition:transform .08s linear;color:#FFF8F2;background:radial-gradient(circle at 36% 28%,#EE8C9C 0%,#D65768 52%,#B5304B 100%);box-shadow:0 12px 28px rgba(180,60,84,.34),inset 0 2px 6px rgba(255,255,255,.36),inset 0 -8px 14px rgba(120,30,50,.28);z-index:2}
+.breath-orb .core b{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:.1em;line-height:1.1;text-shadow:0 1px 3px rgba(110,26,44,.42);padding-left:.1em}
+.breath-orb .core span{font-family:var(--font-num);font-size:12px;font-weight:700;opacity:.94;white-space:nowrap}
+.breath-orb.idle .core b{font-size:15.5px;letter-spacing:.03em;padding-left:.03em}
+.breath-orb.idle .core span{font-size:11px}
+.breath-steps{display:inline-flex;gap:6px;align-items:center;font-size:11.5px;font-weight:700;color:var(--txt-2)}
+.breath-steps i{font-style:normal;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);background:#FFFDFB;transition:background .25s,color .25s,border-color .25s}
+.breath-steps i.on{background:#B5304B;color:#fff;border-color:transparent}
+.breath-line{font-size:12.5px;color:var(--txt-2);text-align:center;min-height:20px;line-height:1.55;max-width:300px}
+.breath-line b{font-family:var(--font-num);color:#B5304B}
+.timer-box{display:flex;flex-direction:column;gap:10px;padding:14px 14px;border-radius:22px;background:linear-gradient(180deg,#FFFDFB,#FBF1EA);border:1px solid var(--bd)}
+.timer-display{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.timer-k{font-size:11.5px;font-weight:700;color:var(--txt-3);letter-spacing:.04em;margin-bottom:1px}
+.timer-clock{font-family:var(--font-num);font-size:36px;font-weight:700;color:var(--txt);line-height:1.08;letter-spacing:.02em}
+.timer-clock.on{color:#B5304B}
+.timer-note{font-size:12.5px;color:var(--txt-2);min-height:38px;line-height:1.55}
+.sleep-seg{display:flex;flex-wrap:wrap}
+.sleep-seg button{min-height:38px;padding:0 12px;font-size:12.5px}
+
+/* ---------- wax-sealed slow letters ---------- */
+.wax-section{margin-top:14px}
+.wax-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.wax-head>div{min-width:0;flex:1 1 190px}
+.wax-head h3{font-size:17px;display:flex;align-items:center;gap:8px;color:var(--txt);font-family:var(--font-display);margin-bottom:3px;line-height:1.35}
+.wax-head h3 .ic{color:var(--accent);flex:none}
+.wax-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.wax-card{position:relative;min-width:0}
+.env{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;width:100%;min-height:176px;padding:108px 14px 14px;border-radius:18px;background:linear-gradient(180deg,#FFF7EE 0%,#FBE9D9 100%);border:1.5px solid #EBD2BF;box-shadow:0 3px 0 #E8D1C0,0 12px 24px rgba(122,70,86,.12);overflow:hidden;cursor:pointer;color:var(--txt);transition:transform .24s var(--spring),box-shadow .2s,border-color .3s,padding .5s cubic-bezier(.3,.8,.3,1),min-height .5s cubic-bezier(.3,.8,.3,1)}
+.env:hover{transform:translateY(-2px);box-shadow:0 4px 0 #E8D1C0,0 16px 28px rgba(122,70,86,.16)}
+.env:active{transform:translateY(1px) scale(.985)}
+.env .env-flap{position:absolute;left:0;right:0;top:0;height:74px;background:linear-gradient(180deg,#FFFCF6 0%,#FBEEDF 100%);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:1;pointer-events:none;transition:transform .62s cubic-bezier(.3,.8,.3,1),opacity .5s ease;filter:drop-shadow(0 2px 2px rgba(150,100,80,.16))}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:74px;z-index:2;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - .8px),rgba(196,150,124,.42) 50%,transparent calc(50% + .8px));opacity:.75}
+.env-when{position:relative;z-index:2;font-family:var(--font-display);font-size:16.5px;font-weight:700;color:#5A2C3C;letter-spacing:.03em;line-height:1.35}
+.env-when em{font-style:normal;color:#B5304B;padding:0 2px}
+.env-sub{position:relative;z-index:2;font-size:11.5px;color:#8A6C66;font-weight:600;letter-spacing:.02em}
+.env-peek{position:relative;z-index:2;margin-top:4px;font-size:11.5px;font-weight:700;color:#B5304B;opacity:.88;transition:opacity .3s, max-height .4s;max-height:20px;overflow:hidden}
+.env-seal{position:absolute;left:50%;top:74px;width:50px;height:50px;transform:translate(-50%,-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(120,40,50,.34));transition:transform .28s var(--spring)}
+.env-seal svg{width:100%;height:100%;display:block}
+.env:hover .env-seal{transform:translate(-50%,-50%) scale(1.08) rotate(-4deg)}
+.wax-card.open .env{min-height:0;padding:16px 14px 12px;cursor:default;border-color:#E9CBB9}
+.wax-card.open .env:hover{transform:none}
+.wax-card.open .env-flap{transform:rotateX(-156deg) translateY(-6px);opacity:0}
+.wax-card.open .env::before{opacity:0;transition:opacity .3s}
+.wax-card.open .env-seal{animation:sealCrack .62s cubic-bezier(.3,.8,.3,1) forwards}
+@keyframes sealCrack{0%{transform:translate(-50%,-50%) rotate(0deg) scale(1);opacity:1}42%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.26);opacity:1}100%{transform:translate(-50%,-96%) rotate(28deg) scale(.42);opacity:0}}
+.wax-card.open .env-peek{opacity:0;max-height:0;margin-top:0}
+.wax-card.open .env-when{font-size:15px;color:#7A4048}
+.env-letter{max-height:0;opacity:0;overflow:hidden;pointer-events:none;transition:max-height .64s cubic-bezier(.3,.8,.3,1),opacity .4s ease .06s}
+.wax-card.open .env-letter{max-height:760px;opacity:1;pointer-events:auto}
+.letter-paper{position:relative;margin-top:10px;border-radius:16px;padding:16px 16px 13px;background:radial-gradient(125% 90% at 8% 0%,#FFFDF8 0%,#FFF7EC 55%,#FBECDD 100%);border:1px solid #EFD9C6;box-shadow:0 8px 20px rgba(122,70,86,.12),inset 0 1px 0 rgba(255,255,255,.85);transform:translateY(-12px) rotate(-.5deg);transition:transform .55s cubic-bezier(.3,.8,.3,1) .08s}
+.wax-card.open .letter-paper{transform:none}
+.letter-paper .paper-when{font-family:var(--font-display);font-size:13.5px;color:#7A4A4E;letter-spacing:.04em;margin-bottom:8px}
+.letter-paper .paper-when b{color:#B5304B;font-weight:700}
+.paper-body{font-family:var(--font-display);font-weight:500;font-size:15.5px;line-height:1.95;color:#3F2230;white-space:pre-wrap;word-break:break-word;letter-spacing:.02em}
+.paper-sign{margin-top:10px;text-align:right;font-family:var(--font-display);font-size:13.5px;color:#7A4A4E}
+.paper-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.wax-presets{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.wax-chip{min-height:42px;padding:0 14px;border-radius:999px;background:var(--surf-2);border:1.5px solid var(--bd);font-size:13px;font-weight:700;color:var(--txt);transition:transform .22s var(--spring),background .2s,color .2s,border-color .2s}
+.wax-chip.on{background:#B5304B;border-color:transparent;color:#fff;box-shadow:0 3px 8px rgba(160,48,70,.28)}
+.wax-chip:active{transform:scale(.95);transition-duration:.06s}
+.wax-form{display:grid;gap:10px}
+.wax-form textarea{min-height:140px;font-family:var(--font-display);font-size:15.5px;line-height:1.8}
+
+/* ---------- cinema: lights-off theater mode ---------- */
+.view-head.has-act{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.view-head.has-act>div{min-width:0;flex:1 1 200px}
+.lights-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:999px;background:#FFFDFB;border:1.5px solid #D9C3BB;color:var(--txt);font-size:13px;font-weight:700;box-shadow:0 2px 0 #E7D5CD,0 6px 14px rgba(122,70,86,.1);transition:transform .22s var(--spring),background .25s,color .25s,border-color .25s,box-shadow .25s;white-space:nowrap;flex:none}
+.lights-btn .ic{width:17px;height:17px;color:#B5304B;transition:color .25s}
+.lights-btn:active{transform:translateY(2px) scale(.97)}
+.lights-btn[aria-pressed="true"]{background:linear-gradient(180deg,#3B2029,#2A161E);border-color:#6A4350;color:#FFE7C8;box-shadow:0 2px 0 #140a0f,0 0 18px rgba(255,178,104,.25)}
+.lights-btn[aria-pressed="true"] .ic{color:#F6B66B}
+.burst-bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.burst-btn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:999px;background:linear-gradient(180deg,#FFFDFB,#FBF0E8);border:1.5px solid #EBD6CC;color:var(--txt);font-size:13px;font-weight:700;box-shadow:0 3px 0 #EAD5CC,0 6px 14px rgba(122,70,86,.1);transition:transform .22s var(--spring),box-shadow .18s,background .2s;white-space:nowrap}
+.burst-btn .be{font-size:17px;line-height:1}
+.burst-btn:hover{transform:translateY(-1px)}
+.burst-btn:active,.burst-btn.tap{transform:translateY(2px) scale(.94);box-shadow:0 0 0 #EAD5CC;background:#FFF3E6;transition-duration:.06s}
+.burst-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.burst-pop{position:absolute;bottom:-14px;left:var(--x,50%);display:inline-flex;align-items:center;gap:4px;font-size:var(--sz,26px);line-height:1;white-space:nowrap;will-change:transform,opacity;animation:burstRise var(--dur,2.6s) cubic-bezier(.12,.72,.28,1) var(--delay,0s) forwards;text-shadow:0 2px 8px rgba(30,8,18,.55)}
+.burst-pop .bl{font-family:var(--font-display);font-size:12px;font-weight:700;color:#FFF8EC;background:rgba(181,48,75,.9);padding:2px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(40,12,24,.4)}
+@keyframes burstRise{0%{opacity:0;transform:translate(-50%,0) scale(.5) rotate(0deg)}13%{opacity:1;transform:translate(-50%,-14%) scale(1.14) rotate(var(--rot,0deg))}72%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(var(--rise,210px) * -1)) scale(1.02) rotate(var(--rot,0deg))}}
+.screen-cloth{transition:box-shadow .5s ease,transform .5s ease,border-color .5s ease,filter .25s ease}
+.screen-cloth.burst-glow{filter:brightness(1.12)}
+#view-screening, #view-screening .card, #view-screening .btn.ghost, #view-screening .watch-item, #view-screening .ticket{transition:background .5s ease,background-color .5s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease}
+html[data-cinema="off"] body{background:radial-gradient(1100px 520px at 82% -10%,rgba(255,168,92,.18) 0,rgba(255,168,92,0) 60%),radial-gradient(900px 520px at -6% 104%,rgba(196,92,84,.14) 0,rgba(196,92,84,0) 58%),#24141C;color:#FFF1E2}
+html[data-cinema="off"] body::before{opacity:.22}
+html[data-cinema="off"] .dock{background:rgba(42,24,31,.9);border-color:rgba(120,78,86,.55);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,220,190,.08)}
+html[data-cinema="off"] .dock button{color:#D3B3AC}
+#view-screening.lights-off{--surf:#2E1B25;--surf-2:#3A222C;--surf-3:#482B36;--bd:#5A3843;--txt:#FFF3E3;--txt-2:#E4C9BB;--txt-3:#B8989B;--soft:#432632;--shadow:0 14px 34px rgba(0,0,0,.42);--accent:#F4B36C;--btn-lip:rgba(0,0,0,.5);color:#FFF3E3}
+#view-screening.lights-off .card{background:linear-gradient(180deg,#311D27 0%,#28161F 100%);border-color:#553440;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,226,198,.07)}
+#view-screening.lights-off .view-head h2{color:#FFEBD2}
+#view-screening.lights-off .view-head p{color:#E3C7B8}
+#view-screening.lights-off .card>h3{color:#FFEBD2}
+#view-screening.lights-off .card>h3 .ic{color:#F4B36C}
+#view-screening.lights-off .btn.ghost{background:#3A222C;color:#FFEFDD;border-color:#684350;box-shadow:0 2px 0 #1c0f15,0 5px 12px rgba(0,0,0,.3)}
+#view-screening.lights-off .icon-btn{background:#3A222C;color:#FFEFDD;border-color:#684350}
+#view-screening.lights-off input[type=text],#view-screening.lights-off input[type=number],#view-screening.lights-off input[type=url]{background:#23121A;border-color:#5C3A45;color:#FFF3E3}
+#view-screening.lights-off input::placeholder{color:#AC8C8E}
+#view-screening.lights-off .pill{background:#3E2530;border-color:#5E3B46;color:#F2D8CA}
+#view-screening.lights-off .pill.soft{background:#4A2A36;color:#FFE7D4}
+#view-screening.lights-off .pill.accent{background:#C93F59;border-color:transparent;color:#fff}
+#view-screening.lights-off .btn.pink{background:linear-gradient(180deg,#C9425A,#A82E48);color:#fff}
+#view-screening.lights-off .ticket{border-color:#EFA86E;background:linear-gradient(180deg,#3B2029 0%,#2D1720 100%)}
+#view-screening.lights-off .ticket-stub{border-left-color:#EFA86E;color:#E6C8B8}
+#view-screening.lights-off .ticket-stub .ic{color:#F4B36C}
+#view-screening.lights-off .ticket-stub b{color:#FFF1E1}
+#view-screening.lights-off .ticket-note{color:#EACDBD}
+#view-screening.lights-off .empty-note{background:#2C1821;border-color:#5E3B46;color:#E6C7B8}
+#view-screening.lights-off .watch-item{background:#2B1821;border-color:#54333E}
+#view-screening.lights-off .watch-item.tonight{border-color:#F4B36C;box-shadow:0 0 0 2px rgba(244,179,108,.2)}
+#view-screening.lights-off .watch-ico{background:#40252F;color:#F4B36C}
+#view-screening.lights-off .stub{background:linear-gradient(180deg,#3A2029,#2B161E);border-color:#57343F}
+#view-screening.lights-off .stub .stub-meta{color:#E3C5B5}
+#view-screening.lights-off .stub .stub-notes{color:#EAD0C2}
+#view-screening.lights-off .stub .stub-notes b{color:#FFF1E1}
+#view-screening.lights-off .wheel-hub{background:#3B222C;border-color:#5C3A45;color:#F4B36C}
+#view-screening.lights-off .wheel-result{color:#FFEBD6}
+#view-screening.lights-off .sync-clock{color:#FFEED8}
+#view-screening.lights-off .sync-sub{color:#E3C5B5}
+#view-screening.lights-off .react-btn{background:#33202A;border-color:#5C3A45;color:#FFEFDD;box-shadow:0 3px 0 #1c0f15}
+#view-screening.lights-off .react-btn:active{background:#492B37}
+#view-screening.lights-off .burst-btn{background:linear-gradient(180deg,#33202A,#2B1922);border-color:#5C3A45;color:#FFEFDD;box-shadow:0 3px 0 #1c0f15,0 6px 14px rgba(0,0,0,.3)}
+#view-screening.lights-off .burst-btn:active,#view-screening.lights-off .burst-btn.tap{background:#492B37}
+#view-screening.lights-off .soft{color:#E4C9BB}
+#view-screening.lights-off .heart-btn{color:#9C7C82}
+#view-screening.lights-off .heart-btn.on{color:#F28A9A}
+#view-screening.lights-off .hearts .ic.on{color:#F28A9A;fill:#F28A9A}
+#view-screening.lights-off .screen-cloth{border-color:#FBE2BE;box-shadow:0 0 0 1px rgba(255,205,140,.5),0 0 46px rgba(255,176,96,.5),0 16px 36px rgba(0,0,0,.5),inset 0 0 80px rgba(16,4,10,.5);transform:scale(1.012)}
+#view-screening.lights-off .lights-btn{background:linear-gradient(180deg,#3B2029,#2A161E);border-color:#6A4350;color:#FFE7C8;box-shadow:0 2px 0 #140a0f,0 0 18px rgba(255,178,104,.25)}
+#view-screening.lights-off .lights-btn .ic{color:#F6B66B}
+
+/* ---------- song timestamp notes ---------- */
+.note-box{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd);width:100%;display:flex;flex-direction:column;gap:9px}
+.note-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left}
+.note-box-head b{font-family:var(--font-display);font-size:14.5px;color:var(--txt);display:inline-flex;align-items:center;gap:5px}
+.note-box-head b .ic{width:15px;height:15px;color:var(--accent)}
+.note-box-head span{font-size:11.5px;color:var(--txt-3)}
+.note-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note-form .nt-time{width:78px;flex:none;min-height:42px;padding:8px 6px;text-align:center;font-family:var(--font-num);font-size:13px;border-radius:12px;font-weight:600}
+.note-form .nt-text{flex:1 1 150px;min-width:0;min-height:42px;padding:8px 12px;font-size:14px;border-radius:12px}
+.note-form .btn{min-height:42px;padding:0 15px;font-size:13px;flex:none}
+.note-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.note-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 5px 5px 8px;border-radius:13px 13px 13px 4px;background:linear-gradient(180deg,#FFFDF7,#FCF1E2);border:1px solid #EBD8C3;box-shadow:0 2px 6px rgba(122,70,86,.12);color:#3F2230;font-size:13px;line-height:1.4;text-align:left}
+.note-chip .nts{font-family:var(--font-num);font-size:11.5px;font-weight:700;color:#B5304B;background:#FBE3E4;padding:1px 7px;border-radius:999px;flex:none}
+.note-chip .ntx{font-family:var(--font-display);font-weight:600;word-break:break-word;min-width:0}
+.note-chip .nx{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#7E6165;font-size:13px;line-height:1;transition:background .2s,color .2s}
+.note-chip .nx:hover{background:#FAE6E6;color:#B5304B}
+.note-empty{font-size:12.5px;color:var(--txt-3);text-align:left;line-height:1.5}
+
+@media(prefers-reduced-motion:reduce){.spot-dot::after,.sparkles i,.live-dot,.unread-dot,.proj-glow,.proj-glow::after,.moon-pill,.burst-pop,.breath-orb .halo{animation:none !important}}
 
 </style>
 </head>
@@ -1050,10 +1278,13 @@ html[data-rain="1"] .veil-rain{opacity:1}
           <div class="veil veil-rain" aria-hidden="true"></div>
 
           <div class="stage-top">
-            <div class="brand">
-              <h1>猫狗的四季小院</h1>
-              <p id="brandSub">小猫 &amp; 小狗 的四季小院</p>
-            </div>
+            <button type="button" class="brand" id="brandBtn" aria-label="改小院名字和两个人的昵称">
+              <span class="brand-txt">
+                <h1 id="brandTitle">猫狗的四季小院</h1>
+                <p id="brandSub">小猫 &amp; 小狗 的四季小院</p>
+              </span>
+              <span class="brand-hint" aria-hidden="true"><svg class="ic"><use href="#ic-gear"></use></svg></span>
+            </button>
             <div class="scene-switch" id="sceneSwitch" role="group" aria-label="切换小院气氛">
               <button type="button" data-scene="dawn" aria-label="晨曦" title="晨曦"><svg class="ic"><use href="#ic-sunrise"></use></svg></button>
               <button type="button" data-scene="noon" aria-label="晴日" title="晴日"><svg class="ic"><use href="#ic-sun"></use></svg></button>
@@ -1075,6 +1306,9 @@ html[data-rain="1"] .veil-rain{opacity:1}
     </div>
 
     <div class="mode-caption" id="modeCaption"><i></i><span>晴日正好，风也轻轻的 · 点一点院子里的东西</span></div>
+    <div class="moon-strip" id="moonStrip" hidden>
+      <button type="button" class="moon-pill" id="moonPill" aria-label="看看今晚的月亮"></button>
+    </div>
 
     <div class="hero-ribbon" id="heroFoot" aria-label="小院近况">
       <span class="rb-item" id="chipTogether"><span class="rb-k"><svg class="ic"><use href="#ic-heart"></use></svg>在一起</span><span class="rb-v">去手账设纪念日</span></span>
@@ -1108,14 +1342,18 @@ html[data-rain="1"] .veil-rain{opacity:1}
 
   <!-- ====================== 放映 ====================== -->
   <section class="view" id="view-screening" hidden>
-    <header class="view-head">
-      <h2>草坪幕布 · 票根放映厅</h2>
-      <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话。</p>
+    <header class="view-head has-act">
+      <div>
+        <h2>草坪幕布 · 票根放映厅</h2>
+        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话。</p>
+      </div>
+      <button type="button" class="lights-btn" id="btnLights" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg><span id="btnLightsLabel">关灯看片</span></button>
     </header>
     <div class="screen-stage">
       <div class="screen-cloth" id="dmStage">
         <span class="screen-badge"><svg class="ic"><use href="#ic-film"></use></svg>草坪幕布 · 飘屏弹幕</span>
         <div class="dm-layer" id="dmLayer"></div>
+        <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
         <div class="screen-empty" id="dmEmpty">发一条弹幕，让它在幕布上飘过去</div>
       </div>
       <div class="react-row" id="reactRow"></div>
@@ -1123,6 +1361,7 @@ html[data-rain="1"] .veil-rain{opacity:1}
         <input type="text" id="dmInput" maxlength="24" placeholder="写一条飘屏弹幕…">
         <button class="btn" type="submit" id="dmSend">飘上去</button>
       </form>
+      <div class="burst-bar" id="burstBar" role="group" aria-label="一键放映反应"></div>
     </div>
     <div class="grid2">
       <article class="card">
@@ -1201,6 +1440,18 @@ html[data-rain="1"] .veil-rain{opacity:1}
           <button class="btn small ghost" id="btnPrev" type="button">上一首</button>
           <button class="btn small ghost" id="btnNext" type="button">下一首</button>
         </div>
+        <div class="note-box" id="noteBox">
+          <div class="note-box-head">
+            <b><svg class="ic" aria-hidden="true"><use href="#ic-note"></use></svg>此刻小纸条</b>
+            <span>播放时自动取当前时间，也可以自己改</span>
+          </div>
+          <form class="note-form" id="noteForm" autocomplete="off">
+            <input type="text" class="nt-time" id="noteTime" maxlength="6" inputmode="numeric" placeholder="0:00" aria-label="歌曲时间 分:秒">
+            <input type="text" class="nt-text" id="noteText" maxlength="40" placeholder="比如：副歌一响就想到你" aria-label="此刻想说的话">
+            <button type="submit" class="btn small">钉上</button>
+          </form>
+          <div class="note-chips" id="songNotes"></div>
+        </div>
       </article>
       <article class="card">
         <h3><svg class="ic"><use href="#ic-rain"></use></svg>白噪音混音台</h3>
@@ -1209,6 +1460,38 @@ html[data-rain="1"] .veil-rain{opacity:1}
         <div class="row" style="margin-top:8px"><button class="btn small ghost" id="mixerStop" type="button">全部静音</button></div>
       </article>
     </div>
+    <article class="card sleep-card" id="sleepCard">
+      <h3><svg class="ic"><use href="#ic-leaf"></use></svg>助眠小屋 · 同频深呼吸</h3>
+      <div class="sleep-grid">
+        <div class="breath-box">
+          <div class="breath-orb idle" id="breathOrb" role="img" aria-label="呼吸引导光圈">
+            <span class="halo h1" aria-hidden="true"></span>
+            <span class="halo h2" aria-hidden="true"></span>
+            <span class="halo h3" aria-hidden="true"></span>
+            <span class="core"><b id="breathPhase">准备好了吗</b><span id="breathSec">4 · 4 · 4</span></span>
+          </div>
+          <span class="breath-steps" id="breathSteps"><i data-bp="0">吸气 4s</i><i data-bp="1">屏住 4s</i><i data-bp="2">呼气 4s</i></span>
+          <div class="breath-line" id="breathLine">跟着光圈慢慢吸气、屏住、呼气，把肩膀放下来。</div>
+          <button type="button" class="btn small" id="breathBtn">开始深呼吸</button>
+        </div>
+        <div class="timer-box">
+          <div class="timer-display">
+            <div>
+              <div class="timer-k">助眠定时</div>
+              <div class="timer-clock" id="sleepClock">--:--</div>
+            </div>
+            <span class="pill" id="sleepState">不定时</span>
+          </div>
+          <div class="seg sleep-seg" id="sleepSeg" role="group" aria-label="助眠定时时长">
+            <button type="button" data-min="0" aria-pressed="true">不定时</button>
+            <button type="button" data-min="15" aria-pressed="false">15 分钟</button>
+            <button type="button" data-min="30" aria-pressed="false">30 分钟</button>
+            <button type="button" data-min="60" aria-pressed="false">60 分钟</button>
+          </div>
+          <p class="timer-note" id="sleepNote">选一个时间，到点后雨声和试听会慢慢淡出、停下来。</p>
+        </div>
+      </div>
+    </article>
     <article class="card" style="margin-top:14px">
       <h3><svg class="ic"><use href="#ic-note"></use></svg>共同点歌留言墙</h3>
       <div class="song-list" id="songList"></div>
@@ -1292,6 +1575,16 @@ html[data-rain="1"] .veil-rain{opacity:1}
         <p class="soft tiny" id="identityNote"></p>
       </article>
     </div>
+    <article class="card wax-section" id="waxSection">
+      <div class="wax-head">
+        <div>
+          <h3><svg class="ic" aria-hidden="true"><use href="#ic-mail"></use></svg>封蜡慢信 · 当你……时再拆开</h3>
+          <p class="soft tiny">写给某一个时刻的 TA：不急着现在读，等那一刻来了，再拆开蜡封。</p>
+        </div>
+        <button type="button" class="btn small" id="btnNewLetter">写一封慢信</button>
+      </div>
+      <div class="wax-grid" id="waxGrid"></div>
+    </article>
     <article class="card" style="margin-top:14px">
       <h3><svg class="ic"><use href="#ic-clock"></use></svg>往期默契</h3>
       <div id="historyList"></div>
@@ -1937,6 +2230,7 @@ function applyScene(){
   if(cap) cap.textContent = (S.rain ? MODE_CAPTIONS.rain : MODE_CAPTIONS[S.scene]) || MODE_CAPTIONS.noon;
   layoutStage();
   FX.setScene(S.scene, S.rain, ak);
+  try { renderMoon(); } catch(e){}
 }
 function layoutStage(){
   var fit = $('#stageFit'), stage = $('#stage');
@@ -2395,6 +2689,10 @@ function renderBrand(){
   var st = S.data.settings;
   var bs = $('#brandSub');
   if(bs) bs.textContent = nick('a') + ' & ' + nick('b') + ' 的四季小院';
+  var t = yardTitle();
+  var bt = $('#brandTitle');
+  if(bt) bt.textContent = t;
+  try { document.title = t; } catch(e){}
 }
 function renderHeroChips(){
   var st = S.data.settings;
@@ -2494,6 +2792,7 @@ function setView(name){
   if(!name) return;
   var known = ['yard', 'screening', 'music', 'arcade', 'mailbox'];
   if(known.indexOf(name) < 0) return;
+  if(name !== 'screening' && S.cinemaLights){ S.cinemaLights = false; try { applyCinemaLights(); } catch(e){} }
   S.view = name;
   $$('.view').forEach(function(v){ v.hidden = (v.id !== 'view-' + name); });
   $$('#dock button').forEach(function(b){
@@ -2576,6 +2875,9 @@ function renderAll(){
   if(S.activeGame === 'memory') renderMemoryBoard();
   renderSpotExtras();
   renderForfeitCount();
+  try { renderMoon(); } catch(e){}
+  try { renderSealed(); } catch(e){}
+  try { renderSongNotes(); } catch(e){}
 }
 /* ============================================================
    Confirm sheet
@@ -3148,7 +3450,11 @@ function applyMixGains(){
   if(!actx) return;
   Object.keys(mixNodes).forEach(function(id){
     var target = mixOn[id] ? mixVol(id) : 0;
-    try { mixNodes[id].gain.gain.setTargetAtTime(target, actx.currentTime, 0.12); } catch(e){}
+    try {
+      var g = mixNodes[id].gain.gain;
+      g.cancelScheduledValues(actx.currentTime);
+      g.setTargetAtTime(target, actx.currentTime, 0.12);
+    } catch(e){}
   });
 }
 function toggleMix(id){
@@ -3250,10 +3556,12 @@ function renderNowPlaying(){
   S.audioPlaying = false;
   updateVinylVisual();
   clear(appleEl);
+  S.audioEl = null;
   if(!s){
     titleEl.textContent = '—';
     if(artistEl) artistEl.textContent = '';
     appleEl.appendChild(el('p', { class:'soft', text:'留言墙还是空的，点一首歌放上来吧' }));
+    try { syncNoteTimeField(); } catch(e){}
     return;
   }
   titleEl.textContent = s.title;
@@ -3263,15 +3571,26 @@ function renderNowPlaying(){
     var audioSrc = 'preview/apple/us/' + s.trackId + '.m4a';
     if(S.local && APPLE_PREVIEW[s.trackId]) audioSrc = APPLE_PREVIEW[s.trackId];
     var audio = el('audio', { controls: true, preload: 'none', src: audioSrc });
+    S.audioEl = audio;
     audio.addEventListener('play', function(){ S.audioPlaying = true; updateVinylVisual(); });
     audio.addEventListener('pause', function(){ S.audioPlaying = false; updateVinylVisual(); });
     audio.addEventListener('ended', function(){ S.audioPlaying = false; updateVinylVisual(); });
+    audio.addEventListener('timeupdate', function(){
+      try {
+        if(!S.audioEl) return;
+        var elT = $('#noteTime');
+        if(elT && noteTimeAuto && document.activeElement !== elT && !S.audioEl.paused){
+          elT.value = fmtTs(S.audioEl.currentTime);
+        }
+      } catch(e){}
+    });
     appleEl.appendChild(audio);
     appleEl.appendChild(el('a', { href: s.viewUrl, target:'_blank', rel:'noopener', text:'在 Apple Music 听完整版' }));
     appleEl.appendChild(el('small', { text:'Preview provided courtesy of iTunes' }));
   } else {
     appleEl.appendChild(el('p', { class:'soft tiny', style:'text-align:center', text:'这是从留言墙点的歌，小院没有它的试听片段；去你们的音乐 App 里搜来一起听吧 ♪' }));
   }
+  try { syncNoteTimeField(); } catch(e){}
 }
 function stepSong(dir){
   var list = S.data.music.songs;
@@ -3282,8 +3601,11 @@ function stepSong(dir){
   var nidx = (idx + dir + list.length) % list.length;
   S.playingSongId = list[nidx].id;
   nowKey = '';
+  noteTimeAuto = true;
+  var nt0 = $('#noteTime'); if(nt0) nt0.value = '';
   renderNowPlaying();
   renderSongs();
+  renderSongNotes();
 }
 function renderSongs(){
   var box = $('#songList');
@@ -3305,7 +3627,7 @@ function renderSongs(){
     ]);
     var playBtn = el('button', { type:'button', class:'btn tiny' + (isPlaying ? ' ghost' : ''), text: isPlaying ? '在唱机上' : '放上唱机' });
     if(isPlaying) playBtn.disabled = true;
-    playBtn.addEventListener('click', function(){ S.playingSongId = s.id; nowKey = ''; renderNowPlaying(); renderSongs(); });
+    playBtn.addEventListener('click', function(){ S.playingSongId = s.id; nowKey = ''; noteTimeAuto = true; var nt1 = $('#noteTime'); if(nt1) nt1.value = ''; renderNowPlaying(); renderSongs(); renderSongNotes(); });
     metaRow.appendChild(playBtn);
     var main = el('div', { class:'song-main' }, [
       el('b', { text: s.title }),
@@ -4674,6 +4996,617 @@ function renderHistory(){
 }
 
 /* ============================================================
+   v2 craft upgrade: real moon phase, sleep breathing + timer,
+   wax-sealed open-when letters, theater lights-off, burst reactions,
+   song timestamp notes, doorplate settings drawer
+   ============================================================ */
+function escHtml(s){
+  return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ---- real astronomical moon phase (synodic month from known new moon) ---- */
+var SYNODIC = 29.530588853;
+var MOON_EPOCH = Date.UTC(2000, 0, 6, 18, 14, 0);
+function moonInfo(now){
+  var t = (now === undefined ? Date.now() : now);
+  var days = (t - MOON_EPOCH) / 86400000;
+  var age = ((days % SYNODIC) + SYNODIC) % SYNODIC;
+  var frac = age / SYNODIC;
+  var illum = (1 - Math.cos(2 * Math.PI * frac)) / 2;
+  var name;
+  if(frac < 0.02 || frac > 0.98) name = '新月';
+  else if(Math.abs(frac - 0.5) < 0.02) name = '满月';
+  else if(Math.abs(frac - 0.25) < 0.03) name = '上弦月';
+  else if(Math.abs(frac - 0.75) < 0.03) name = '下弦月';
+  else if(frac < 0.25) name = '蛾眉月';
+  else if(frac < 0.5) name = '盈凸月';
+  else if(frac < 0.75) name = '亏凸月';
+  else name = '残月';
+  var toFull = (((0.5 - frac) % 1) + 1) % 1;
+  var toNew = (((1 - frac) % 1) + 1) % 1;
+  return {
+    age: age, frac: frac, illum: illum, name: name, waxing: frac < 0.5,
+    nextFull: new Date(t + toFull * SYNODIC * 86400000),
+    nextNew: new Date(t + toNew * SYNODIC * 86400000)
+  };
+}
+var moonUid = 0;
+function moonSvg(frac, opt){
+  var f = ((frac % 1) + 1) % 1;
+  var waxing = f < 0.5;
+  var k = Math.cos(2 * Math.PI * f);
+  var R = 41, cx = 50, cy = 50;
+  var rx = Math.max(0.001, Math.abs(k) * R);
+  var outerSweep = waxing ? 1 : 0;
+  var termSweep = waxing ? (k < 0 ? 1 : 0) : (k < 0 ? 0 : 1);
+  var lit = 'M ' + cx + ' ' + (cy - R) + ' A ' + R + ' ' + R + ' 0 0 ' + outerSweep + ' ' + cx + ' ' + (cy + R) +
+            ' A ' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + termSweep + ' ' + cx + ' ' + (cy - R) + ' Z';
+  var id = 'mn' + (++moonUid);
+  var glow = (opt && opt.glow)
+    ? '<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,224,160,.34)" stroke-width="1.2"/><circle cx="50" cy="50" r="48.6" fill="none" stroke="rgba(255,224,160,.13)" stroke-width="2"/>'
+    : '';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<defs>' +
+      '<radialGradient id="' + id + 'm" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#FFF9E4"/><stop offset=".55" stop-color="#F6E2AE"/><stop offset="1" stop-color="#E2C27E"/></radialGradient>' +
+      '<clipPath id="' + id + 'c"><path d="' + lit + '"/></clipPath>' +
+    '</defs>' + glow +
+    '<circle cx="50" cy="50" r="' + R + '" fill="#1E274F" stroke="rgba(168,184,240,.5)" stroke-width="1.4"/>' +
+    '<path d="' + lit + '" fill="url(#' + id + 'm)"/>' +
+    '<g clip-path="url(#' + id + 'c)" fill="rgba(178,138,84,.24)">' +
+      '<circle cx="40" cy="42" r="5.5"/><circle cx="60" cy="60" r="7"/><circle cx="55" cy="35" r="3.4"/><circle cx="43" cy="63" r="4"/><circle cx="64" cy="44" r="2.6"/>' +
+    '</g>' +
+    '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="rgba(255,236,190,.3)" stroke-width="1"/>' +
+  '</svg>';
+}
+function renderMoon(){
+  var strip = $('#moonStrip'), pill = $('#moonPill');
+  if(!strip || !pill) return;
+  var night = (S.scene === 'night');
+  strip.hidden = !night;
+  if(!night) return;
+  var m = moonInfo();
+  var pct = Math.round(m.illum * 100);
+  pill.innerHTML = '<span class="moon-mini">' + moonSvg(m.frac) + '</span>' +
+    '<span class="moon-tx"><b>' + m.name + '</b><span class="moon-pct">亮 ' + pct + '%</span></span>' +
+    '<span class="moon-go">同一轮月亮 ›</span>';
+  pill.setAttribute('aria-label', '今晚是' + m.name + '，亮 ' + pct + '%，点开看看');
+}
+function fmtMonthDay(d){ return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function fmtWhen(d){ return fmtMonthDay(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function openMoonSheet(){
+  var m = moonInfo();
+  var pct = Math.round(m.illum * 100);
+  openSheet(function(root){
+    root.appendChild(sheetHeader('今晚的月亮'));
+    root.appendChild(el('div', { class: 'moon-sheet-visual', html:
+      '<div class="moon-big">' + moonSvg(m.frac, { glow: true }) + '</div>' +
+      '<h3>' + m.name + ' · 亮 ' + pct + '%</h3>' +
+      '<div class="moon-meta">月龄 ' + m.age.toFixed(1) + ' 天 · ' + (m.waxing ? '盈（正慢慢圆满）' : '亏（正慢慢收拢）') + '</div>' }));
+    root.appendChild(el('p', { class: 'moon-quote', text: '不管隔多远，今晚看的是同一轮月亮。' }));
+    root.appendChild(el('div', { class: 'moon-facts' }, [
+      el('div', { class: 'moon-fact' }, [el('small', { text: '下一次满月' }), el('b', { text: fmtWhen(m.nextFull) })]),
+      el('div', { class: 'moon-fact' }, [el('small', { text: '下一次新月' }), el('b', { text: fmtWhen(m.nextNew) })])
+    ]));
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:10px', text: '月相按真实的朔望周期（29.530588853 天）在这台设备上算出来，和你抬头看到的夜空同步。' }));
+  }, { kind: 'moon' });
+}
+
+/* ---- doorplate / rename settings drawer ---- */
+var YARD_TITLE_KEY = 'yard.title.v1';
+function yardTitle(){
+  try { var t = localStorage.getItem(YARD_TITLE_KEY); return (t && t.trim()) ? t : '猫狗的四季小院'; } catch(e){ return '猫狗的四季小院'; }
+}
+function setYardTitle(t){
+  try {
+    if(t && t !== '猫狗的四季小院') localStorage.setItem(YARD_TITLE_KEY, t);
+    else localStorage.removeItem(YARD_TITLE_KEY);
+  } catch(e){}
+  renderBrand();
+}
+function openSettingsSheet(){
+  if(!S.data) return;
+  var st = S.data.settings || {};
+  openSheet(function(root){
+    root.appendChild(sheetHeader('小院门牌 · 改名字'));
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:10px', text: '小院的名字和两个人的昵称随时都能改，改完就挂在新门牌上。' }));
+    var form = el('form', { class: 'settings-form', autocomplete: 'off' });
+    function field(txt, inp){ return el('label', { class: 'f' }, [txt, inp]); }
+    var yardIn = el('input', { type: 'text', maxlength: '12', placeholder: '猫狗的四季小院' });
+    var curT = yardTitle();
+    yardIn.value = curT === '猫狗的四季小院' ? '' : curT;
+    var na = el('input', { type: 'text', maxlength: '10', placeholder: '小猫' }); na.value = st.nickA || '';
+    var nb = el('input', { type: 'text', maxlength: '10', placeholder: '小狗' }); nb.value = st.nickB || '';
+    var an = el('input', { type: 'date' }); an.value = st.anniversary || '';
+    var mt = el('input', { type: 'date' }); mt.value = st.meetDate || '';
+    form.appendChild(field('小院名字（留空就用「猫狗的四季小院」）', yardIn));
+    form.appendChild(el('div', { class: 'frow' }, [field('昵称 A（小猫）', na), field('昵称 B（小狗）', nb)]));
+    form.appendChild(el('div', { class: 'frow' }, [field('在一起的日子', an), field('下次见面', mt)]));
+    var saveBtn = el('button', { class: 'btn small', type: 'submit', text: '挂好门牌' });
+    form.appendChild(saveBtn);
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var tt = yardIn.value.trim().slice(0, 12) || '猫狗的四季小院';
+      setYardTitle(tt);
+      saveBtn.disabled = true;
+      apiPost('api/settings', { nickA: na.value, nickB: nb.value, anniversary: an.value, meetDate: mt.value }).then(function(){
+        closeSheet();
+        toast('门牌挂好啦', 'good');
+        return refresh();
+      }).catch(function(err){ toast(err.message || '没挂上', 'warn'); saveBtn.disabled = false; });
+    });
+    root.appendChild(form);
+  }, { kind: 'settings' });
+}
+
+/* ---- guided sleep breathing (4 · 4 · 4) ---- */
+var breath = { on: false, raf: 0, t0: 0, phase: -1, sec: -1, cyc: -1 };
+var BREATH_PH = ['吸气', '屏住', '呼气'];
+function breathNow(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+function breathEase(u){ u = Math.max(0, Math.min(1, u)); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+function breathFrame(){
+  if(!breath.on) return;
+  var orb = $('#breathOrb');
+  if(!orb){ breath.on = false; return; }
+  var elapsed = (breathNow() - breath.t0) / 1000;
+  if(elapsed < 0) elapsed = 0;
+  var cyc = Math.floor(elapsed / 12);
+  var p = elapsed - cyc * 12;
+  var phase = p < 4 ? 0 : (p < 8 ? 1 : 2);
+  var inPhase = p - phase * 4;
+  var secLeft = Math.max(1, Math.ceil(4 - inPhase));
+  var s = phase === 0 ? (0.66 + 0.34 * breathEase(inPhase / 4)) : (phase === 1 ? 1 : (1 - 0.34 * breathEase(inPhase / 4)));
+  orb.style.setProperty('--s', s.toFixed(3));
+  if(phase !== breath.phase || secLeft !== breath.sec || cyc !== breath.cyc){
+    breath.phase = phase; breath.sec = secLeft; breath.cyc = cyc;
+    var ph = $('#breathPhase'), sc = $('#breathSec');
+    if(ph) ph.textContent = BREATH_PH[phase];
+    if(sc) sc.textContent = secLeft + 's · 第 ' + (cyc + 1) + ' 轮';
+    $$('#breathSteps i').forEach(function(n, i){ n.classList.toggle('on', i === phase); });
+    orb.setAttribute('aria-label', BREATH_PH[phase] + '，还有 ' + secLeft + ' 秒');
+  }
+  breath.raf = requestAnimationFrame(breathFrame);
+}
+function startBreath(){
+  var orb = $('#breathOrb'); if(!orb) return;
+  breath.on = true;
+  breath.t0 = breathNow();
+  breath.phase = -1; breath.sec = -1; breath.cyc = -1;
+  orb.classList.remove('idle'); orb.classList.add('on');
+  var btn = $('#breathBtn'); if(btn) btn.textContent = '停下来';
+  var line = $('#breathLine'); if(line) line.innerHTML = '跟着光圈：<b>吸气 4s · 屏住 4s · 呼气 4s</b>，一轮 12 秒。';
+  cancelAnimationFrame(breath.raf);
+  breath.raf = requestAnimationFrame(breathFrame);
+}
+function stopBreath(msg){
+  breath.on = false;
+  cancelAnimationFrame(breath.raf);
+  var orb = $('#breathOrb');
+  if(orb){ orb.style.setProperty('--s', '0.7'); orb.classList.add('idle'); orb.classList.remove('on'); orb.setAttribute('aria-label', '呼吸引导光圈'); }
+  var ph = $('#breathPhase'), sc = $('#breathSec');
+  if(ph) ph.textContent = '准备好了吗';
+  if(sc) sc.textContent = '4 · 4 · 4';
+  $$('#breathSteps i').forEach(function(n){ n.classList.remove('on'); });
+  var btn = $('#breathBtn'); if(btn) btn.textContent = '开始深呼吸';
+  var line = $('#breathLine'); if(line) line.textContent = msg || '跟着光圈慢慢吸气、屏住、呼气，把肩膀放下来。';
+}
+
+/* ---- sleep timer: gentle fade of ambient noise + preview at zero ---- */
+var sleepT = { min: 0, endAt: 0, tickId: 0, fading: false, fadeId: 0 };
+function fmtSleep(sec){
+  sec = Math.max(0, Math.ceil(sec));
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return pad2(m) + ':' + pad2(s);
+}
+function updateSleepUI(){
+  var clock = $('#sleepClock'), state = $('#sleepState'), note = $('#sleepNote');
+  if(!clock) return;
+  if(sleepT.min > 0 && sleepT.endAt){
+    var remain = (sleepT.endAt - Date.now()) / 1000;
+    if(remain <= 0){ sleepAsleep(); return; }
+    clock.textContent = fmtSleep(remain);
+    clock.classList.add('on');
+    if(state) state.textContent = '还剩 ' + sleepT.min + ' 分钟';
+    if(note) note.textContent = '到点后雨声和试听会慢慢淡出、停下来。中途可以随时换时间或点「不定时」取消。';
+  } else if(sleepT.fading){
+    clock.textContent = '00:00';
+    clock.classList.add('on');
+    if(state) state.textContent = '晚安';
+    if(note) note.textContent = '夜深了，声音已经轻轻收起。晚安，好梦。';
+  } else {
+    clock.textContent = '--:--';
+    clock.classList.remove('on');
+    if(state) state.textContent = '不定时';
+    if(note) note.textContent = '选一个时间，到点后雨声和试听会慢慢淡出、停下来。';
+  }
+  $$('#sleepSeg button').forEach(function(b){
+    b.setAttribute('aria-pressed', (parseInt(b.getAttribute('data-min'), 10) === sleepT.min) ? 'true' : 'false');
+  });
+}
+function setSleepTimer(min){
+  clearInterval(sleepT.tickId); sleepT.tickId = 0;
+  clearInterval(sleepT.fadeId); sleepT.fadeId = 0;
+  sleepT.fading = false;
+  sleepT.min = min;
+  if(S.audioEl && S.audioEl.volume === 0 && !S.audioEl.paused){
+    try { S.audioEl.volume = 1; } catch(e){}
+  }
+  if(min > 0){
+    sleepT.endAt = Date.now() + min * 60000;
+    sleepT.tickId = setInterval(updateSleepUI, 500);
+    toast('好，' + min + ' 分钟后声音会自己轻轻停下');
+  } else {
+    sleepT.endAt = 0;
+  }
+  updateSleepUI();
+}
+function sleepAsleep(){
+  clearInterval(sleepT.tickId); sleepT.tickId = 0;
+  sleepT.endAt = 0;
+  sleepT.min = 0;
+  sleepT.fading = true;
+  var had = false;
+  Object.keys(mixOn).forEach(function(id){ if(mixOn[id]) had = true; mixOn[id] = false; });
+  if(actx){
+    Object.keys(mixNodes).forEach(function(id){
+      try {
+        var g = mixNodes[id].gain.gain;
+        var cur = Math.max(0.0001, g.value || 0.0001);
+        g.cancelScheduledValues(actx.currentTime);
+        g.setValueAtTime(cur, actx.currentTime);
+        g.exponentialRampToValueAtTime(0.0001, actx.currentTime + 4.2);
+      } catch(e){}
+    });
+  }
+  try { updateMixToggles(); } catch(e){}
+  var audio = S.audioEl;
+  if(audio && !audio.paused){
+    had = true;
+    var v0 = audio.volume || 1, steps = 42, i = 0;
+    sleepT.fadeId = setInterval(function(){
+      i++;
+      try { audio.volume = Math.max(0, v0 * (1 - i / steps)); } catch(e){}
+      if(i >= steps){
+        clearInterval(sleepT.fadeId); sleepT.fadeId = 0;
+        try { audio.pause(); audio.volume = 1; } catch(e){}
+        try { updateVinylVisual(); } catch(e){}
+      }
+    }, 100);
+  }
+  try { updateVinylVisual(); } catch(e){}
+  updateSleepUI();
+  toast(had ? '晚安，声音慢慢淡下去了' : '夜深了，早点休息呀', 'good');
+  setTimeout(function(){
+    if(sleepT.min === 0 && sleepT.fading){ sleepT.fading = false; updateSleepUI(); }
+  }, 4600);
+}
+
+/* ---- cinema lights-off + instant reaction bursts ---- */
+var CINEMA_LIGHTS_KEY = 'yard.cinema.lights';
+function applyCinemaLights(){
+  var on = !!S.cinemaLights;
+  var root = document.documentElement;
+  if(on) root.setAttribute('data-cinema', 'off'); else root.removeAttribute('data-cinema');
+  var v = $('#view-screening'); if(v) v.classList.toggle('lights-off', on);
+  var btn = $('#btnLights');
+  if(btn){
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var lb = $('#btnLightsLabel'); if(lb) lb.textContent = on ? '开灯' : '关灯看片';
+  }
+  try { sessionStorage.setItem(CINEMA_LIGHTS_KEY, on ? '1' : '0'); } catch(e){}
+}
+function toggleCinemaLights(){ S.cinemaLights = !S.cinemaLights; applyCinemaLights(); }
+var REACT_BURSTS = [
+  { e: '😭', t: '好哭' }, { e: '😂', t: '笑死' }, { e: '❤️', t: '心动' }, { e: '😱', t: '吓一跳' }, { e: '🍿', t: '炫爆米花' }
+];
+function setupBurstBar(){
+  var bar = $('#burstBar'); if(!bar) return;
+  clear(bar);
+  REACT_BURSTS.forEach(function(b){
+    var btn = el('button', { type: 'button', class: 'burst-btn', 'aria-label': '发射反应：' + b.t });
+    btn.appendChild(el('span', { class: 'be', text: b.e }));
+    btn.appendChild(el('span', { text: b.t }));
+    btn.addEventListener('click', function(){
+      btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
+      setTimeout(function(){ btn.classList.remove('tap'); }, 240);
+      fireBurst(b);
+    });
+    bar.appendChild(btn);
+  });
+}
+function fireBurst(b){
+  var layer = $('#burstLayer'); if(!layer) return;
+  var stage = $('#dmStage');
+  var H = stage ? stage.clientHeight : 180;
+  var n = 8;
+  for(var i = 0; i < n; i++){
+    var span = document.createElement('span');
+    span.className = 'burst-pop';
+    var dur = 2.1 + Math.random() * 1.1;
+    var leftPct = i < 2 ? (26 + Math.random() * 46) : (8 + Math.random() * 82);
+    span.style.left = leftPct.toFixed(1) + '%';
+    span.style.setProperty('--sz', (i === 0 ? 34 : (18 + Math.random() * 14)).toFixed(0) + 'px');
+    span.style.setProperty('--dur', dur.toFixed(2) + 's');
+    span.style.setProperty('--delay', (i * 0.055).toFixed(2) + 's');
+    span.style.setProperty('--dx', (Math.random() * 46 - 23).toFixed(0) + 'px');
+    span.style.setProperty('--rot', (Math.random() * 26 - 13).toFixed(0) + 'deg');
+    span.style.setProperty('--rise', (H + 46 + Math.random() * 40).toFixed(0) + 'px');
+    if(i < 2) span.innerHTML = '<span>' + b.e + '</span><span class="bl">' + escHtml(b.t) + '</span>';
+    else span.textContent = b.e;
+    layer.appendChild(span);
+    (function(node, ms){ setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, ms); })(span, (dur + 0.4) * 1000);
+  }
+  if(stage){
+    stage.classList.add('burst-glow');
+    setTimeout(function(){ stage.classList.remove('burst-glow'); }, 420);
+  }
+  var empty = $('#dmEmpty'); if(empty) empty.style.display = 'none';
+}
+
+/* ---- song timestamp notes (此刻小纸条) ---- */
+var SNOTE_KEY = 'yard.songnotes.v1';
+var noteTimeAuto = true;
+function loadSongNotes(){
+  try { var a = JSON.parse(localStorage.getItem(SNOTE_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function saveSongNotes(a){
+  try { localStorage.setItem(SNOTE_KEY, JSON.stringify(a.slice(-60))); } catch(e){}
+}
+function parseTs(s){
+  s = String(s || '').trim();
+  if(!s) return null;
+  var m = /^(\d{1,3}):([0-5]?\d)$/.exec(s);
+  if(m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  if(/^\d{1,4}(\.\d+)?$/.test(s)) return Math.floor(parseFloat(s));
+  return null;
+}
+function fmtTs(sec){
+  sec = Math.max(0, Math.floor(sec || 0));
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + pad2(s);
+}
+function syncNoteTimeField(){
+  var elT = $('#noteTime'); if(!elT) return;
+  if(noteTimeAuto && S.audioEl && !S.audioEl.paused){ elT.value = fmtTs(S.audioEl.currentTime); }
+}
+function renderSongNotes(){
+  var box = $('#songNotes'); if(!box) return;
+  clear(box);
+  var s = currentSong();
+  var all = loadSongNotes();
+  var list = s ? all.filter(function(n){ return String(n.songId) === String(s.id); }) : [];
+  if(!list.length){
+    box.appendChild(el('span', { class: 'note-empty', text: s ? ('《' + s.title + '》还没有小纸条，听到想记住的那一秒就钉一张吧。') : '放一首歌，再记下此刻。' }));
+    return;
+  }
+  list.forEach(function(n){
+    var chip = el('div', { class: 'note-chip' }, [
+      el('span', { class: 'nts', text: n.time }),
+      el('span', { class: 'ntx', text: n.text }),
+      el('button', { type: 'button', class: 'nx', 'aria-label': '取下这张小纸条', text: '×', onclick: function(){
+        saveSongNotes(loadSongNotes().filter(function(x){ return x.id !== n.id; }));
+        renderSongNotes();
+        toast('小纸条取下来啦');
+      } })
+    ]);
+    box.appendChild(chip);
+  });
+}
+function submitSongNote(){
+  var s = currentSong();
+  if(!s){ toast('先放一首歌，再钉小纸条'); return; }
+  var textEl = $('#noteText'), timeEl = $('#noteTime');
+  var text = textEl ? textEl.value.trim() : '';
+  if(!text){ toast('写一句此刻想说的话吧'); return; }
+  var sec = parseTs(timeEl ? timeEl.value : '');
+  if(sec === null) sec = S.audioEl ? Math.floor(S.audioEl.currentTime || 0) : 0;
+  var arr = loadSongNotes();
+  arr.push({ id: 'n' + Date.now() + Math.floor(Math.random() * 1000), songId: s.id, songTitle: s.title, time: fmtTs(sec), sec: sec, text: text.slice(0, 40), t: Date.now() });
+  saveSongNotes(arr);
+  if(textEl) textEl.value = '';
+  if(timeEl) timeEl.value = '';
+  noteTimeAuto = true;
+  renderSongNotes();
+  toast('小纸条钉在唱片旁啦');
+}
+
+/* ---- wax-sealed open-when letters ---- */
+var SEAL_KEY = 'yard.sealed.v1';
+var WAX_WHENS = ['想我的时候', '睡不着的时候', '吵完架的时候', '熬夜赶工时', '下次见面那天'];
+var sealUid = 0;
+function seedSealed(){
+  var t = Date.now();
+  return [
+    { id: 'seed-want', when: '想我的时候', by: 'a', t: t - 86400000,
+      body: '如果此刻你在想我，那我也一定正在想你。\n\n抬头看看今晚的月亮——不管隔多远，我们看的是同一轮。\n\n深呼吸一下，我就在你心里呀。' },
+    { id: 'seed-sleep', when: '睡不着的时候', by: 'b', t: t - 4 * 3600000,
+      body: '睡不着也没关系，不用勉强自己。\n\n把被子裹紧一点，打开留声机里的雨声，我在这里轻轻拍你。\n\n晚安，明天见。' }
+  ];
+}
+function loadSealed(){
+  var raw = null;
+  try { raw = localStorage.getItem(SEAL_KEY); } catch(e){ return seedSealed(); }
+  if(raw === null){
+    var seed = seedSealed();
+    saveSealed(seed);
+    return seed;
+  }
+  try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function saveSealed(a){
+  try { localStorage.setItem(SEAL_KEY, JSON.stringify(a.slice(-40))); } catch(e){}
+}
+function fmtSealDate(t){
+  if(!t) return '';
+  var d = new Date(t);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function whenParts(w){
+  w = String(w || '').trim();
+  if(/的时候$/.test(w)) return { pre: '当你', core: w.slice(0, -3), suf: '的时候' };
+  if(/时$/.test(w)) return { pre: '当你', core: w.slice(0, -1), suf: '时' };
+  return { pre: '等到', core: w, suf: '' };
+}
+function whenHtml(w, tag){
+  var p = whenParts(w), t = tag || 'em';
+  return escHtml(p.pre) + '<' + t + '>' + escHtml(p.core) + '</' + t + '>' + escHtml(p.suf);
+}
+function waxSealSvg(){
+  var id = 'ws' + (++sealUid);
+  var n = 12, R = 23, r = 20.4, cx = 26, cy = 26;
+  function pt(rad, ang){ return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)]; }
+  var start = pt(R, -Math.PI / 2);
+  var d = 'M ' + start[0].toFixed(2) + ' ' + start[1].toFixed(2);
+  for(var k = 0; k < n; k++){
+    var a1 = -Math.PI / 2 + (k + 1) * 2 * Math.PI / n;
+    var am = -Math.PI / 2 + (k + 0.5) * 2 * Math.PI / n;
+    var p1 = pt(R, a1), cm = pt(r, am);
+    d += ' Q ' + cm[0].toFixed(2) + ' ' + cm[1].toFixed(2) + ' ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
+  }
+  d += ' Z';
+  return '<svg viewBox="0 0 52 52">' +
+    '<defs><radialGradient id="' + id + '" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#F08A98"/><stop offset=".52" stop-color="#D65768"/><stop offset="1" stop-color="#9E2B44"/></radialGradient></defs>' +
+    '<path d="' + d + '" fill="url(#' + id + ')"/>' +
+    '<circle cx="26" cy="26" r="15.2" fill="none" stroke="rgba(255,232,220,.62)" stroke-width="1.1"/>' +
+    '<circle cx="26" cy="26" r="12.4" fill="rgba(150,32,56,.32)"/>' +
+    '<text x="26" y="27" text-anchor="middle" dominant-baseline="central" font-family="Noto Serif SC, Songti SC, serif" font-size="13.5" font-weight="700" fill="#FFF1E4">封</text>' +
+    '<ellipse cx="18.5" cy="14.5" rx="6.4" ry="3.2" fill="rgba(255,255,255,.32)" transform="rotate(-28 18.5 14.5)"/>' +
+  '</svg>';
+}
+function renderSealed(){
+  var box = $('#waxGrid'); if(!box) return;
+  clear(box);
+  var list = loadSealed();
+  if(!list.length){
+    box.appendChild(el('div', { class: 'empty-note', style: 'grid-column:1/-1', text: '还没有封蜡慢信。写一封吧：把想说的话封进蜡里，等那个时刻到了再拆开。' }));
+    return;
+  }
+  list.slice().sort(function(a, b){ return (b.t || 0) - (a.t || 0); }).forEach(function(item){
+    var card = el('div', { class: 'wax-card', 'data-id': item.id });
+    var env = el('button', { type: 'button', class: 'env', 'aria-expanded': 'false', 'aria-label': '拆开慢信：当你' + item.when + '的时候再拆开' });
+    env.innerHTML = '<span class="env-flap" aria-hidden="true"></span>' +
+      '<span class="env-when">' + whenHtml(item.when, 'em') + '</span>' +
+      '<span class="env-sub">封蜡慢信 · ' + escHtml(nick(item.by || 'a')) + ' 封好</span>' +
+      '<span class="env-peek">点开蜡封，拆开这封信</span>' +
+      '<span class="env-seal" aria-hidden="true">' + waxSealSvg() + '</span>';
+    var letter = el('div', { class: 'env-letter', 'aria-hidden': 'true' });
+    letter.innerHTML = '<div class="letter-paper">' +
+      '<div class="paper-when">' + whenHtml(item.when, 'b') + '，再拆开这封信</div>' +
+      '<p class="paper-body">' + escHtml(item.body) + '</p>' +
+      '<div class="paper-sign">—— ' + escHtml(nick(item.by || 'a')) + ' · ' + escHtml(fmtSealDate(item.t)) + '</div>' +
+      '<div class="paper-acts">' +
+        '<button type="button" class="btn tiny ghost" data-act="reseal">重新封好</button>' +
+        '<button type="button" class="btn tiny ghost" data-act="delete">烧掉这封</button>' +
+      '</div>' +
+    '</div>';
+    env.addEventListener('click', function(){
+      var open = !card.classList.contains('open');
+      card.classList.toggle('open', open);
+      env.setAttribute('aria-expanded', open ? 'true' : 'false');
+      letter.setAttribute('aria-hidden', open ? 'false' : 'true');
+    });
+    letter.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if(!b) return;
+      var act = b.getAttribute('data-act');
+      if(act === 'reseal'){
+        card.classList.remove('open');
+        env.setAttribute('aria-expanded', 'false');
+        letter.setAttribute('aria-hidden', 'true');
+        toast('重新封好蜡啦，等那个时刻再拆');
+      } else if(act === 'delete'){
+        openConfirm('把「' + item.when + '」这封慢信烧掉？', '蜡封和信纸都会从手账里消失，再也不能拆开了。', '烧掉', function(){
+          saveSealed(loadSealed().filter(function(x){ return x.id !== item.id; }));
+          renderSealed();
+          toast('这封信化成了一缕烟');
+        });
+      }
+    });
+    card.appendChild(env);
+    card.appendChild(letter);
+    box.appendChild(card);
+  });
+}
+function openLetterComposer(){
+  var picked = WAX_WHENS[0];
+  var customMode = false;
+  openSheet(function(root){
+    root.appendChild(sheetHeader('写一封封蜡慢信'));
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:10px', text: '选一个「当你……的时候」：TA 会先看到蜡封，等那一刻真的来临时再拆开。' }));
+    var chips = el('div', { class: 'wax-presets', role: 'group', 'aria-label': '拆信时刻' });
+    var customIn = el('input', { type: 'text', maxlength: '14', placeholder: '或者写一个自己的时刻，比如：下雨的傍晚' });
+    customIn.style.display = 'none';
+    function paintChips(){
+      clear(chips);
+      WAX_WHENS.forEach(function(w){
+        var b = el('button', { type: 'button', class: 'wax-chip' + (!customMode && w === picked ? ' on' : ''), text: w });
+        b.addEventListener('click', function(){ picked = w; customMode = false; customIn.style.display = 'none'; paintChips(); });
+        chips.appendChild(b);
+      });
+      var cb = el('button', { type: 'button', class: 'wax-chip' + (customMode ? ' on' : ''), text: '自定义…' });
+      cb.addEventListener('click', function(){ customMode = true; customIn.style.display = ''; paintChips(); try { customIn.focus(); } catch(e){} });
+      chips.appendChild(cb);
+    }
+    paintChips();
+    root.appendChild(el('label', { class: 'f', text: '什么时候拆开' }));
+    var gap = el('div', { style: 'height:6px' });
+    root.appendChild(gap);
+    root.appendChild(chips);
+    root.appendChild(customIn);
+    var ta = el('textarea', { maxlength: '300', placeholder: '写下想说的话。不用很长，像在被窝里小声说的那一种。' });
+    var lab = el('label', { class: 'f', text: '信里写的话', style: 'margin-top:10px' });
+    root.appendChild(lab);
+    root.appendChild(ta);
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:6px', text: '落款会是「' + nick(S.me) + '」，封好后会出现在手账的封蜡慢信里。' }));
+    var row = el('div', { class: 'row', style: 'margin-top:12px;justify-content:flex-end' }, [
+      el('button', { type: 'button', class: 'btn ghost', text: '先不写了', onclick: closeSheet }),
+      el('button', { type: 'button', class: 'btn', text: '滴蜡封好 · 交给时间' })
+    ]);
+    var saveBtn = row.lastElementChild;
+    saveBtn.addEventListener('click', function(){
+      var when = customMode ? customIn.value.trim() : picked;
+      if(!when){ toast('先写一个什么时候拆开吧'); return; }
+      var body = ta.value.trim();
+      if(body.length < 2){ toast('信里还没写字呢'); return; }
+      var arr = loadSealed();
+      arr.push({ id: 's' + Date.now() + Math.floor(Math.random() * 1000), when: when.slice(0, 14), body: body.slice(0, 300), by: S.me, t: Date.now() });
+      saveSealed(arr);
+      closeSheet();
+      renderSealed();
+      toast('滴蜡封好啦，等那个时刻再拆', 'good');
+    });
+    root.appendChild(row);
+  }, { kind: 'letter' });
+}
+
+function setupV2(){
+  var bb = $('#brandBtn'); if(bb) bb.addEventListener('click', openSettingsSheet);
+  var mp = $('#moonPill'); if(mp) mp.addEventListener('click', openMoonSheet);
+  var bl = $('#btnLights'); if(bl) bl.addEventListener('click', toggleCinemaLights);
+  try { S.cinemaLights = sessionStorage.getItem(CINEMA_LIGHTS_KEY) === '1'; } catch(e){}
+  applyCinemaLights();
+  setupBurstBar();
+  var brb = $('#breathBtn');
+  if(brb) brb.addEventListener('click', function(){ if(breath.on) stopBreath(); else startBreath(); });
+  var seg = $('#sleepSeg');
+  if(seg) seg.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-min]') : null;
+    if(!b) return;
+    setSleepTimer(parseInt(b.getAttribute('data-min'), 10) || 0);
+  });
+  updateSleepUI();
+  var nf = $('#noteForm');
+  if(nf) nf.addEventListener('submit', function(e){ e.preventDefault(); submitSongNote(); });
+  var nt = $('#noteTime');
+  if(nt){
+    nt.addEventListener('input', function(){ noteTimeAuto = false; });
+    nt.addEventListener('blur', function(){ if(!nt.value.trim()){ noteTimeAuto = true; syncNoteTimeField(); } });
+  }
+  var bnl = $('#btnNewLetter'); if(bnl) bnl.addEventListener('click', openLetterComposer);
+  renderSealed();
+  if(!S._moonTimer){ S._moonTimer = setInterval(function(){ try { renderMoon(); } catch(e){} }, 60000); }
+}
+
+/* ============================================================
    Local backend (standalone / GitHub Pages mode): localStorage
    ============================================================ */
 var LB_KEY = 'yard.local.v2';
@@ -5201,6 +6134,7 @@ function boot(){
   setupMusic();
   setupArcade();
   setupMailbox();
+  setupV2();
   try { S.playingSongId = null; nowKey = ''; } catch(e){}
   renderAll();
   setInterval(tickSync, 250);
