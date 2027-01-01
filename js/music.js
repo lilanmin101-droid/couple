@@ -1160,13 +1160,23 @@ function updateVinylCover(t){
 
 /* ---- lyrics (LRC / lines / words) ---- */
 var lyricsState = { lines: [], active: -1, seq: 0, uid: '', hasTime: false };
+function lyrScroller(){ return $('#lyricsScroll') || $('#lyricsBox'); }
+function updateLyricsFade(){
+  var sc = $('#lyricsScroll');
+  if(!sc) return;
+  var can = sc.scrollHeight > sc.clientHeight + 2;
+  sc.classList.toggle('can-scroll', can);
+  sc.classList.toggle('at-top', can && sc.scrollTop <= 2);
+  sc.classList.toggle('at-end', can && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 3);
+}
 function renderLyricsPlaceholder(text){
   lyricsState.lines = [];
   lyricsState.active = -1;
   lyricsState.uid = '';
   lyricsState.hasTime = false;
-  var box = $('#lyricsBox');
+  var box = lyrScroller();
   if(box){ clear(box); box.appendChild(el('p', { class:'lyr-empty', text: text })); box.scrollTop = 0; }
+  updateLyricsFade();
   var hint = $('#lyricsHint');
   if(hint) hint.textContent = '歌词暂缺';
 }
@@ -1175,12 +1185,13 @@ function setLyricsLoading(track){
   lyricsState.active = -1;
   lyricsState.uid = '';
   lyricsState.hasTime = false;
-  var box = $('#lyricsBox');
+  var box = lyrScroller();
   if(box){
     clear(box);
     box.appendChild(el('p', { class:'lyr-empty', text: '正在为《' + track.title + '》找歌词…' }));
     box.scrollTop = 0;
   }
+  updateLyricsFade();
   var hint = $('#lyricsHint');
   if(hint) hint.textContent = '正在找歌词';
 }
@@ -1248,7 +1259,7 @@ function parseLyricsPayload(j){
   return clean.slice(0, 220);
 }
 function renderLyricsLines(lines){
-  var box = $('#lyricsBox');
+  var box = lyrScroller();
   if(!box) return;
   clear(box);
   lyricsState.lines = lines;
@@ -1268,6 +1279,7 @@ function renderLyricsLines(lines){
   if(hint) hint.textContent = hasTime ? '点一句就能跳过去听' : '这首歌的歌词没有时间轴，陪你一起看';
   box.scrollTop = 0;
   if(audio && player.loadedKey && hasTime) updateLyricsAt(audio.currentTime || 0);
+  updateLyricsFade();
 }
 function loadLyricsFor(track, info, token){
   var seq = ++lyricsState.seq;
@@ -1311,7 +1323,7 @@ function updateLyricsAt(t){
   }
   if(idx === lyricsState.active) return;
   lyricsState.active = idx;
-  var box = $('#lyricsBox');
+  var box = lyrScroller();
   if(!box) return;
   $$('.lyr-line', box).forEach(function(n, i){ n.classList.toggle('on', i === idx); });
   if(idx >= 0 && S.view === 'music'){
@@ -1836,7 +1848,7 @@ function setupMusic(){
   updateTransportUI();
   updateVinylCover(cur0);
   if(cur0) applyCoverTint(cur0.cover || '');
-  var box = $('#lyricsBox');
+  var box = lyrScroller();
   if(box && !box.children.length) renderLyricsPlaceholder('放一首歌，歌词会在这里一句一句亮起来。');
   renderSearchResults();
   renderReco();
@@ -1911,6 +1923,8 @@ function setupPlayer(){
   setupMediaSession();
 }
 function bindMusicV5(){
+  var lsc = $('#lyricsScroll');
+  if(lsc) lsc.addEventListener('scroll', updateLyricsFade, { passive: true });
   var prev = $('#btnPrev'), next = $('#btnNext');
   if(prev) prev.addEventListener('click', function(){ prevTrack(); });
   if(next) next.addEventListener('click', function(){ nextTrack(false); });
