@@ -8,7 +8,7 @@ import {
 } from './core.js';
 import { dewReward } from './yard.js';
 import {
-  renderScratch, scratch, scratchPaintedId, scratchStarted, scratchState, applyJournalTab
+  renderScratch, scratch, scratchState, scratchResetPaint, applyJournalTab
 } from './journal.js';
 /* ============================================================================
    D) Blind match wishes  ·  yard.blind.v1
@@ -106,8 +106,7 @@ function blindSendToScratch(indices){
   if(cur && !cur.revealed) scratch.deck.unshift(cur);
   scratch.current = cards[0];
   for(var i = cards.length - 1; i >= 1; i--) scratch.deck.unshift(cards[i]);
-  scratchPaintedId = '';
-  scratchStarted = false;
+  scratchResetPaint();
   scratchState.revealed = false;
   scratchState.drawing = false;
   v3Save(V3_SCRATCH_KEY, scratch);

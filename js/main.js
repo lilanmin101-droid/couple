@@ -18,7 +18,7 @@ import {
   setupScreening, tickSync
 } from './cinema.js';
 import {
-  nowKey, pauseBreath, renderNowPlaying, renderSongNotes, renderSongs, resumeBreath,
+  pauseBreath, renderNowPlaying, renderSongNotes, renderSongs, resumeBreath,
   setupMusic, setupMusicSleep
 } from './music.js';
 import {
@@ -141,7 +141,7 @@ function boot(){
   setupJournal();        // 手账分类胶囊 + 问答 + 慢信 + 刮刮乐 + 拍立得
   try { plantLoad(); } catch(e){}
   try { blindLoad(); } catch(e){}
-  try { S.playingSongId = null; nowKey = ''; } catch(e){}
+  S.playingSongId = null;
   renderAll();
   setInterval(tickSync, 250);
   tickSync();

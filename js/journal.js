@@ -716,6 +716,11 @@ function renderScratch(){
   }
   renderScratchDrawn();
 }
+/* 供盲选心动卡等模块安全重置刮刮乐画布状态（ES Module 导入绑定只读，不能直接赋值） */
+function scratchResetPaint(){
+  scratchPaintedId = '';
+  scratchStarted = false;
+}
 function scratchDrawNext(){
   if(!scratch) return;
   if(!scratch.deck.length){
@@ -1409,5 +1414,5 @@ function sealedLoadInit(){ try { loadSealed(); } catch(e){} }
 
 
 export {
-  setupMailbox, renderMailbox, renderHistory, seedSealed, loadSealed, saveSealed, fmtSealDate, whenParts, whenHtml, waxSealSvg, renderSealed, openLetterComposer, scratchCardClean, scratchSeed, scratchClean, scratchLoad, scratchPaintFoil, scratchEnsureCanvas, scratchOnShow, scratchEraseAt, scratchEraseLine, scratchMeasure, scratchSpawnSparks, scratchConfettiFx, scratchCheckReveal, scratchReveal, renderScratchDrawn, renderScratch, scratchDrawNext, scratchAddCustom, openScratchAddSheet, setupScratch, polaDemoSvg, polaSanitizeItem, polaSeed, polaLoad, polaFind, renderPolaroids, roundedRectPath, drawCoverSquare, polaroidDrawPNG, polaroidExport, openPolaroidSheet, v3DataBytes, polaCompress, openPolaroidCompose, polaHandleFile, setupPolaroids, journalSectionOn, applyJournalTab, updateJournalBadges, renderJournal, setupJournalTabs, setupJournal, sealedLoadInit, lastRevealKey, SEAL_KEY, WAX_WHENS, sealUid, SCRATCH_PRESETS, SCRATCH_CATS, scratch, scratchPaintedId, scratchStarted, scratchState, POLA_MAX_BYTES, polaroids, polaSig, polaDemoCache, JOURNAL_TAB_KEY, JOURNAL_TABS, journalTab
+  setupMailbox, renderMailbox, renderHistory, seedSealed, loadSealed, saveSealed, fmtSealDate, whenParts, whenHtml, waxSealSvg, renderSealed, openLetterComposer, scratchCardClean, scratchSeed, scratchClean, scratchLoad, scratchPaintFoil, scratchEnsureCanvas, scratchOnShow, scratchEraseAt, scratchEraseLine, scratchMeasure, scratchSpawnSparks, scratchConfettiFx, scratchCheckReveal, scratchReveal, renderScratchDrawn, renderScratch, scratchResetPaint, scratchDrawNext, scratchAddCustom, openScratchAddSheet, setupScratch, polaDemoSvg, polaSanitizeItem, polaSeed, polaLoad, polaFind, renderPolaroids, roundedRectPath, drawCoverSquare, polaroidDrawPNG, polaroidExport, openPolaroidSheet, v3DataBytes, polaCompress, openPolaroidCompose, polaHandleFile, setupPolaroids, journalSectionOn, applyJournalTab, updateJournalBadges, renderJournal, setupJournalTabs, setupJournal, sealedLoadInit, lastRevealKey, SEAL_KEY, WAX_WHENS, sealUid, SCRATCH_PRESETS, SCRATCH_CATS, scratch, scratchPaintedId, scratchStarted, scratchState, POLA_MAX_BYTES, polaroids, polaSig, polaDemoCache, JOURNAL_TAB_KEY, JOURNAL_TABS, journalTab
 };
