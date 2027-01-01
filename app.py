@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""猫狗的四季小院 · backend
+"""两个人 · 瓷白暖光情侣空间 backend
 Flask + SQLite (stdlib only). Everything that has to last lives in DATA_DIR/yard.db.
 GET /api/load is a deterministic snapshot of the shared yard (no clock in the answer).
 """
@@ -13,7 +13,7 @@ import hashlib
 import sqlite3
 from datetime import datetime, timezone, timedelta
 
-from flask import Flask, jsonify, request, Response, abort, redirect, g
+from flask import Flask, jsonify, request, Response, abort, redirect, g, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
@@ -63,7 +63,7 @@ QUESTIONS = [
     "我们第一次见面时，你的第一印象是什么？",
     "今晚的月亮，你想对它许什么愿？",
     "你最近学会的最想分享给我的一件小事是什么？",
-    "如果给我们的未来小院添一样东西，你选什么？",
+    "如果给我们的未来小家添一样东西，你选什么？",
     "你觉得我笑起来最像什么季节？",
     "我们吵架后，你最希望我怎么哄你？",
     "有哪一句话，你一直想对我说但还没说出口？",
@@ -75,13 +75,13 @@ QUESTIONS = [
     "我们之间最像哪一部电影或哪首歌？",
     "今天有没有什么想吐槽的，说给我听听？",
     "你最喜欢我身上的三个小地方？",
-    "如果我们的四季小院有一扇门牌，上面写什么？",
+    "如果我们的家有一扇门牌，上面写什么？",
     "下次视频通话，你想和我一起做什么？",
     "你觉得「想念」是什么味道的？",
 ]
 
 PICTIONARY_WORDS = [
-    "小猫", "小狗", "月亮", "烟花", "火锅", "奶茶", "彩虹", "雪人", "秋千", "风筝",
+    "西瓜", "风铃", "月亮", "烟花", "火锅", "奶茶", "彩虹", "雪人", "秋千", "风筝",
     "玫瑰", "蛋糕", "星星", "雨伞", "冰淇淋", "单车", "电影票", "行李箱", "摩天轮", "热气球",
     "草莓", "章鱼", "企鹅", "仙人掌", "呼啦圈", "爆米花", "蒲公英", "气球", "帆船", "路灯",
     "围巾", "长颈鹿",
@@ -201,7 +201,7 @@ def seed(conn):
     except Exception:
         pass
     defaults = {
-        "nickA": "小猫", "nickB": "小狗", "anniversary": "", "meetDate": "",
+        "nickA": "我", "nickB": "TA", "anniversary": "2024-05-20", "meetDate": "2027-01-16",
         "tonight": "", "syncTarget": "0", "syncBy": "", "syncSeq": "0",
     }
     for k, v in defaults.items():
@@ -211,7 +211,7 @@ def seed(conn):
 
     # mood beads, last three days
     beads = [
-        ("b", "想你", "今天路过一家猫咖，隔着玻璃就开始想你", 2, t - 2 * 86400000 + 3600000),
+        ("b", "想你", "今天路过一家甜品店，隔着橱窗就开始想你", 2, t - 2 * 86400000 + 3600000),
         ("a", "开心", "食堂阿姨多给了我一勺肉", 2, t - 2 * 86400000 + 7200000),
         ("b", "元气", "把攒了一周的烦心事都清空啦", 1, t - 86400000 + 4000000),
         ("a", "犯困", "熬夜赶完的东西，眼皮打架中", 1, t - 86400000 + 9000000),
@@ -283,7 +283,7 @@ def seed(conn):
     # past unlocked answers (two days ago and three days ago)
     for off, ans_a, ans_b in [
         (2, "大概是有一次同时说出同一句话的时候", "你把我想说的下半句先说完了"),
-        (3, "会叫《四季小院》吧", "我希望叫《你和我还有猫狗》"),
+        (3, "会叫《晚风》吧", "我希望叫《你和我，还有晚风》"),
     ]:
         day = day_offset(off)
         qid, _ = question_for_day(day)
@@ -454,8 +454,8 @@ def snapshot():
         "v": 1,
         "day": day,
         "settings": {
-            "nickA": get_setting(conn, "nickA", "小猫"),
-            "nickB": get_setting(conn, "nickB", "小狗"),
+            "nickA": get_setting(conn, "nickA", "我"),
+            "nickB": get_setting(conn, "nickB", "TA"),
             "anniversary": get_setting(conn, "anniversary", ""),
             "meetDate": get_setting(conn, "meetDate", ""),
         },
@@ -534,6 +534,18 @@ def page_index():
 @app.get("/favicon.ico")
 def favicon():
     return Response(status=204)
+
+
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+
+
+@app.get("/assets/<path:name>")
+def assets_file(name):
+    """Serve the local hero photograph (and any other asset in assets/)."""
+    safe = os.path.basename(name)
+    if not safe or not os.path.isfile(os.path.join(ASSETS_DIR, safe)):
+        abort(404)
+    return send_from_directory(ASSETS_DIR, safe, max_age=86400)
 
 
 # Apple 30-second preview clips (track ids verified via the iTunes search API).
@@ -837,7 +849,7 @@ def api_stubs_rate():
 def api_songs():
     data = body_json()
     title = clean(data.get("title"), 40)
-    artist = clean(data.get("artist"), 30) or "小院点歌"
+    artist = clean(data.get("artist"), 30) or "点歌"
     note = clean(data.get("note"), 100)
     if not title:
         return fail("歌名不能是空白")
@@ -867,7 +879,7 @@ def api_songs_remove():
     if not row:
         return fail("没有这首歌", 404)
     if row["builtin"]:
-        return fail("小院精选的试听曲目要留着哦")
+        return fail("精选的试听曲目要留着哦")
     conn.execute("DELETE FROM songs WHERE id=?", (sid,))
     conn.execute("DELETE FROM song_likes WHERE song_id=?", (sid,))
     conn.commit()
@@ -1185,7 +1197,7 @@ if __name__ == "__main__":
         port = int(os.environ.get("PORT", "5000"))
     except ValueError:
         port = 5000
-    print("\n  猫狗的四季小院 已启动")
+    print("\n  两个人 已启动")
     print("  打开浏览器访问: http://%s:%d/" % ("localhost" if host in ("0.0.0.0", "127.0.0.1") else host, port))
     print("  数据目录: %s\n" % DATA_DIR)
     app.run(host=host, port=port, debug=False)
