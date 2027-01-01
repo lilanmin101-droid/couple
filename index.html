@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbeee0">
+<meta name="theme-color" content="#FBF6F0">
 <title>猫狗的四季小院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
    猫狗的四季小院 · 视觉概念（own-look）
@@ -605,6 +608,346 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
 @media(min-width:760px){.sheet.wide{width:min(860px,100%)}}
 
 </style>
+<style id="ghibli-style">
+/* ============================================================================
+   活态吉卜力水彩小院 · warm blush-cream-wine stationery layer
+   ============================================================================ */
+html[data-scene],html[data-scene="dawn"],html[data-scene="noon"],html[data-scene="sunset"],html[data-scene="night"],html[data-scene="rain"]{
+  color-scheme:light;
+  --bg:#FBF6F0; --surf:#FFFDFB; --surf-2:#FAF1EC; --surf-3:#F2E4DD; --bd:#EADBD4;
+  --txt:#3A1E2B; --txt-2:#7A6368; --txt-3:#A69396;
+  --hero-plate:rgba(255,251,246,.86); --hero-text:#3A1E2B; --hero-sub:#7A6368; --chip-bg:rgba(255,251,246,.9);
+  --dock-bg:rgba(255,251,247,.88); --dock-bd:rgba(234,219,212,.94);
+  --accent:#D65768; --accent-ink:#FFFFFF; --soft:#FAE6E6; --btn-lip:rgba(150,52,70,.34);
+  --shadow:0 10px 26px rgba(122,70,86,.10), 0 2px 6px rgba(122,70,86,.06);
+  --pink:#E58D9A; --gold:#E6A96B; --mint:#7FA38D; --skyc:#8FB6C9; --violet:#A492C4;
+  --radius:24px; --radius-s:16px; --ok:#6C9B80; --err:#C9575A;
+  --font-ui:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --font-display:'Noto Serif SC','Noto Serif CJK SC','Songti SC','PingFang SC','Microsoft YaHei',serif;
+  --font-num:ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+html{background:#FBF6F0}
+body{background:radial-gradient(1100px 520px at 86% -8%,#FBEBE3 0,rgba(251,235,227,0) 62%),radial-gradient(900px 520px at -4% 102%,#F7EDE3 0,rgba(247,237,227,0) 58%),#FBF6F0;color:var(--txt);font-family:var(--font-ui);letter-spacing:.01em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(170,118,110,.06) 1px,transparent 1.15px),radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.15px);background-size:5px 5px,7px 7px;background-position:0 0,2px 3px;opacity:.8}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:.02em}
+::selection{background:#F4C9CF;color:#3A1E2B}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+#app{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.view-head h2{color:var(--txt);font-weight:700}
+.view-head p{color:var(--txt-2)}
+
+/* ---------- buttons / inputs / cards / sheets ---------- */
+.btn{background:linear-gradient(180deg,#E2687A 0%,#D65768 100%);color:#fff;border:none;box-shadow:0 3px 0 var(--btn-lip),0 9px 18px rgba(214,87,104,.24);letter-spacing:.02em}
+.btn:hover{filter:brightness(1.04)}
+.btn.ghost{background:var(--surf);color:var(--txt);border:1.5px solid var(--bd);box-shadow:0 2px 0 #E7D5CD,0 5px 12px rgba(122,70,86,.07)}
+.btn.pink{background:linear-gradient(180deg,#EE9AA6,#E27F8F);color:#fff}
+.btn.dark{background:var(--txt);color:#FFF7F1}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.btn.tiny{box-shadow:0 2px 0 var(--btn-lip)}
+.icon-btn{background:var(--surf);border:1.5px solid var(--bd);color:var(--txt);box-shadow:0 2px 0 #E7D5CD}
+input[type=text],input[type=date],input[type=number],input[type=url],input[type=search],textarea,select{background:#FFFDFB;border:1.5px solid var(--bd);border-radius:15px;color:var(--txt)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(214,87,104,.16)}
+input::placeholder,textarea::placeholder{color:#B7A5A7}
+input[type=range]::-webkit-slider-runnable-track{background:#F1E1DA}
+input[type=range]::-webkit-slider-thumb{background:var(--accent);border:3px solid #FFFDFB;box-shadow:0 2px 6px rgba(150,52,70,.3)}
+.seg{background:#FFFDFB;border:1.5px solid var(--bd)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--shadow);padding:17px 16px}
+.card>h3 .ic{color:var(--accent)}
+.pill{background:var(--surf-2);border:1px solid var(--bd);color:var(--txt-2)}
+.pill.accent{background:var(--accent);color:#fff;border-color:transparent}
+.pill.soft{background:var(--soft);color:var(--txt)}
+.empty-note{background:var(--surf-2);border:1.5px dashed #E2CBC3;color:var(--txt-2)}
+.divider{background:var(--bd)}
+
+/* sheets: cream paper + washi tape */
+.sheet-wrap{background:rgba(58,30,43,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{background:linear-gradient(180deg,#FFFDFB 0%,#FFFAF6 100%);color:var(--txt);border:1px solid var(--bd);border-radius:30px 30px 0 0;box-shadow:0 -14px 44px rgba(90,50,60,.26);padding-top:14px}
+.sheet::before{content:"";display:block;width:82px;height:18px;margin:-6px auto 10px;background:repeating-linear-gradient(90deg,rgba(230,169,107,.78) 0 10px,rgba(245,201,148,.78) 10px 20px);border-left:1px dashed rgba(255,255,255,.75);border-right:1px dashed rgba(255,255,255,.75);box-shadow:0 2px 4px rgba(90,50,60,.14);transform:rotate(-1.4deg)}
+@media(min-width:760px){.sheet{border-radius:30px}}
+.sheet-head h3{font-family:var(--font-display);font-weight:700;color:var(--txt)}
+
+/* toast */
+.toast{background:rgba(58,30,43,.93);color:#FFF5EF;border:1px solid rgba(255,235,225,.2);box-shadow:0 10px 26px rgba(60,30,42,.3)}
+.toast.good{background:rgba(127,163,141,.97)}
+.toast.warn{background:rgba(190,96,74,.97)}
+
+/* dock */
+.dock{background:rgba(255,251,247,.88);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border:1px solid rgba(234,219,212,.96);border-radius:30px;box-shadow:0 12px 32px rgba(122,70,86,.2),0 1px 0 rgba(255,255,255,.8) inset;padding:6px;width:min(480px,calc(100% - 18px))}
+.dock button{height:54px;border-radius:23px;color:#8A6E74;font-weight:700;font-size:11px;letter-spacing:.04em;gap:2px}
+.dock button .ic{width:21px;height:21px;stroke-width:1.8}
+.dock button[aria-current="page"]{background:linear-gradient(180deg,#E66C7E 0%,#D65768 100%);color:#fff;box-shadow:0 3px 0 rgba(150,52,70,.34),0 7px 16px rgba(214,87,104,.32)}
+
+/* ============================================================================
+   Yard hero: living watercolor stage
+   ============================================================================ */
+#view-yard{padding-left:0;padding-right:0}
+.stage-wrap{display:flex;justify-content:center;width:100%;padding-top:env(safe-area-inset-top)}
+.stage-fit{width:100%;display:flex;justify-content:center}
+.stage{position:relative;width:100%;height:240px;border-radius:0 0 30px 30px;overflow:hidden;background:#F1E3D7;isolation:isolate;box-shadow:0 16px 36px rgba(140,86,94,.2);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media(min-width:900px){
+  .stage-wrap{padding:16px clamp(12px,3.2vw,26px) 0}
+  .stage{border-radius:30px;box-shadow:0 0 0 5px #FFFDFB,0 0 0 6px var(--bd),0 20px 44px rgba(140,86,94,.17)}
+}
+.stage.ready{transition:width .62s cubic-bezier(.3,.8,.3,1),height .62s cubic-bezier(.3,.8,.3,1)}
+.art-layer{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.art-layer.on{opacity:1}
+.art-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;transition:filter .85s ease}
+#stage[data-mode="dawn"] .art-layer img{filter:saturate(.97) brightness(1.045) hue-rotate(-5deg)}
+#stage[data-mode="noon"] .art-layer img{filter:saturate(1.08) brightness(1.03) contrast(1.02)}
+#stage[data-mode="sunset"] .art-layer img{filter:sepia(.16) saturate(1.13) brightness(1.0) hue-rotate(-9deg)}
+#stage[data-mode="night"] .art-layer img{filter:saturate(1.04) brightness(1.02)}
+html[data-rain="1"] .art-layer img{filter:saturate(.84) brightness(.975) hue-rotate(6deg)}
+
+/* mood veils */
+.veil{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.veil-dawn{background:linear-gradient(180deg,rgba(244,205,226,.34),rgba(214,200,240,.20) 46%,rgba(255,236,216,.16))}
+.veil-noon{background:radial-gradient(120% 88% at 18% 4%,rgba(255,243,206,.34),rgba(255,243,206,0) 58%)}
+.veil-sunset{background:linear-gradient(180deg,rgba(255,188,118,.30),rgba(255,150,124,.20) 52%,rgba(255,214,150,.20))}
+.veil-night{background:linear-gradient(180deg,rgba(22,32,78,.16),rgba(22,32,78,0) 32%),radial-gradient(80% 60% at 70% 6%,rgba(130,150,226,.14),rgba(130,150,226,0) 62%)}
+.veil-rain{background:linear-gradient(180deg,rgba(130,158,182,.30),rgba(152,178,200,.14))}
+#stage[data-mode="dawn"] .veil-dawn,#stage[data-mode="noon"] .veil-noon,#stage[data-mode="sunset"] .veil-sunset,#stage[data-mode="night"] .veil-night{opacity:1}
+html[data-rain="1"] .veil-rain{opacity:1}
+
+#fxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:block}
+
+/* hotspots */
+.spots{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.spots.on{opacity:1;pointer-events:auto}
+.spot-dot{position:absolute;width:36px;height:36px;transform:translate(-50%,-50%);border-radius:50%;display:block;background:transparent;pointer-events:none;padding:0}
+.spots.on .spot-dot,.spots.on .spot-screen{pointer-events:auto}
+.spot-dot::before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:rgba(255,252,247,.96);box-shadow:0 0 0 3px rgba(255,250,244,.34),0 0 14px 5px rgba(255,226,166,.85),0 2px 6px rgba(100,50,60,.35);transition:transform .26s var(--spring),box-shadow .24s}
+.spot-dot::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:1.5px solid rgba(255,249,240,.88);animation:beacon 3s ease-out infinite;pointer-events:none}
+@keyframes beacon{0%{transform:scale(.32);opacity:.95}70%{transform:scale(1.12);opacity:0}100%{transform:scale(1.12);opacity:0}}
+.spot-dot:hover::before,.spot-dot:focus-visible::before{transform:scale(1.35);box-shadow:0 0 0 4px rgba(255,250,244,.45),0 0 20px 8px rgba(255,226,166,1),0 3px 8px rgba(100,50,60,.4)}
+.spot-dot:active::before{transform:scale(.82)}
+.spot-label{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%) scale(.9);padding:3px 9px;border-radius:999px;background:rgba(255,250,246,.92);border:1px solid rgba(214,87,104,.2);box-shadow:0 3px 10px rgba(122,70,86,.22);color:#5A3340;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .24s var(--spring)}
+.spot-dot:hover .spot-label,.spot-dot:focus-visible .spot-label{opacity:1;transform:translate(-50%,-100%) scale(1)}
+@media(hover:none){.spot-label{opacity:1;transform:translate(-50%,-100%) scale(1);font-size:10px;padding:2px 8px}}
+.spot-jar .spot-label{top:16px;transform:translate(-50%,0) scale(.92)}
+.spot-jar:hover .spot-label,.spot-jar:focus-visible .spot-label{opacity:1;transform:translate(-50%,0) scale(1)}
+@media(hover:none){.spot-jar .spot-label{transform:translate(-50%,0) scale(1)}}
+
+/* per-scene spot coordinates (% of each artwork) */
+#spotsDay .spot-screen{left:19.4%;top:31.3%;width:22.1%;height:27.6%}
+#spotsDay .spot-vinyl{left:86.3%;top:65.3%}
+#spotsDay .spot-jar{left:93.4%;top:66.2%}
+#spotsDay .spot-mail{left:9.9%;top:62.6%}
+#spotsDay .spot-pets{left:71.4%;top:67.2%}
+#spotsNight .spot-screen{left:62.6%;top:42.4%;width:14.3%;height:16.4%}
+#spotsNight .spot-vinyl{left:56.6%;top:87.4%}
+#spotsNight .spot-jar{left:63.8%;top:83.7%}
+#spotsNight .spot-mail{left:84%;top:75.2%}
+#spotsNight .spot-pets{left:29%;top:79.6%}
+
+/* cinema screen spot: soft glowing projection inside the painted cloth */
+.spot-screen{position:absolute;display:block;border:none;border-radius:8px;padding:0;background:transparent;overflow:visible;pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.proj-glow{position:absolute;inset:3% 3%;border-radius:7px;background:radial-gradient(ellipse at 50% 46%,rgba(255,248,224,.66),rgba(255,224,170,.36) 50%,rgba(255,210,152,.16) 78%,rgba(255,208,150,.02));box-shadow:0 0 24px rgba(255,226,170,.6),inset 0 0 20px rgba(255,250,230,.55);animation:projBreath 4.6s ease-in-out infinite;overflow:hidden;transition:box-shadow .25s ease,transform .2s var(--spring)}
+@keyframes projBreath{0%,100%{opacity:.84}50%{opacity:1}}
+.proj-glow::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.3) 47%,transparent 62%);background-size:240% 100%;animation:projSheen 5.4s linear infinite}
+@keyframes projSheen{from{background-position:190% 0}to{background-position:-90% 0}}
+.spot-screen:hover .proj-glow{box-shadow:0 0 32px rgba(255,226,170,.9),inset 0 0 24px rgba(255,250,230,.7)}
+.spot-screen:active .proj-glow{transform:scale(.965)}
+.proj-cap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:3px;max-width:min(48vw,240px);padding:1px 7px 1px 5px;border-radius:999px;background:rgba(255,251,246,.92);border:1px solid rgba(214,87,104,.22);box-shadow:0 2px 8px rgba(120,60,70,.22);font-size:clamp(8.5px,1.6vw,11px);font-weight:700;color:#5A3340;white-space:nowrap;line-height:1.55}
+.proj-cap .proj-text{overflow:hidden;text-overflow:ellipsis}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#D65768;box-shadow:0 0 0 2px rgba(214,87,104,.2);animation:livePulse 1.6s ease-in-out infinite;flex:none}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.78)}}
+
+/* vinyl floating notes */
+.notes{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.notes i{position:absolute;left:-7px;top:-12px;font-style:normal;font-size:15px;font-weight:700;color:#FFF8EE;text-shadow:0 1px 5px rgba(90,40,50,.6);opacity:0}
+.stage.music-on .notes i{animation:noteUp 2.8s ease-out infinite}
+.notes i:nth-child(2){left:6px;top:-8px;animation-delay:.9s !important;font-size:12px}
+.notes i:nth-child(3){left:-12px;top:-2px;animation-delay:1.75s !important;font-size:13px}
+@keyframes noteUp{0%{opacity:0;transform:translate(0,6px) rotate(-8deg) scale(.8)}18%{opacity:.95}100%{opacity:0;transform:translate(-18px,-48px) rotate(12deg) scale(1.05)}}
+
+/* jar sparkles + count badge */
+.jar-count{position:absolute;left:calc(50% + 6px);top:calc(50% - 26px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#D65768;color:#fff;font-family:var(--font-num);font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;box-shadow:0 2px 7px rgba(150,50,70,.4),0 0 0 2px rgba(255,250,244,.85);pointer-events:none;line-height:1}
+.spot-jar .jar-count.show{display:inline-flex}
+.sparkles{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.sparkles i{position:absolute;font-style:normal;font-size:11px;color:#FFF6CC;text-shadow:0 0 7px rgba(255,228,150,.95);animation:twinkleS 2.6s ease-in-out infinite;opacity:0}
+.sparkles i:nth-child(1){left:-18px;top:-14px}
+.sparkles i:nth-child(2){left:10px;top:-19px;animation-delay:.8s;font-size:9px}
+.sparkles i:nth-child(3){left:15px;top:5px;animation-delay:1.5s}
+.sparkles i:nth-child(4){left:-20px;top:4px;animation-delay:2s;font-size:8px}
+@keyframes twinkleS{0%,100%{opacity:0;transform:scale(.55)}50%{opacity:1;transform:scale(1.18)}}
+
+/* mailbox unread dot */
+.unread-dot{position:absolute;left:calc(50% + 7px);top:calc(50% - 12px);width:10px;height:10px;border-radius:50%;background:#D65768;box-shadow:0 0 0 2px rgba(255,250,244,.92),0 0 10px rgba(214,87,104,.65);display:none;animation:bobDot 1.9s ease-in-out infinite}
+.spot-mail.has-unread .unread-dot{display:block}
+@keyframes bobDot{0%,100%{transform:translateY(-2.5px)}50%{transform:translateY(2.5px)}}
+
+/* pets poke */
+.spot-pets.hop::before{animation:petPop .62s var(--spring)}
+@keyframes petPop{0%{transform:scale(1)}30%{transform:scale(1.6)}55%{transform:scale(.9)}100%{transform:scale(1)}}
+
+/* stage chrome */
+.stage-top{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;z-index:6;pointer-events:none}
+@media(min-width:900px){.stage-top{left:16px;right:16px;top:14px}}
+.brand{background:var(--hero-plate);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);padding:6px 13px 7px;border-radius:16px;box-shadow:0 4px 14px rgba(90,50,60,.15);border:1px solid rgba(255,255,255,.66);pointer-events:auto;min-width:0}
+.brand h1{font-size:clamp(16px,4.4vw,22px);color:var(--hero-text);font-weight:700;line-height:1.2;letter-spacing:.04em;white-space:nowrap}
+.brand p{margin-top:1px;font-size:10.5px;color:var(--hero-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-switch{display:flex;flex-direction:row;align-items:center;gap:1px;padding:3px;border-radius:999px;background:var(--hero-plate);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);box-shadow:0 4px 14px rgba(90,50,60,.15);border:1px solid rgba(255,255,255,.66);pointer-events:auto;flex:none}
+.scene-switch button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#8A6A70;background:transparent;transition:background .2s ease,color .2s ease,transform .24s var(--spring)}
+.scene-switch button .ic{width:15px;height:15px;stroke-width:1.9}
+.scene-switch button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(214,87,104,.42)}
+.scene-switch button:active{transform:scale(.86);transition-duration:.06s}
+
+.plane-btn{position:absolute;right:10px;bottom:10px;z-index:6;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:999px;background:rgba(255,251,246,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(214,87,104,.26);color:#5A3340;font-size:12px;font-weight:700;letter-spacing:.03em;box-shadow:0 4px 12px rgba(120,60,70,.22),0 2px 0 rgba(214,87,104,.2);transition:transform .24s var(--spring),box-shadow .2s,background .2s;cursor:pointer}
+.plane-btn .ic{width:16px;height:16px;color:var(--accent)}
+.plane-btn:hover{background:#FFFDFB}
+.plane-btn:active{transform:translateY(2px) scale(.95);box-shadow:0 0 0 rgba(214,87,104,.2);transition-duration:.06s}
+@media(min-width:900px){.plane-btn{right:16px;bottom:16px}}
+
+.mode-caption{display:flex;align-items:center;justify-content:center;gap:7px;margin:12px clamp(12px,3.2vw,26px) 0;font-size:12px;color:var(--txt-2);letter-spacing:.04em;text-align:center}
+.mode-caption i{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px rgba(214,87,104,.14)}
+
+.pet-bubble{position:absolute;transform:translate(-50%,-100%);background:#FFFBF5;color:#4A2A35;padding:6px 12px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(90,45,55,.28);border:1px solid rgba(214,87,104,.16);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:9}
+.pet-bubble.show{opacity:1;transform:translate(-50%,calc(-100% - 8px))}
+.pet-bubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;background:#FFFBF5;transform:translateX(-50%) rotate(45deg);border-radius:2px;border-right:1px solid rgba(214,87,104,.16);border-bottom:1px solid rgba(214,87,104,.16)}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.fx-heart{position:absolute;width:18px;height:18px;color:#F0788F;font-size:18px;line-height:1;animation:heartUp 1.15s ease-out forwards;will-change:transform,opacity;text-shadow:0 1px 4px rgba(255,255,255,.5)}
+.fx-seal .big{font-size:52px;color:#D65768;filter:drop-shadow(0 8px 18px rgba(150,52,70,.28))}
+.fx-seal .cap{color:#4E2434;font-family:var(--font-display);font-weight:700;text-shadow:0 2px 10px rgba(255,251,246,.95),0 0 3px rgba(255,251,246,.95),0 1px 2px rgba(255,251,246,.9)}
+
+/* paper plane flight layer */
+#planeLayer{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.paper-plane{position:absolute;left:0;top:0;width:52px;height:34px;will-change:transform;filter:drop-shadow(0 4px 6px rgba(90,50,60,.3))}
+.paper-plane svg{width:100%;height:100%;display:block}
+.plane-puff{position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(255,252,246,.92);box-shadow:0 0 8px rgba(255,226,170,.85);animation:puffOut 1s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes puffOut{0%{opacity:.85;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.28)}}
+.plane-ripple{position:absolute;border-radius:50%;border:2px solid rgba(255,250,240,.9);animation:planeRip .95s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes planeRip{0%{opacity:.95;transform:translate(-50%,-50%) scale(.18)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.7)}}
+
+/* ribbon + postcards + yard board */
+.hero-ribbon{margin:12px clamp(12px,3.2vw,26px) 0;background:var(--surf);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--shadow);padding:10px 4px}
+.rb-k{color:var(--txt-3)}
+.rb-k .ic{color:var(--accent)}
+.rb-v{color:var(--txt)}
+.rb-v b{color:var(--accent)}
+.yard-board{margin-left:clamp(12px,3.2vw,26px);margin-right:clamp(12px,3.2vw,26px);margin-top:20px}
+.postcard{border-radius:20px;padding:22px 16px 16px;background:linear-gradient(180deg,#FFFDFB,#FFFAF6)}
+.pc-tape{background:rgba(238,186,168,.82);border-left:1px dashed rgba(255,255,255,.7);border-right:1px dashed rgba(255,255,255,.7)}
+.postcard:nth-child(2) .pc-tape{background:rgba(233,196,140,.82)}
+.postcard:nth-child(3) .pc-tape{background:rgba(196,214,197,.85)}
+.q-preview{font-family:var(--font-display);font-weight:600;color:var(--txt);line-height:1.55}
+.yard-tonight b{font-family:var(--font-display)}
+
+/* ---------- screening ---------- */
+.screen-cloth{background:radial-gradient(ellipse at 50% 36%,#7E4C62 0,#5A3448 50%,#3C2233 100%);border:6px solid #F8E9DF;border-radius:22px;box-shadow:0 5px 0 #E6C9BC,0 14px 30px rgba(100,50,60,.24),inset 0 0 70px rgba(22,8,18,.45)}
+.screen-cloth::before{background:radial-gradient(ellipse at 50% 40%,rgba(255,228,178,.28),transparent 62%)}
+.screen-badge{background:rgba(58,30,43,.58);color:#FFEBDD}
+.screen-empty{color:rgba(255,239,224,.62)}
+.dm{color:#FFF8EC;text-shadow:0 2px 6px rgba(40,14,26,.7)}
+.ticket{border:2px dashed var(--accent);background:linear-gradient(180deg,#FDF0EA,#FFF8F2)}
+.ticket-stub{border-left:1.5px dashed var(--accent);color:var(--txt-2)}
+.ticket-stub .ic{color:var(--accent)}
+.watch-item{background:var(--surf-2);border:1.5px solid var(--bd);border-radius:16px}
+.watch-item.tonight{border-color:var(--accent);box-shadow:0 0 0 2px rgba(214,87,104,.16)}
+.watch-ico{background:var(--soft);color:var(--accent)}
+.wheel-pointer{border-top-color:var(--accent)}
+.stub{background:linear-gradient(180deg,#FDF1EA,var(--surf));border:1px solid var(--bd);border-radius:16px}
+.stub::before{background:repeating-linear-gradient(180deg,var(--accent) 0 6px,transparent 6px 12px);opacity:.26}
+.stub.double{border-color:var(--pink);box-shadow:0 0 0 2px rgba(229,141,154,.24),var(--shadow)}
+.stub-seal{background:var(--pink)}
+.star-pick button.on{color:var(--gold)}
+.star-pick button.on .ic{fill:var(--gold)}
+#countFx{background:rgba(58,30,43,.5)}
+.count-ring{background:var(--surf)}
+
+/* ---------- music ---------- */
+.vinyl{background:radial-gradient(circle at 50% 50%,#4A2C3A 0 32%,#2A1722 32.5% 34%,#3A2030 34.5% 41%,#2A1722 41.5% 43%,#38202E 43.5% 50%,#2A1722 50.5% 52%,#341D2A 52.5% 100%);box-shadow:0 14px 30px rgba(90,45,60,.35),0 0 0 2px rgba(255,255,255,.06) inset}
+.vinyl::after{background:repeating-radial-gradient(circle,rgba(255,228,220,.06) 0 1px,transparent 1px 5px)}
+.vinyl-label{position:absolute;left:50%;top:50%;width:42%;height:42%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 36% 30%,#E88092,#D65768 55%,#C6995E 140%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;color:#FFF9F0;font-family:var(--font-display);font-size:clamp(10px,2.7vw,12px);font-weight:700;letter-spacing:.16em;line-height:1;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3),inset 0 -6px 10px rgba(120,40,55,.25);z-index:1;overflow:visible}
+.vinyl-label::after{display:none}
+.vinyl-label span{display:block;text-indent:.16em;text-shadow:0 1px 2px rgba(120,40,55,.35)}
+.vinyl-label .vl-hole{display:block;width:8px;height:8px;border-radius:50%;background:#FFFBF5;box-shadow:0 0 0 2px rgba(90,45,60,.35),inset 0 1px 2px rgba(90,45,60,.4);flex:none;margin:1px 0}
+.tonearm circle{fill:#F6E3DA;stroke:#5B3A46}
+.tonearm path{stroke:#5B3A46}
+.tonearm rect{fill:var(--accent);stroke:#5B3A46}
+.now-playing b{font-family:var(--font-display);color:var(--txt)}
+.preview-tag{background:var(--soft);color:var(--accent-deep,#B94355)}
+.mixer-row{border-bottom:1px dashed var(--bd)}
+.mix-toggle{background:var(--surf-2);border:1.5px solid var(--bd);border-radius:14px;color:var(--txt-2)}
+.mix-toggle.on{background:var(--accent);border-color:transparent;color:#fff}
+.song{background:var(--surf-2);border:1.5px solid var(--bd);border-radius:18px}
+.song.playing{border-color:var(--accent);box-shadow:0 0 0 2px rgba(214,87,104,.16)}
+.song-disc{background:radial-gradient(circle,#3A2030 0 28%,var(--accent) 29% 60%,#3A2030 61% 100%);color:#FFF8EC}
+.song-note{background:var(--surf);border-left:3px solid var(--accent)}
+.dbl-flag{background:var(--pink)}
+
+/* ---------- arcade ---------- */
+.rank-card{background:linear-gradient(135deg,#FDF0E8,var(--surf))}
+.rank-bar{background:#F2E4DD;border:1px solid var(--bd)}
+.rank-bar i{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.partner-paws{border-left:1px dashed var(--bd)}
+.game-grid{gap:13px}
+.game-card{background:linear-gradient(168deg,var(--g-tint,#FDF0E8),var(--surf) 78%);border:1px solid var(--bd);border-radius:24px;box-shadow:0 3px 0 #EEDDD5,0 10px 22px rgba(122,70,86,.09);min-height:176px}
+.game-card:hover{box-shadow:0 5px 0 #EEDDD5,0 15px 28px rgba(122,70,86,.13)}
+.game-card:active{box-shadow:0 1px 0 #EEDDD5}
+.game-card.g-gomoku{--g-tint:#FCEBD8}
+.game-card.g-miner{--g-tint:#FDF0D4}
+.game-card.g-pictionary{--g-tint:#E4F1E8}
+.game-card.g-memory{--g-tint:#FCE4E8}
+.game-card .g-tag{color:#B94355;background:#FAE3E3}
+.stage-box{background:var(--surf);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--shadow)}
+.lb-row{background:var(--surf-2);border:1px solid var(--bd)}
+.lb-row.top{border-color:var(--gold);background:linear-gradient(90deg,#FDF0E2,var(--surf-2))}
+.mem-back{background:linear-gradient(135deg,var(--accent),var(--gold))}
+.mem-front{background:var(--surf);border:2px solid var(--bd)}
+.size-btn,.tool-btn{background:var(--surf-2);border:1.5px solid var(--bd)}
+#picCanvas,.pic-img{background:#FFFCF7;border:2px solid var(--bd)}
+.pic-word{background:var(--soft);border:1.5px dashed var(--accent)}
+
+/* winner's forfeit stub */
+.forfeit-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:13px 15px;border-radius:24px;background:linear-gradient(135deg,#FDF1EA,#FFFDFB 72%);border:1px dashed #E4BBA9;box-shadow:var(--shadow)}
+.forfeit-bar-main{min-width:150px;flex:1}
+.forfeit-bar-main b{display:block;font-family:var(--font-display);font-size:16px;color:var(--txt);letter-spacing:.03em}
+.forfeit-bar-main span{display:block;margin-top:2px}
+.fx-preview{margin:12px 0 12px}
+.fx-ticket{position:relative;background:linear-gradient(180deg,#FFF6EE,#FFFDFB);border-radius:16px;border:1px solid #EADBD4;padding:13px 62px 13px 42px;box-shadow:0 6px 16px rgba(140,80,90,.10);overflow:hidden;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fx-ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;background:repeating-linear-gradient(180deg,rgba(214,87,104,.45) 0 6px,transparent 6px 12px);opacity:.55}
+.fx-ticket::after{content:"";position:absolute;left:26px;top:0;bottom:0;border-right:1.5px dashed #E3C9BF}
+.fx-ticket-title{font-family:var(--font-display);font-size:clamp(16px,3.8vw,20px);font-weight:700;color:var(--txt);line-height:1.3;word-break:break-word}
+.fx-ticket-meta{font-size:11.5px;color:var(--txt-2);letter-spacing:.03em}
+.fx-stamp{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-12deg);width:46px;height:46px;border-radius:50%;border:2px dashed var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--font-display);font-size:9.5px;font-weight:700;line-height:1.15;text-align:center;opacity:.82;background:rgba(255,246,242,.5)}
+.fx-del{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;color:#B49197;font-size:12px;display:grid;place-items:center;background:transparent;transition:background .2s,color .2s}
+.fx-del:hover{background:#FAE6E6;color:var(--accent)}
+.fx-presets{display:flex;flex-wrap:wrap;gap:8px}
+.fx-preset{min-height:38px;padding:0 13px;border-radius:999px;background:var(--surf-2);border:1.5px solid var(--bd);font-size:13px;font-weight:600;color:var(--txt);transition:transform .22s var(--spring),background .2s,color .2s,border-color .2s}
+.fx-preset:hover{transform:translateY(-1px)}
+.fx-preset:active{transform:scale(.95);transition-duration:.06s}
+.fx-preset.on{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 3px 8px rgba(214,87,104,.28)}
+.fx-list{display:flex;flex-direction:column;gap:10px}
+
+/* paper plane sheet */
+.plane-presets{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.plane-chip{min-height:46px;padding:6px 10px;border-radius:18px;background:linear-gradient(180deg,#FFFDFB,#FBF0EA);border:1.5px solid var(--bd);font-size:13.5px;font-weight:600;color:var(--txt);box-shadow:0 2px 0 #EEDDD5;transition:transform .22s var(--spring),box-shadow .18s,border-color .2s}
+.plane-chip:hover{border-color:rgba(214,87,104,.4)}
+.plane-chip:active{transform:translateY(2px) scale(.97);box-shadow:0 0 0 #EEDDD5;transition-duration:.06s}
+.plane-form{display:flex;gap:8px;margin-top:12px}
+.plane-form input{flex:1;min-width:0}
+.plane-form .btn{flex:none}
+
+/* ---------- mailbox ---------- */
+.letter{background:linear-gradient(180deg,var(--surf),#FFF8F2)}
+.letter::before{background-image:repeating-linear-gradient(180deg,transparent 0 30px,rgba(190,120,110,.09) 30px 31px)}
+.ans-box{background:var(--surf);border:1.5px solid var(--bd);border-radius:18px}
+.ans-box.mine{border-left:4px solid var(--accent)}
+.ans-box.theirs{border-left:4px solid var(--pink)}
+.ans-text{font-family:var(--font-display);font-weight:500}
+.ans-locked{background:var(--surf-2);border:1.5px dashed #E2CBC3}
+.locked-lines i{background:#F0DDD5}
+.history-item{background:var(--surf-2);border:1px solid var(--bd);border-radius:16px}
+.mood-opt{background:var(--surf-2);border:1.5px solid var(--bd);border-radius:18px}
+.mood-opt.on{border-color:var(--accent);background:var(--soft)}
+.bead-item{background:var(--surf-2);border:1px solid var(--bd);border-radius:16px}
+.jar-sheet-visual{filter:drop-shadow(0 6px 12px rgba(140,80,90,.16))}
+
+@media(prefers-reduced-motion:reduce){.spot-dot::after,.sparkles i,.live-dot,.unread-dot,.proj-glow,.proj-glow::after{animation:none !important}}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -637,301 +980,105 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
   <symbol id="ic-fire" viewBox="0 0 24 24"><path d="M12 21c-3.7 0-6.2-2.5-6.2-5.7 0-2.3 1.4-3.9 2.6-5.3C9.7 8.5 10.8 6.6 10.6 3c2.6 1.3 4 3.6 4 6 1-.7 1.7-1.7 2-3 1.4 1.7 1.6 3.8 1.6 5.3 0 5.2-2.5 9.7-6.2 9.7z"/></symbol>
   <symbol id="ic-leaf" viewBox="0 0 24 24"><path d="M5 19C5 11 10 5 19 5c0 9-6 14-14 14z"/><path d="M5 19c3-5 7-9 11-11"/></symbol>
   <symbol id="ic-movie" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M8 9h13M8 14.5h13"/></symbol>
+  <symbol id="ic-plane" viewBox="0 0 24 24"><path d="M2.5 11.6 L21.4 3.2 L15.6 20.8 L11.2 13.4 Z"/><path d="M11.2 13.4 L21.4 3.2"/></symbol>
 </defs></svg>
 
 <div id="app">
   <!-- ====================== 小院（Hero） ====================== -->
   <section class="view" id="view-yard">
-    <div class="hero" id="hero">
-      <svg id="scene" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="手绘的四季小院：大树、木屋、草坪幕布、信箱、留声机、棋盘桌、情绪罐和一只猫一只狗">
-        <defs>
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="st-sky1"/><stop offset=".42" class="st-sky2"/><stop offset=".78" class="st-sky3"/><stop offset="1" class="st-sky4"/>
-          </linearGradient>
-          <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="st-lawn1"/><stop offset="1" class="st-lawn2"/>
-          </linearGradient>
-          <linearGradient id="deckGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="st-deck1"/><stop offset="1" class="st-deck2"/>
-          </linearGradient>
-          <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".36"/>
-          </linearGradient>
-          <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
-            <stop offset="0" class="st-sun1"/><stop offset="1" class="st-sun0"/>
-          </radialGradient>
-          <radialGradient id="winGlow" cx=".5" cy=".5" r=".5">
-            <stop offset="0" class="st-win1"/><stop offset="1" class="st-win0"/>
-          </radialGradient>
-          <mask id="moonMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80">
-            <rect x="-40" y="-40" width="80" height="80" fill="#fff"/>
-            <circle class="moon-cut" cx="14" cy="-10" r="27" fill="#000"/>
-          </mask>
-          <clipPath id="jarClip">
-            <path d="M536 406 H556 V414 Q566 420 566 438 V456 Q566 468 554 468 H538 Q526 468 526 456 V438 Q526 420 536 414 Z"/>
-          </clipPath>
-        </defs>
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage-fit" id="stageFit">
+        <div class="stage" id="stage" data-mode="noon">
+          <div class="art-layer" id="artDay">
+            <img src="assets/yard-day-art.webp" alt="水彩手绘的小院晴日：草坪上的露天幕布、木信箱、露台上的小猫小狗、留声机和满罐彩色心情珠子" draggable="false">
+          </div>
+          <div class="art-layer" id="artNight">
+            <img src="assets/yard-night-art.webp" alt="水彩手绘的小院夜晚：星空、串灯和月光下依偎的小猫小狗、留声机、玻璃罐、信箱与露天幕布" draggable="false">
+          </div>
 
-        <!-- sky -->
-        <rect class="sky" x="-500" y="-200" width="1800" height="1000" fill="url(#skyGrad)"/>
-        <g id="stars"></g>
-        <g id="sunMoon" transform="translate(506 112)">
-          <circle class="sun-glow" r="118" fill="url(#sunGlow)"/>
-          <circle class="sun-core" r="32" mask="url(#moonMask)"/>
-        </g>
+          <div class="spots" id="spotsDay" aria-label="晴日小院里的东西">
+            <button type="button" class="spot-screen" data-go="screening" aria-label="露天放映">
+              <span class="proj-glow" aria-hidden="true"></span>
+              <span class="proj-cap"><i class="live-dot" aria-hidden="true"></i><span class="proj-text">露天放映</span></span>
+            </button>
+            <button type="button" class="spot-dot spot-vinyl" data-go="music" aria-label="留声机">
+              <span class="spot-label">留声机</span>
+              <span class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
+            </button>
+            <button type="button" class="spot-dot spot-jar" data-open="jar" aria-label="情绪罐">
+              <b class="jar-count" aria-hidden="true">0</b>
+              <span class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✦</i></span>
+              <span class="spot-label">情绪罐</span>
+            </button>
+            <button type="button" class="spot-dot spot-mail" data-go="mailbox" aria-label="每日一问">
+              <i class="unread-dot" aria-hidden="true"></i>
+              <span class="spot-label">每日一问</span>
+            </button>
+            <button type="button" class="spot-dot spot-pets" data-open="pets" aria-label="陪陪你">
+              <span class="spot-label">陪陪你</span>
+            </button>
+          </div>
 
-        <!-- clouds -->
-        <g fill="var(--cloud)" opacity="var(--cloud-op)">
-          <g transform="translate(140 122)"><g class="cloud-anim d1"><ellipse rx="50" ry="15"/><ellipse cx="-27" cy="-9" rx="24" ry="16"/><ellipse cx="5" cy="-18" rx="29" ry="20"/><ellipse cx="35" cy="-6" rx="22" ry="14"/></g></g>
-          <g transform="translate(668 88)"><g class="cloud-anim d2"><ellipse rx="44" ry="13"/><ellipse cx="-22" cy="-8" rx="20" ry="14"/><ellipse cx="6" cy="-16" rx="25" ry="17"/><ellipse cx="30" cy="-5" rx="18" ry="12"/></g></g>
-          <g transform="translate(392 58)"><g class="cloud-anim d3"><ellipse rx="56" ry="15"/><ellipse cx="-30" cy="-10" rx="26" ry="17"/><ellipse cx="4" cy="-19" rx="32" ry="21"/><ellipse cx="38" cy="-6" rx="24" ry="14"/></g></g>
-          <g transform="translate(880 132)"><g class="cloud-anim d4"><ellipse rx="48" ry="14"/><ellipse cx="-24" cy="-9" rx="22" ry="15"/><ellipse cx="6" cy="-17" rx="27" ry="18"/><ellipse cx="32" cy="-5" rx="20" ry="13"/></g></g>
-          <g transform="translate(-46 84)"><g class="cloud-anim d2"><ellipse rx="48" ry="14"/><ellipse cx="-24" cy="-9" rx="22" ry="15"/><ellipse cx="6" cy="-17" rx="27" ry="18"/><ellipse cx="32" cy="-5" rx="20" ry="13"/></g></g>
-        </g>
+          <div class="spots" id="spotsNight" aria-label="夜晚小院里的东西">
+            <button type="button" class="spot-screen" data-go="screening" aria-label="露天放映">
+              <span class="proj-glow" aria-hidden="true"></span>
+              <span class="proj-cap"><i class="live-dot" aria-hidden="true"></i><span class="proj-text">露天放映</span></span>
+            </button>
+            <button type="button" class="spot-dot spot-vinyl" data-go="music" aria-label="留声机">
+              <span class="spot-label">留声机</span>
+              <span class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
+            </button>
+            <button type="button" class="spot-dot spot-jar" data-open="jar" aria-label="情绪罐">
+              <b class="jar-count" aria-hidden="true">0</b>
+              <span class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✦</i></span>
+              <span class="spot-label">情绪罐</span>
+            </button>
+            <button type="button" class="spot-dot spot-mail" data-go="mailbox" aria-label="每日一问">
+              <i class="unread-dot" aria-hidden="true"></i>
+              <span class="spot-label">每日一问</span>
+            </button>
+            <button type="button" class="spot-dot spot-pets" data-open="pets" aria-label="陪陪你">
+              <span class="spot-label">陪陪你</span>
+            </button>
+          </div>
 
-        <!-- hills -->
-        <path class="hill-far" d="M-500 372 C -160 320 110 330 300 352 C 480 372 650 318 1300 350 L1300 560 L-500 560 Z"/>
-        <path class="hill-near" d="M-500 404 C -140 370 160 372 400 394 C 610 412 820 372 1300 392 L1300 680 L-500 680 Z"/>
+          <canvas id="fxCanvas" aria-hidden="true"></canvas>
+          <div class="veil veil-dawn" aria-hidden="true"></div>
+          <div class="veil veil-noon" aria-hidden="true"></div>
+          <div class="veil veil-sunset" aria-hidden="true"></div>
+          <div class="veil veil-night" aria-hidden="true"></div>
+          <div class="veil veil-rain" aria-hidden="true"></div>
 
-        <!-- house -->
-        <g id="house">
-          <ellipse cx="522" cy="408" rx="74" ry="9" fill="#2f2218" opacity=".12"/>
-          <rect x="536" y="238" width="18" height="54" rx="3" fill="var(--roof)" stroke="var(--line)" stroke-width="1.7"/>
-          <rect x="532" y="234" width="26" height="8" rx="3" fill="var(--roof-hi)" stroke="var(--line)" stroke-width="1.6"/>
-          <rect x="458" y="296" width="112" height="110" rx="8" fill="var(--house)" stroke="var(--line)" stroke-width="1.9"/>
-          <path d="M444 302 L514 240 L584 302 Z" fill="var(--roof)" stroke="var(--line)" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M464 293 L514 248 L564 293" fill="none" stroke="var(--roof-hi)" stroke-width="3" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect class="win" x="504" y="318" width="38" height="34" rx="4" stroke="var(--line)" stroke-width="1.7"/>
-          <line x1="523" y1="318" x2="523" y2="352" stroke="var(--line)" stroke-width="1.5"/>
-          <line x1="504" y1="335" x2="542" y2="335" stroke="var(--line)" stroke-width="1.5"/>
-          <rect x="499" y="351" width="48" height="5" rx="2.5" fill="var(--roof-hi)" opacity=".7"/>
-          <path d="M470 406 V362 Q470 358 474 358 H490 Q494 358 494 362 V406 Z" fill="var(--roof)" stroke="var(--line)" stroke-width="1.7"/>
-          <circle cx="489" cy="384" r="2" fill="#ffe9b0"/>
-          <!-- porch lantern -->
-          <line x1="466" y1="296" x2="466" y2="306" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round"/>
-          <rect x="461" y="306" width="10" height="4" rx="2" fill="var(--line)"/>
-          <rect x="462" y="310" width="8" height="11" rx="3" fill="var(--bulb)" opacity="var(--bulb-op)" stroke="var(--line)" stroke-width="1.2"/>
-        </g>
-        <ellipse class="win-halo" cx="523" cy="336" rx="90" ry="74" fill="url(#winGlow)" pointer-events="none"/>
-        <circle class="lantern-halo" cx="466" cy="316" r="32" fill="url(#winGlow)" pointer-events="none"/>
+          <div class="stage-top">
+            <div class="brand">
+              <h1>猫狗的四季小院</h1>
+              <p id="brandSub">小猫 &amp; 小狗 的四季小院</p>
+            </div>
+            <div class="scene-switch" id="sceneSwitch" role="group" aria-label="切换小院气氛">
+              <button type="button" data-scene="dawn" aria-label="晨曦" title="晨曦"><svg class="ic"><use href="#ic-sunrise"></use></svg></button>
+              <button type="button" data-scene="noon" aria-label="晴日" title="晴日"><svg class="ic"><use href="#ic-sun"></use></svg></button>
+              <button type="button" data-scene="sunset" aria-label="晚霞" title="晚霞"><svg class="ic"><use href="#ic-sunset"></use></svg></button>
+              <button type="button" data-scene="night" aria-label="星空夜灯" title="星空夜灯"><svg class="ic"><use href="#ic-moon"></use></svg></button>
+              <button type="button" data-scene="rain" aria-label="细雨" title="细雨"><svg class="ic"><use href="#ic-rain"></use></svg></button>
+            </div>
+          </div>
 
-        <!-- tree -->
-        <g id="tree">
-          <path d="M262 468 C266 422 258 386 262 338 L288 338 C292 386 284 422 288 468 Z" fill="var(--trunk)" stroke="var(--line-soft)" stroke-width="1.5" opacity=".98"/>
-          <path d="M270 376 C248 356 234 346 220 334" fill="none" stroke="var(--trunk)" stroke-width="8" stroke-linecap="round"/>
-          <path d="M282 360 C304 342 318 334 330 322" fill="none" stroke="var(--trunk)" stroke-width="7" stroke-linecap="round"/>
-          <g class="canopy">
-            <circle cx="272" cy="262" r="72" fill="var(--leaf-dark)"/>
-            <circle cx="220" cy="300" r="44" fill="var(--leaf-dark)"/>
-            <circle cx="324" cy="300" r="42" fill="var(--leaf-dark)"/>
-            <circle cx="268" cy="226" r="54" fill="var(--leaf)"/>
-            <circle cx="214" cy="266" r="40" fill="var(--leaf)"/>
-            <circle cx="314" cy="260" r="44" fill="var(--leaf)"/>
-            <circle cx="258" cy="288" r="42" fill="var(--leaf)"/>
-            <circle cx="302" cy="304" r="32" fill="var(--leaf)"/>
-            <circle cx="246" cy="214" r="27" fill="var(--leaf-hi)" opacity=".68"/>
-            <circle cx="304" cy="238" r="20" fill="var(--leaf-hi)" opacity=".55"/>
-            <circle cx="210" cy="258" r="14" fill="var(--leaf-hi)" opacity=".48"/>
-          </g>
-        </g>
+          <button type="button" class="plane-btn" id="planeBtn" aria-label="折纸飞机，送一句悄悄话">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plane"></use></svg><span>纸飞机</span>
+          </button>
 
-        <!-- garland wires -->
-        <g fill="none" stroke="var(--wire)" stroke-width="1.3" opacity=".5" stroke-linecap="round">
-          <path d="M212 302 Q 350 394 470 302"/>
-          <path d="M470 302 Q 640 374 880 288"/>
-          <path d="M-300 298 Q -20 354 212 302"/>
-        </g>
-        <g id="bulbs"></g>
-
-        <!-- lawn -->
-        <path class="lawn" d="M-500 424 C -120 400 200 402 400 418 C 600 432 820 404 1300 420 L1300 760 L-500 760 Z"/>
-        <ellipse class="dapple" cx="196" cy="440" rx="92" ry="15"/>
-        <ellipse class="dapple" cx="356" cy="452" rx="58" ry="10"/>
-        <ellipse class="dapple" cx="640" cy="436" rx="70" ry="12"/>
-        <!-- tiny lawn flowers -->
-        <g class="flowers" pointer-events="none">
-          <g transform="translate(292 434)"><path d="M0 4 V10" stroke="var(--leaf-dark)" stroke-width="1.6" stroke-linecap="round"/><circle cx="-3" cy="1" r="2.4" fill="#fffaf0"/><circle cx="3" cy="1" r="2.4" fill="#fffaf0"/><circle cx="0" cy="-2" r="2.4" fill="#fffaf0"/><circle cx="0" cy="1.5" r="1.8" fill="#f6c453"/></g>
-          <g transform="translate(432 448)"><path d="M0 4 V9" stroke="var(--leaf-dark)" stroke-width="1.4" stroke-linecap="round"/><circle cx="-2.6" cy="1" r="2" fill="#ffe6ef"/><circle cx="2.6" cy="1" r="2" fill="#ffe6ef"/><circle cx="0" cy="-1.6" r="2" fill="#ffe6ef"/><circle cx="0" cy="1.2" r="1.5" fill="#f6c453"/></g>
-          <g transform="translate(626 438)"><path d="M0 4 V9" stroke="var(--leaf-dark)" stroke-width="1.4" stroke-linecap="round"/><circle cx="-2.6" cy="1" r="2" fill="#fffaf0"/><circle cx="2.6" cy="1" r="2" fill="#fffaf0"/><circle cx="0" cy="-1.6" r="2" fill="#fffaf0"/><circle cx="0" cy="1.2" r="1.5" fill="#f6c453"/></g>
-        </g>
-
-        <!-- stepping stones -->
-        <ellipse class="stone" cx="496" cy="440" rx="15" ry="5"/>
-        <ellipse class="stone" cx="482" cy="455" rx="18" ry="5.5"/>
-
-        <!-- lawn screen -->
-        <g id="lawnScreen" data-hit="screen" class="hit">
-          <ellipse cx="383" cy="430" rx="74" ry="8" fill="#2f2218" opacity=".12"/>
-          <line x1="327" y1="330" x2="319" y2="424" stroke="var(--trunk)" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="439" y1="330" x2="447" y2="424" stroke="var(--trunk)" stroke-width="5.5" stroke-linecap="round"/>
-          <rect x="312" y="184" width="142" height="152" rx="9" fill="#fff9ea" stroke="var(--line)" stroke-width="1.9"/>
-          <rect x="312" y="184" width="142" height="17" rx="6" fill="#4a3b38"/>
-          <rect x="312" y="319" width="142" height="17" rx="6" fill="#4a3b38"/>
-          <g fill="#fff8e7" opacity=".88">
-            <circle cx="325" cy="192.5" r="2.7"/><circle cx="345" cy="192.5" r="2.7"/><circle cx="365" cy="192.5" r="2.7"/><circle cx="385" cy="192.5" r="2.7"/><circle cx="405" cy="192.5" r="2.7"/><circle cx="425" cy="192.5" r="2.7"/><circle cx="443" cy="192.5" r="2.7"/>
-            <circle cx="325" cy="327.5" r="2.7"/><circle cx="345" cy="327.5" r="2.7"/><circle cx="365" cy="327.5" r="2.7"/><circle cx="385" cy="327.5" r="2.7"/><circle cx="405" cy="327.5" r="2.7"/><circle cx="425" cy="327.5" r="2.7"/><circle cx="443" cy="327.5" r="2.7"/>
-          </g>
-          <path d="M330 208 v100 M436 208 v100" stroke="#e8d6b6" stroke-width="1.3" opacity=".8"/>
-          <circle cx="383" cy="252" r="25" fill="rgba(207,129,88,.07)" stroke="#d8b98c" stroke-width="1.5" stroke-dasharray="3 6"/>
-          <path d="M376 240 L399 252 L376 264 Z" fill="#cf8158"/>
-          <path d="M312 333 q36 9 71 0 q36 -9 71 0" fill="none" stroke="#fff8e7" stroke-width="2.2" opacity=".45"/>
-        </g>
-
-        <!-- foreground deck -->
-        <path class="deck" d="M-60 486 Q 400 452 860 486 L920 760 L-120 760 Z"/>
-        <path d="M-60 486 Q 400 452 860 486" fill="none" stroke="var(--deck-line)" stroke-width="2.2" opacity=".75"/>
-        <g stroke="var(--deck-line)" stroke-width="1.3" opacity=".34" fill="none">
-          <path d="M48 481 L4 640"/><path d="M180 473 L152 624"/><path d="M330 468 L322 652"/><path d="M470 468 L482 652"/><path d="M620 473 L652 624"/><path d="M752 481 L800 640"/>
-        </g>
-
-        <!-- mailbox -->
-        <g id="mailbox" data-hit="mailbox" class="hit">
-          <ellipse cx="258" cy="468" rx="19" ry="5" fill="#2f2218" opacity=".16"/>
-          <rect x="254" y="398" width="9" height="70" rx="4" fill="var(--trunk)" stroke="var(--line-soft)" stroke-width="1.2"/>
-          <path d="M290 358 L306 362.5 L290 370 Z" fill="#f2c14e" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M232 406 L232 381 Q232 362 251 362 L269 362 Q288 362 288 381 L288 406 Z" fill="#d9675a" stroke="var(--line)" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M238 374 Q246 366 262 365" fill="none" stroke="#fff" stroke-width="2.4" opacity=".28" stroke-linecap="round"/>
-          <path d="M232 397 L288 397" stroke="var(--line)" stroke-width="1.4" opacity=".45"/>
-          <rect x="288" y="352" width="4" height="38" rx="2" fill="#6f513f"/>
-          <path d="M260 384 c-4 -5 -12 -1 -12 5 c0 6 12 12 12 12 s12 -6 12 -12 c0 -6 -8 -10 -12 -5 z" fill="#fff1dc" opacity=".96"/>
-        </g>
-
-        <!-- game table -->
-        <g id="gameTable" data-hit="arcade" class="hit">
-          <ellipse cx="350" cy="519" rx="22" ry="5.5" fill="#2f2218" opacity=".14"/>
-          <rect x="345" y="488" width="10" height="30" rx="4" fill="#b9895a" stroke="var(--line-soft)" stroke-width="1.2"/>
-          <path d="M316 468 a34 13 0 0 0 68 0 v9 a34 13 0 0 1 -68 0 z" fill="#c99560" stroke="var(--line)" stroke-width="1.7"/>
-          <ellipse cx="350" cy="468" rx="34" ry="13" fill="#f0c98f" stroke="var(--line)" stroke-width="1.8"/>
-          <g stroke="#8a6a48" stroke-width=".9" opacity=".75">
-            <path d="M343 462 H357 M335 464.5 H365 M329 467 H371 M335 469.5 H365 M343 472 H357"/>
-            <path d="M342 463.5 V472.5 M346 462 V474 M350 461 V475 M354 462 V474 M358 463.5 V472.5"/>
-          </g>
-          <circle cx="350" cy="468" r="3" fill="#4a382c"/>
-          <circle cx="357" cy="465.5" r="3" fill="#fff8ec" stroke="#4a382c" stroke-width="1.1"/>
-          <circle cx="343.5" cy="470.5" r="3" fill="#4a382c"/>
-        </g>
-
-        <!-- gramophone -->
-        <g id="gramophone" data-hit="music" class="hit">
-          <ellipse cx="401" cy="493" rx="31" ry="5.5" fill="#2f2218" opacity=".16"/>
-          <rect x="372" y="451" width="58" height="42" rx="8" fill="#b98052" stroke="var(--line)" stroke-width="1.8"/>
-          <path d="M374 463 H428 M374 473 H428" stroke="#8f5f3a" stroke-width="1.2" opacity=".5"/>
-          <ellipse cx="401" cy="451" rx="25" ry="9" fill="#3d3238" stroke="var(--line)" stroke-width="1.5"/>
-          <ellipse cx="401" cy="451" rx="10" ry="3.6" fill="#e9c079"/>
-          <circle cx="401" cy="451" r="1.8" fill="#5b4132"/>
-          <path d="M424 447 C 432 434 437 422 435 408" fill="none" stroke="#6f513f" stroke-width="4" stroke-linecap="round"/>
-          <path d="M435 407 C 445 393 456 386 450 377 C 443 370 427 377 423 387 C 420 395 425 403 435 407 Z" fill="#e8b45c" stroke="var(--line)" stroke-width="1.7" stroke-linejoin="round"/>
-          <ellipse cx="438" cy="381" rx="11" ry="6" transform="rotate(-32 438 381)" fill="#f7d488" stroke="var(--line)" stroke-width="1.6"/>
-          <g class="note-float" fill="#6b4c38">
-            <circle cx="445" cy="354" r="3.4"/><rect x="447.2" y="340" width="2.2" height="15" rx="1"/><path d="M447.2 341 q7 2 7 7" fill="none" stroke="#6b4c38" stroke-width="1.8"/>
-          </g>
-        </g>
-
-        <!-- mood jar spot -->
-        <g id="jarSpot" data-hit="jar" class="hit">
-          <ellipse cx="546" cy="503" rx="30" ry="5.5" fill="#2f2218" opacity=".16"/>
-          <path d="M524 470 h44 l5 30 h-54 z" fill="#b98a5c" stroke="var(--line)" stroke-width="1.8" stroke-linejoin="round"/>
-          <ellipse cx="546" cy="470" rx="24" ry="6.5" fill="#e3b57e" stroke="var(--line)" stroke-width="1.7"/>
-          <path d="M536 406 H556 V414 Q566 420 566 438 V456 Q566 468 554 468 H538 Q526 468 526 456 V438 Q526 420 536 414 Z" fill="url(#jarGlass)" stroke="var(--line)" stroke-width="1.9" stroke-linejoin="round"/>
-          <g clip-path="url(#jarClip)" id="jarBeads"></g>
-          <path d="M533 432 q3 -9 4 -17" fill="none" stroke="#ffffff" stroke-width="2.8" opacity=".55" stroke-linecap="round"/>
-          <rect x="532" y="398" width="28" height="9" rx="4" fill="#d9a25e" stroke="var(--line)" stroke-width="1.7"/>
-          <circle cx="546" cy="392" r="4" fill="#e07a5f" stroke="var(--line)" stroke-width="1.4"/>
-        </g>
-
-        <!-- pets -->
-        <g id="petCat" data-hit="cat" class="hit pet-svg" tabindex="0" role="button" aria-label="摸摸小猫">
-          <ellipse cx="458" cy="547" rx="25" ry="5.5" fill="#2f2218" opacity=".16"/>
-          <g class="cat-bob">
-            <path class="cat-tail" d="M438 535 C 421 533 413 515 424 503" fill="none" stroke="#dda066" stroke-width="8" stroke-linecap="round"/>
-            <ellipse cx="458" cy="527" rx="19" ry="20" fill="#f2b877" stroke="#5c4030" stroke-width="2"/>
-            <ellipse cx="458" cy="531" rx="10.5" ry="12.5" fill="#fff4e2"/>
-            <g class="cat-head">
-              <path class="cat-ear-l" d="M442 495 L439 478 L453 486 Z" fill="#f2b877" stroke="#5c4030" stroke-width="1.9" stroke-linejoin="round"/>
-              <path class="cat-ear-r" d="M474 495 L477 478 L463 486 Z" fill="#f2b877" stroke="#5c4030" stroke-width="1.9" stroke-linejoin="round"/>
-              <path d="M443 491 L441.5 483 L448 487 Z" fill="#f7b3b3"/>
-              <path d="M473 491 L474.5 483 L468 487 Z" fill="#f7b3b3"/>
-              <ellipse cx="458" cy="501" rx="19" ry="16" fill="#f6c68a" stroke="#5c4030" stroke-width="2"/>
-              <path d="M450 488 q2.6 3 .8 6.4 M466 488 q-2.6 3 -.8 6.4" stroke="#c98a4e" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-              <ellipse cx="447.6" cy="506" rx="3.2" ry="1.9" fill="#f29a9a" opacity=".5"/>
-              <ellipse cx="468.4" cy="506" rx="3.2" ry="1.9" fill="#f29a9a" opacity=".5"/>
-              <path class="cat-eye" d="M448.6 501 q3.2 -4.2 6.4 0" fill="none" stroke="#4a3428" stroke-width="2" stroke-linecap="round"/>
-              <path class="cat-eye" d="M461 501 q3.2 -4.2 6.4 0" fill="none" stroke="#4a3428" stroke-width="2" stroke-linecap="round"/>
-              <path d="M456.4 505.4 l1.6 1.7 l1.6 -1.7 z" fill="#e8798f"/>
-              <path d="M458 507.4 q0 2.6 -3 2.8 M458 507.4 q0 2.6 3 2.8" fill="none" stroke="#4a3428" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M441 503.6 h-8 M442 507.4 h-7 M475 503.6 h8 M474 507.4 h7" stroke="#4a3428" stroke-width="1.1" opacity=".45" stroke-linecap="round"/>
-            </g>
-          </g>
-        </g>
-        <g id="petDog" data-hit="dog" class="hit pet-svg" tabindex="0" role="button" aria-label="摸摸小狗">
-          <ellipse cx="498" cy="548" rx="25" ry="5.5" fill="#2f2218" opacity=".16"/>
-          <g class="dog-bob">
-            <path class="dog-tail" d="M516 536 C 527 534 532 521 526 510" fill="none" stroke="#c79b6b" stroke-width="7.5" stroke-linecap="round"/>
-            <ellipse cx="498" cy="528" rx="20" ry="20" fill="#e8caa0" stroke="#5c4030" stroke-width="2"/>
-            <ellipse cx="498" cy="533" rx="10.5" ry="11.5" fill="#fff6e8"/>
-            <g class="dog-head">
-              <path d="M481 496 q-11 2 -13 21 q9 2 15 -8 z" fill="#b07c55" stroke="#5c4030" stroke-width="1.9" stroke-linejoin="round"/>
-              <path class="dog-ear" d="M515 496 q11 2 13 21 q-9 2 -15 -8 z" fill="#b07c55" stroke="#5c4030" stroke-width="1.9" stroke-linejoin="round"/>
-              <ellipse cx="498" cy="503" rx="19.5" ry="16.5" fill="#f1d9b4" stroke="#5c4030" stroke-width="2"/>
-              <ellipse cx="498" cy="509" rx="9.2" ry="7" fill="#fff7ec"/>
-              <ellipse cx="485.6" cy="509" rx="3" ry="1.8" fill="#f29a9a" opacity=".45"/>
-              <ellipse cx="510.4" cy="509" rx="3" ry="1.8" fill="#f29a9a" opacity=".45"/>
-              <circle class="dog-eye" cx="490.6" cy="501.4" r="2.4" fill="#4a3428"/>
-              <circle class="dog-eye" cx="505.4" cy="501.4" r="2.4" fill="#4a3428"/>
-              <circle cx="491.4" cy="500.6" r=".8" fill="#fff" opacity=".9"/>
-              <circle cx="506.2" cy="500.6" r=".8" fill="#fff" opacity=".9"/>
-              <ellipse cx="498" cy="507" rx="3.4" ry="2.6" fill="#4a3428"/>
-              <path d="M498 509.6 v2.2" stroke="#4a3428" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M494.6 512.8 q3.4 2.8 6.8 0" fill="none" stroke="#4a3428" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M495.4 514 q2.6 6.4 5.2 0 z" fill="#f08b9c" stroke="#d16b80" stroke-width=".9"/>
-            </g>
-          </g>
-        </g>
-
-        <!-- fireflies + ripples -->
-        <g id="fireflies"></g>
-        <g id="ripples">
-          <ellipse class="ripple" cx="330" cy="448" rx="9" ry="3"/>
-          <ellipse class="ripple" cx="452" cy="472" rx="10" ry="3.4" style="animation-delay:.6s"/>
-          <ellipse class="ripple" cx="206" cy="456" rx="9" ry="3" style="animation-delay:1.1s"/>
-          <ellipse class="ripple" cx="604" cy="452" rx="10" ry="3.4" style="animation-delay:1.6s"/>
-          <ellipse class="ripple" cx="512" cy="492" rx="12" ry="4" style="animation-delay:.3s"/>
-          <ellipse class="ripple" cx="372" cy="512" rx="13" ry="4.4" style="animation-delay:1.9s"/>
-        </g>
-      </svg>
-
-      <div class="rain-layer" aria-hidden="true"><i></i><i></i></div>
-
-      <div class="hero-top">
-        <div class="brand">
-          <h1>猫狗的四季小院</h1>
-          <p id="brandSub">小猫 &amp; 小狗 的四季小院</p>
-        </div>
-        <div class="scene-switch" id="sceneSwitch" role="group" aria-label="切换小院气氛">
-          <button type="button" data-scene="dawn" aria-label="晨光草坪" title="晨光草坪"><svg class="ic"><use href="#ic-sunrise"></use></svg></button>
-          <button type="button" data-scene="noon" aria-label="晴空午后" title="晴空午后"><svg class="ic"><use href="#ic-sun"></use></svg></button>
-          <button type="button" data-scene="sunset" aria-label="橘子晚霞" title="橘子晚霞"><svg class="ic"><use href="#ic-sunset"></use></svg></button>
-          <button type="button" data-scene="night" aria-label="萤火星空" title="萤火星空"><svg class="ic"><use href="#ic-moon"></use></svg></button>
-          <button type="button" data-scene="rain" aria-label="细雨庭院" title="细雨庭院"><svg class="ic"><use href="#ic-rain"></use></svg></button>
+          <div class="pet-bubble" id="petBubble"></div>
+          <div id="fx"></div>
+          <div id="planeLayer" aria-hidden="true"></div>
         </div>
       </div>
-
-      <div id="hotspots">
-        <button type="button" class="hot" data-open="jar">情绪罐</button>
-        <button type="button" class="hot" data-go="mailbox">木信箱</button>
-        <button type="button" class="hot" data-go="screening">草坪幕布</button>
-        <button type="button" class="hot" data-go="music">留声机</button>
-        <button type="button" class="hot" data-go="arcade">游乐角</button>
-        <button type="button" class="hot" data-open="pets">摸摸猫狗</button>
-      </div>
-      <div class="pet-bubble" id="petBubble"></div>
-      <div id="fx"></div>
-
     </div>
 
+    <div class="mode-caption" id="modeCaption"><i></i><span>晴日正好，风也轻轻的 · 点一点院子里的东西</span></div>
+
     <div class="hero-ribbon" id="heroFoot" aria-label="小院近况">
-      <span class="rb-item" id="chipTogether"><span class="rb-k"><svg class="ic"><use href="#ic-heart"></use></svg>在一起</span><span class="rb-v">去信箱设纪念日</span></span>
-      <span class="rb-item" id="chipMeet"><span class="rb-k"><svg class="ic"><use href="#ic-clock"></use></svg>下次见面</span><span class="rb-v">去信箱填写</span></span>
+      <span class="rb-item" id="chipTogether"><span class="rb-k"><svg class="ic"><use href="#ic-heart"></use></svg>在一起</span><span class="rb-v">去手账设纪念日</span></span>
+      <span class="rb-item" id="chipMeet"><span class="rb-k"><svg class="ic"><use href="#ic-clock"></use></svg>下次见面</span><span class="rb-v">去手账填写</span></span>
       <span class="rb-item" id="chipPaws"><span class="rb-k"><svg class="ic"><use href="#ic-paw"></use></svg>小爪爪</span><span class="rb-v"><b>0</b> 颗</span></span>
     </div>
 
@@ -941,7 +1088,7 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
         <h3><svg class="ic sm"><use href="#ic-mail"></use></svg>今日默契问答</h3>
         <p class="q-preview" id="yardQText"></p>
         <div class="row" id="yardQState"></div>
-        <button type="button" class="btn small" data-go="mailbox">去信箱看看</button>
+        <button type="button" class="btn small" data-go="mailbox">去手账看看</button>
       </article>
       <article class="postcard pc-mood">
         <div class="pc-tape"></div>
@@ -1038,7 +1185,7 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
     <div class="grid2">
       <article class="card vinyl-card">
         <div class="vinyl-stage">
-          <div class="vinyl" id="vinyl"><div class="vinyl-label"><span>小院</span><span>留声</span></div></div>
+          <div class="vinyl" id="vinyl"><div class="vinyl-label"><span class="vl-top">小院</span><i class="vl-hole" aria-hidden="true"></i><span class="vl-bot">留声</span></div></div>
           <svg class="tonearm" id="tonearm" viewBox="0 0 90 150" aria-hidden="true">
             <circle cx="70" cy="18" r="10" fill="var(--surf-3)" stroke="#5b4132" stroke-width="2.5"/>
             <path d="M70 18 L32 116" stroke="#5b4132" stroke-width="6" stroke-linecap="round"/>
@@ -1079,8 +1226,8 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
   <!-- ====================== 游乐 ====================== -->
   <section class="view" id="view-arcade" hidden>
     <header class="view-head">
-      <h2>庭院游乐角</h2>
-      <p>四款经典小游戏：一个人也能玩得开心，两个人更好玩。</p>
+      <h2>庭院游戏屋</h2>
+      <p>四款经典小游戏，赢的人要抽一张「赢家惩罚票根」。</p>
     </header>
     <div class="card rank-card" id="rankCard">
       <div class="rank-badge" id="rankBadge"></div>
@@ -1096,10 +1243,20 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
       </div>
       <div class="partner-paws" id="partnerPaws"></div>
     </div>
+    <div class="forfeit-bar" id="forfeitBar">
+      <div class="forfeit-bar-main">
+        <b>赢家惩罚票根</b>
+        <span class="soft tiny" id="forfeitHintCount">还没有票根，赢了游戏或随手开一张</span>
+      </div>
+      <div class="row">
+        <button class="btn small" id="btnForfeitNew" type="button">开张票根</button>
+        <button class="btn small ghost" id="btnForfeitList" type="button">票根夹 <b id="forfeitCount" class="mono">0</b></button>
+      </div>
+    </div>
     <div class="game-grid" id="gameGrid"></div>
     <div class="game-stage" id="gameStage" hidden>
       <div class="stage-head">
-        <button class="btn small ghost" id="stageBack" type="button">← 返回游乐角</button>
+        <button class="btn small ghost" id="stageBack" type="button">← 返回游戏屋</button>
         <h3 id="stageTitle"></h3>
       </div>
       <div class="stage-box" id="stageBody"></div>
@@ -1109,7 +1266,7 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
   <!-- ====================== 信箱 ====================== -->
   <section class="view" id="view-mailbox" hidden>
     <header class="view-head">
-      <h2>木信箱</h2>
+      <h2>小院手账 · 每日一问</h2>
       <p>每天一个只属于你们的问题：两个人都写下，信封才会一起打开。</p>
     </header>
     <div class="mail-grid">
@@ -1145,8 +1302,8 @@ html[data-scene="night"] .game-card{--g-tint:var(--surf-2)}
     <button type="button" data-nav="yard" aria-current="page"><svg class="ic"><use href="#ic-home"></use></svg><span>小院</span></button>
     <button type="button" data-nav="screening"><svg class="ic"><use href="#ic-film"></use></svg><span>放映</span></button>
     <button type="button" data-nav="music"><svg class="ic"><use href="#ic-note"></use></svg><span>留声</span></button>
-    <button type="button" data-nav="arcade"><svg class="ic"><use href="#ic-game"></use></svg><span>游乐</span></button>
-    <button type="button" data-nav="mailbox"><svg class="ic"><use href="#ic-mail"></use></svg><span>信箱</span></button>
+    <button type="button" data-nav="arcade"><svg class="ic"><use href="#ic-game"></use></svg><span>游戏</span></button>
+    <button type="button" data-nav="mailbox"><svg class="ic"><use href="#ic-mail"></use></svg><span>手账</span></button>
   </nav>
 </div>
 
@@ -1440,37 +1597,373 @@ function sheetHeader(title){
 /* ============================================================
    Scene: themes, svg building, hotspots, pets
    ============================================================ */
+var BOOT_AT = Date.now();
 function sceneFromHour(){
   var now = new Date();
   var mins = now.getHours() * 60 + now.getMinutes();
-  if(mins >= 360 && mins < 660) return 'dawn';
-  if(mins >= 660 && mins < 990) return 'noon';
-  if(mins >= 990 && mins < 1170) return 'sunset';
+  if(mins >= 330 && mins < 630) return 'dawn';
+  if(mins >= 630 && mins < 990) return 'noon';
+  if(mins >= 990 && mins < 1140) return 'sunset';
   return 'night';
 }
-function applyScene(){
-  document.documentElement.setAttribute('data-scene', S.scene);
-  document.documentElement.setAttribute('data-rain', S.rain ? '1' : '0');
-  var meta = document.querySelector('meta[name=theme-color]');
-  if(meta){
-    meta.setAttribute('content', S.scene === 'night' ? '#1b2244' : (S.scene === 'sunset' ? '#faede0' : (S.scene === 'dawn' ? '#edf3df' : '#e8f3ec')));
+
+/* ============================================================
+   Living watercolor courtyard: art, hotspots, canvas atmosphere
+   ============================================================ */
+var ART = {
+  day:   { w: 1344, h: 756, aspect: 1344 / 756 },
+  night: { w: 1152, h: 864, aspect: 1152 / 864 }
+};
+var SPOTS = {
+  day: {
+    screen: { l: 19.4, t: 31.3, w: 22.1, h: 27.6 },
+    vinyl:  { x: 86.3, y: 65.3 },
+    jar:    { x: 93.4, y: 66.2 },
+    mail:   { x: 9.9,  y: 62.6 },
+    pets:   { x: 71.4, y: 67.2 }
+  },
+  night: {
+    screen: { l: 62.6, t: 42.4, w: 14.3, h: 16.4 },
+    vinyl:  { x: 56.6, y: 87.4 },
+    jar:    { x: 63.8, y: 83.7 },
+    mail:   { x: 84.0, y: 75.2 },
+    pets:   { x: 29.0, y: 79.6 }
   }
+};
+var NIGHT_BULBS = [
+  [2.5,26],[7.5,24.5],[12,22.5],[16.5,20],[21,18.5],[25.5,14.5],[29.5,17],[34,21],
+  [44,21.5],[48,24.5],[52.5,26],[56.5,27.5],[60.5,29],[64.5,29.5],[68.5,29.5],[72.5,27.5],
+  [77,26.5],[82,26.5],[87,26.5],[92,26.5],[97,25.5],
+  [53,35.5],[57,36.5],[62,37],[66,37],[70.5,36.5],[73.5,35]
+];
+var RIPPLE_SPOTS = {
+  day: [[28,70],[35,66],[41,71],[33,78],[40,84],[47,90],[55,88],[72,88],[80,82],[24,80],[64,72],[88,84]],
+  night: [[42,62],[46,66],[50,69],[54,65],[58,68],[20,85],[35,88],[52,90],[68,92],[78,74],[84,70],[30,80]]
+};
+var MODE_CAPTIONS = {
+  dawn: '晨曦把院子染成玫瑰色 · 点一点院子里的东西',
+  noon: '晴日正好，风也轻轻的 · 点一点院子里的东西',
+  sunset: '晚霞落在屋顶上，橘子色的风 · 点一点院子里的东西',
+  night: '星星和串灯都亮了 · 萤火虫在草里眨眼',
+  rain: '细雨落在石板路上，叮咚叮咚'
+};
+function artKey(){ return S.scene === 'night' ? 'night' : 'day'; }
+function stageEl(){ return $('#stage'); }
+
+var FX = (function(){
+  var cv = null, ctx = null, W = 0, H = 0, dpr = 1, started = false, raf = 0;
+  var mode = 'noon', rain = false, art = 'day';
+  var P = { motes: [], petals: [], stars: [], flies: [], dust: [], mist: [], drops: [], ripples: [] };
+  var seed = 20270101, lastTs = 0, nextRipple = 0;
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function init(){
+    seed = 20270101;
+    var i;
+    P.motes = []; P.petals = []; P.stars = []; P.flies = []; P.dust = []; P.mist = []; P.drops = []; P.ripples = [];
+    for(i = 0; i < 30; i++) P.motes.push({ x: rnd(), y: rnd(), r: .8 + rnd()*1.9, vx: .008 + rnd()*.016, vy: -.006 + rnd()*.011, ph: rnd()*6.28, sp: .5 + rnd()*.9 });
+    for(i = 0; i < 15; i++) P.petals.push({ x: rnd(), y: rnd(), s: 3 + rnd()*3.4, vx: .017 + rnd()*.022, vy: .010 + rnd()*.016, rot: rnd()*6.28, vr: (rnd() - .5) * 1.8, ph: rnd()*6.28, c: rnd() < .5 ? '255,203,220' : '255,236,240' });
+    for(i = 0; i < 88; i++) P.stars.push({ x: .05 + rnd()*.93, y: .012 + rnd()*.37, r: .5 + rnd()*1.25, ph: rnd()*6.28, sp: .5 + rnd()*1.7, big: rnd() < .1 });
+    for(i = 0; i < 28; i++) P.flies.push({ x: .04 + rnd()*.92, y: .34 + rnd()*.58, r: 1.25 + rnd()*1.6, ph: rnd()*6.28, sp: .5 + rnd()*.8, ax: .025 + rnd()*.05, ay: .02 + rnd()*.04, cx: rnd()*6.28, cy: rnd()*6.28 });
+    for(i = 0; i < 24; i++) P.dust.push({ x: rnd(), y: .14 + rnd()*.84, r: .8 + rnd()*1.6, vx: .006 + rnd()*.012, vy: -.004 - rnd()*.009, ph: rnd()*6.28, sp: .4 + rnd()*.7 });
+    for(i = 0; i < 18; i++) P.mist.push({ x: rnd(), y: .2 + rnd()*.8, r: .05 + rnd()*.075, vy: .010 + rnd()*.014, ph: rnd()*6.28, sp: .25 + rnd()*.35 });
+    for(i = 0; i < 140; i++) P.drops.push({ x: rnd()*1.35 - .05, y: rnd(), len: 13 + rnd()*20, v: .85 + rnd()*.75, a: .34 + rnd()*.34, ph: rnd() });
+  }
+  init();
+  function resize(){
+    cv = cv || $('#fxCanvas');
+    if(!cv) return;
+    var stage = stageEl(); if(!stage) return;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if(!w || !h) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if(W !== w || H !== h || cv.width !== bw || cv.height !== bh){
+      W = w; H = h;
+      cv.width = bw; cv.height = bh;
+      ctx = cv.getContext('2d');
+      if(ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if(!ctx){ ctx = cv.getContext('2d'); if(ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  }
+  function scaleK(w){ return Math.max(.68, Math.min(1.7, w / 820)); }
+
+  function drawNoonSun(t, w, h){
+    var br = .5 + .5 * Math.sin(t * .55);
+    var g = ctx.createRadialGradient(w * .14, h * .03, 0, w * .14, h * .03, w * .68);
+    g.addColorStop(0, 'rgba(255,240,196,' + (.22 + br * .10).toFixed(3) + ')');
+    g.addColorStop(.5, 'rgba(255,238,196,' + (.07 + br * .04).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,238,196,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(var k = 0; k < 3; k++){
+      var a = .62 + Math.sin(t * .3 + k * 1.3) * .1 + k * .15;
+      ctx.save(); ctx.translate(w * .08, -h * .15); ctx.rotate(a);
+      var lg = ctx.createLinearGradient(0, 0, 0, h * 1.25);
+      lg.addColorStop(0, 'rgba(255,236,188,' + (.11 + .035 * Math.sin(t * .4 + k)).toFixed(3) + ')');
+      lg.addColorStop(1, 'rgba(255,236,188,0)');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, w * (.09 + k * .055), h * 1.25);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawMotes(t, dt, w, h){
+    var k = scaleK(w);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(var i = 0; i < P.motes.length; i++){
+      var p = P.motes[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if(p.x > 1.06) p.x = -.06; if(p.y < -.06) p.y = 1.06; if(p.y > 1.06) p.y = -.06;
+      var x = (p.x + Math.sin(t * p.sp + p.ph) * .012) * w;
+      var y = (p.y + Math.cos(t * p.sp * .8 + p.ph) * .01) * h;
+      var a = .22 + .34 * (.5 + .5 * Math.sin(t * p.sp * 1.4 + p.ph));
+      ctx.fillStyle = 'rgba(255,240,198,' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, p.r * k, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawPetals(t, dt, w, h, amt){
+    var k = scaleK(w);
+    var n = Math.round(P.petals.length * amt);
+    for(var i = 0; i < n; i++){
+      var p = P.petals[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if(p.x > 1.07){ p.x = -.07; }
+      if(p.y > 1.07){ p.y = -.06; p.x = rnd() * .95; }
+      var x = (p.x + Math.sin(t * .8 + p.ph) * .018) * w;
+      var y = (p.y + Math.sin(t * 1.1 + p.ph) * .007) * h;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot);
+      ctx.fillStyle = 'rgba(' + p.c + ',0.78)';
+      ctx.beginPath(); ctx.ellipse(0, 0, p.s * k, p.s * .55 * k, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+  }
+  function drawDust(t, dt, w, h, rgb){
+    var k = scaleK(w);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(var i = 0; i < P.dust.length; i++){
+      var p = P.dust[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if(p.x > 1.05) p.x = -.05; if(p.y < -.05) p.y = 1.05;
+      var x = (p.x + Math.sin(t * p.sp + p.ph) * .014) * w;
+      var y = p.y * h;
+      var a = .2 + .38 * (.5 + .5 * Math.sin(t * p.sp * 1.3 + p.ph));
+      ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, p.r * .9 * k, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawSunsetWash(t, w, h){
+    var br = .5 + .5 * Math.sin(t * .4);
+    var g = ctx.createLinearGradient(0, h * .28, 0, h);
+    g.addColorStop(0, 'rgba(255,186,110,0)');
+    g.addColorStop(1, 'rgba(255,168,92,' + (.15 + br * .05).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    var g2 = ctx.createRadialGradient(w * .78, h * .16, 0, w * .78, h * .16, w * .58);
+    g2.addColorStop(0, 'rgba(255,212,140,' + (.19 + br * .06).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(255,212,140,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+  }
+  function drawDawnMist(t, dt, w, h){
+    var g = ctx.createLinearGradient(0, 0, 0, h * .62);
+    g.addColorStop(0, 'rgba(238,200,228,.20)');
+    g.addColorStop(1, 'rgba(238,200,228,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    for(var i = 0; i < P.mist.length; i++){
+      var p = P.mist[i];
+      p.y -= p.vy * dt;
+      if(p.y < -.18){ p.y = 1.16; p.x = rnd(); }
+      var x = (p.x + Math.sin(t * .2 + p.ph) * .03) * w;
+      var y = p.y * h;
+      var r = p.r * w * (.85 + .15 * Math.sin(t * .5 + p.ph));
+      var fade = Math.max(0, Math.min(1, p.y * 1.6));
+      var gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,240,246,' + (.16 * fade).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(255,240,246,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    }
+    drawDust(t, dt, w, h, '255,238,246');
+  }
+  function drawNightSky(t, w, h){
+    var k = scaleK(w);
+    // moon halo
+    var br = .5 + .5 * Math.sin(t * .7);
+    var mg = ctx.createRadialGradient(w * .695, h * .088, 0, w * .695, h * .088, w * .22);
+    mg.addColorStop(0, 'rgba(255,246,208,' + (.19 + br * .06).toFixed(3) + ')');
+    mg.addColorStop(1, 'rgba(255,246,208,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = mg; ctx.fillRect(0, 0, w * .98, h * .48); ctx.restore();
+    // stars
+    for(var i = 0; i < P.stars.length; i++){
+      var s = P.stars[i];
+      var a = .32 + .68 * (.5 + .5 * Math.sin(t * s.sp + s.ph));
+      var x = s.x * w, y = s.y * h;
+      ctx.fillStyle = 'rgba(255,248,225,' + (a * .92).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, s.r * k, 0, 6.283); ctx.fill();
+      if(s.big){
+        var L = 5 * k * (.65 + a * .7);
+        ctx.save(); ctx.globalAlpha = a * .85; ctx.strokeStyle = 'rgba(255,246,220,.9)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - L, y); ctx.lineTo(x + L, y); ctx.moveTo(x, y - L); ctx.lineTo(x, y + L); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // warm halos on the painted string lights
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(var b = 0; b < NIGHT_BULBS.length; b++){
+      var bx = NIGHT_BULBS[b][0] / 100 * w, by = NIGHT_BULBS[b][1] / 100 * h;
+      var bb = .55 + .45 * Math.sin(t * 1.1 + b * .9);
+      var r = Math.max(11, h * .052);
+      var bg = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+      bg.addColorStop(0, 'rgba(255,232,168,' + (.38 + bb * .18).toFixed(3) + ')');
+      bg.addColorStop(.42, 'rgba(255,214,130,' + (.15 + bb * .08).toFixed(3) + ')');
+      bg.addColorStop(1, 'rgba(255,214,130,0)');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, r, 0, 6.283); ctx.fill();
+    }
+    // fireflies
+    for(var f = 0; f < P.flies.length; f++){
+      var fl = P.flies[f];
+      var fx = (fl.x + Math.sin(t * fl.sp * .5 + fl.cx) * fl.ax) * w;
+      var fy = (fl.y + Math.cos(t * fl.sp * .42 + fl.cy) * fl.ay) * h;
+      var pulse = Math.pow(.5 + .5 * Math.sin(t * fl.sp * 1.7 + fl.ph), 2.2);
+      var fr = fl.r * k * (.85 + pulse * .5);
+      var fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr * 5.5);
+      fg.addColorStop(0, 'rgba(255,246,190,' + (.30 + pulse * .62).toFixed(3) + ')');
+      fg.addColorStop(.32, 'rgba(255,228,130,' + (.12 + pulse * .28).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(255,228,130,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, fr * 5.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,252,220,' + (.42 + pulse * .52).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, fr * .72, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawRain(t, dt, w, h){
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(148,172,194,.24)');
+    g.addColorStop(.6, 'rgba(160,182,202,.10)');
+    g.addColorStop(1, 'rgba(140,164,186,.20)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    var k = Math.max(.78, h / 480);
+    ctx.save(); ctx.strokeStyle = 'rgba(238,247,255,.82)'; ctx.lineCap = 'round';
+    for(var i = 0; i < P.drops.length; i++){
+      var d = P.drops[i];
+      d.y += d.v * dt * 1.6; d.x -= d.v * dt * .30;
+      if(d.y > 1.09){ d.y = -.09; d.x = rnd() * 1.36 - .05; }
+      var x = d.x * w, y = d.y * h, len = d.len * k;
+      ctx.globalAlpha = d.a * (.72 + .28 * Math.sin(t * 3 + d.ph));
+      ctx.lineWidth = 1.45 * k;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * .3, y - len); ctx.stroke();
+    }
+    ctx.restore();
+    if(t > nextRipple){
+      nextRipple = t + .30 + rnd() * .28;
+      var arr = RIPPLE_SPOTS[art] || RIPPLE_SPOTS.day;
+      var s = arr[Math.floor(rnd() * arr.length)];
+      P.ripples.push({ x: s[0] / 100 + (rnd() - .5) * .04, y: s[1] / 100 + (rnd() - .5) * .03, age: 0, dur: 1.25 + rnd() * .5 });
+      if(P.ripples.length > 30) P.ripples.shift();
+    }
+    for(var r = P.ripples.length - 1; r >= 0; r--){
+      var rp = P.ripples[r];
+      rp.age += dt;
+      var u = rp.age / rp.dur;
+      if(u >= 1){ P.ripples.splice(r, 1); continue; }
+      var rx = (7 + u * 26) * Math.max(.78, w / 820), ry = rx * .36;
+      ctx.save(); ctx.globalAlpha = (1 - u) * .85; ctx.strokeStyle = 'rgba(244,249,255,.98)'; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.ellipse(rp.x * w, rp.y * h, rx, ry, 0, 0, 6.283); ctx.stroke(); ctx.restore();
+    }
+  }
+  function frame(ts){
+    if(!ctx || !W || !H) return;
+    var t = ts / 1000;
+    var dt = Math.min(.05, lastTs ? (t - lastTs) : .016);
+    lastTs = t;
+    var w = W, h = H;
+    ctx.clearRect(0, 0, w, h);
+    if(mode === 'night'){
+      drawNightSky(t, w, h);
+    } else if(mode === 'sunset'){
+      drawSunsetWash(t, w, h);
+      drawDust(t, dt, w, h, '255,214,164');
+      drawPetals(t, dt, w, h, .5);
+    } else if(mode === 'dawn'){
+      drawDawnMist(t, dt, w, h);
+    } else {
+      drawNoonSun(t, w, h);
+      drawMotes(t, dt, w, h);
+      drawPetals(t, dt, w, h, 1);
+    }
+    if(rain) drawRain(t, dt, w, h);
+  }
+  function tick(ts){
+    frame(ts);
+    raf = requestAnimationFrame(tick);
+  }
+  function start(){
+    if(started) return;
+    started = true;
+    resize();
+    if(!ctx || !W || !H){ return; }
+    if(reduce){ frame(16); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  return {
+    start: start,
+    resize: resize,
+    setScene: function(m, r, a){ mode = m || 'noon'; rain = !!r; art = a || (mode === 'night' ? 'night' : 'day'); start(); },
+    mode: function(){ return mode; }
+  };
+})();
+
+function applyScene(){
+  var root = document.documentElement;
+  root.setAttribute('data-scene', S.scene);
+  root.setAttribute('data-rain', S.rain ? '1' : '0');
+  var meta = document.querySelector('meta[name=theme-color]');
+  if(meta) meta.setAttribute('content', '#FBF6F0');
   $$('#sceneSwitch button').forEach(function(b){
     var k = b.getAttribute('data-scene');
     var on = (k === 'rain') ? S.rain : (k === S.scene);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  var stage = stageEl();
+  if(!stage) return;
+  var ak = artKey();
+  stage.setAttribute('data-mode', S.scene);
+  var dayL = $('#artDay'), nightL = $('#artNight'), sDay = $('#spotsDay'), sNight = $('#spotsNight');
+  if(dayL) dayL.classList.toggle('on', ak === 'day');
+  if(nightL) nightL.classList.toggle('on', ak === 'night');
+  if(sDay) sDay.classList.toggle('on', ak === 'day');
+  if(sNight) sNight.classList.toggle('on', ak === 'night');
+  var cap = $('#modeCaption span');
+  if(cap) cap.textContent = (S.rain ? MODE_CAPTIONS.rain : MODE_CAPTIONS[S.scene]) || MODE_CAPTIONS.noon;
+  layoutStage();
+  FX.setScene(S.scene, S.rain, ak);
 }
+function layoutStage(){
+  var fit = $('#stageFit'), stage = $('#stage');
+  if(!fit || !stage) return;
+  var avail = fit.clientWidth;
+  if(!avail) return;
+  var a = ART[artKey()];
+  var vh = window.innerHeight || 800;
+  var maxH = Math.min(vh * 0.64, 560);
+  var w = Math.min(avail, maxH * a.aspect);
+  var h = w / a.aspect;
+  w = Math.round(w); h = Math.round(h);
+  if(stage._w === w && stage._h === h) return;
+  stage._w = w; stage._h = h;
+  stage.style.width = w + 'px';
+  stage.style.height = h + 'px';
+  if(!stage.classList.contains('ready')){
+    requestAnimationFrame(function(){ stage.classList.add('ready'); });
+  }
+}
+function onStageResize(){ FX.resize(); }
 function setupScene(){
   S.autoScene = sceneFromHour();
   var ov = null, rn = null;
   try { ov = sessionStorage.getItem('yard.scene'); rn = sessionStorage.getItem('yard.rain'); } catch(e) {}
   S.scene = (ov === 'dawn' || ov === 'noon' || ov === 'sunset' || ov === 'night') ? ov : S.autoScene;
   S.rain = (rn === '1');
-  applyScene();
-  buildStars();
-  buildBulbs();
-  buildFireflies();
   var sw = $('#sceneSwitch');
   if(sw){
     sw.addEventListener('click', function(e){
@@ -1492,118 +1985,281 @@ function setupScene(){
         }
       }
       applyScene();
-      fitScene();
     });
   }
-}
-function quadPoint(p0, c, p1, t){
-  var u = 1 - t;
-  return {
-    x: u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0],
-    y: u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]
-  };
-}
-function buildStars(){
-  var g = $('#stars');
-  if(!g) return;
-  var seed = 7;
-  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  for(var i = 0; i < 48; i++){
-    var x = -120 + rnd() * 1040, y = 8 + rnd() * 300, r = 0.8 + rnd() * 1.7;
-    var c = svgEl('circle', { cx: x.toFixed(0), cy: y.toFixed(0), r: r.toFixed(1), 'class': 'star' });
-    c.style.animationDelay = (rnd() * 3).toFixed(2) + 's';
-    g.appendChild(c);
+  applyScene();
+  window.addEventListener('resize', layoutStage);
+  if(window.ResizeObserver){
+    try { new ResizeObserver(onStageResize).observe($('#stage')); } catch(e6){}
+    try { new ResizeObserver(layoutStage).observe($('#stageFit')); } catch(e7){}
   }
+  setupPlane();
+  setupForfeit();
 }
-function buildBulbs(){
-  var g = $('#bulbs');
-  if(!g) return;
-  var curves = [
-    [[212,302],[350,394],[470,302],9],
-    [[470,302],[640,374],[880,288],10],
-    [[-300,298],[-20,354],[212,302],10]
-  ];
-  var idx = 0;
-  curves.forEach(function(cv){
-    var n = cv[3];
-    for(var i = 1; i <= n; i++){
-      var t = i / (n + 1);
-      var p = quadPoint(cv[0], cv[1], cv[2], t);
-      var halo = svgEl('circle', { cx: p.x.toFixed(1), cy: (p.y + 4).toFixed(1), r: 10, 'class': 'bulb-halo' });
-      var bulb = svgEl('circle', { cx: p.x.toFixed(1), cy: (p.y + 4).toFixed(1), r: 4.2, 'class': 'bulb' });
-      var delay = ((idx % 7) * 0.35).toFixed(2) + 's';
-      halo.style.animationDelay = delay;
-      bulb.style.animationDelay = delay;
-      g.appendChild(halo);
-      g.appendChild(bulb);
-      idx++;
-    }
-  });
-}
-function buildFireflies(){
-  var g = $('#fireflies');
-  if(!g) return;
-  var pts = [[248,468],[300,504],[356,478],[452,512],[560,470],[624,500],[704,468],[182,500],[420,458],[530,522]];
-  pts.forEach(function(p, i){
-    var c = svgEl('circle', { cx: p[0], cy: p[1], r: 2.4, 'class': 'firefly' });
-    c.style.animation = 'ffFloat ' + (4 + i * 0.7).toFixed(1) + 's ease-in-out ' + (i * 0.45).toFixed(2) + 's infinite alternate';
-    g.appendChild(c);
-  });
-}
-function sceneToPx(sx, sy){
-  var hero = $('#hero');
-  if(!hero) return { x:0, y:0 };
-  return { x: (sx - S.vb.x) / S.vb.w * hero.clientWidth, y: sy / S.vb.h * hero.clientHeight };
-}
-function positionHotspots(){
-  var btns = $$('#hotspots .hot');
-  btns.forEach(function(b, i){
-    var p = HOT[i];
-    if(!p) return;
-    b.style.left = ((p.x - S.vb.x) / S.vb.w * 100).toFixed(2) + '%';
-    b.style.top = (p.y / S.vb.h * 100).toFixed(2) + '%';
-  });
-}
-function fitScene(){
-  var hero = $('#hero'), svg = $('#scene');
-  if(!hero || !svg) return;
-  var w = hero.clientWidth, h = hero.clientHeight;
-  if(!w || !h) return;
-  var H = 560, W = H * (w / h);
-  if(W < 340) W = 340;
-  var x = 400 - W / 2;
-  S.vb = { x: x, w: W, h: H };
-  svg.setAttribute('viewBox', x.toFixed(1) + ' 0 ' + W.toFixed(1) + ' ' + H);
-  positionHotspots();
+
+function sceneToPx(px, py){
+  var stage = stageEl();
+  if(!stage) return { x: 0, y: 0 };
+  return { x: px / 100 * stage.clientWidth, y: py / 100 * stage.clientHeight };
 }
 var PET_LINES = {
   cat: ['喵～想你了', '呼噜呼噜…摸摸头', '今天也有好好想你哦', '喵！被你发现啦', '尾巴都翘起来啦'],
   dog: ['汪！抱抱！', '尾巴摇成小风扇啦', '想你想你想你', '嘿嘿，再摸一下嘛', '汪～今天也要开心']
 };
 var petBubbleTimer = null;
-function petPoke(kind, svgTarget){
-  var pk = kind === 'cat' ? { x:458, y:490 } : { x:496, y:490 };
-  var px = sceneToPx(pk.x, pk.y);
-  var hero = $('#hero');
+function petPoke(kind, target){
+  if(kind !== 'cat' && kind !== 'dog') kind = (Math.random() < 0.5 ? 'cat' : 'dog');
+  var ak = artKey();
+  var p = SPOTS[ak].pets;
+  var px = sceneToPx(p.x, p.y - 4);
+  var stage = stageEl();
   var bubble = $('#petBubble');
-  if(bubble && hero){
+  if(bubble && stage){
     var lines = PET_LINES[kind] || PET_LINES.cat;
     bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
-    bubble.style.left = (px.x / hero.clientWidth * 100).toFixed(2) + '%';
-    bubble.style.top = px.y.toFixed(0) + 'px';
+    bubble.style.left = p.x.toFixed(2) + '%';
+    bubble.style.top = Math.max(30, px.y).toFixed(0) + 'px';
     bubble.classList.add('show');
     clearTimeout(petBubbleTimer);
-    petBubbleTimer = setTimeout(function(){ bubble.classList.remove('show'); }, 1900);
+    petBubbleTimer = setTimeout(function(){ bubble.classList.remove('show'); }, 2000);
   }
-  var node = svgTarget ? (svgTarget.closest ? svgTarget.closest('.pet-svg') : null) : (kind === 'cat' ? $('#petCat') : $('#petDog'));
-  if(node){
-    node.classList.remove('hop');
-    void node.getBoundingClientRect();
-    node.classList.add('hop');
-    setTimeout(function(){ node.classList.remove('hop'); }, 680);
-  }
-  spawnHearts(px.x, px.y, 5);
+  $$('.spot-pets').forEach(function(n){
+    n.classList.remove('hop'); void n.offsetWidth; n.classList.add('hop');
+    setTimeout(function(){ n.classList.remove('hop'); }, 700);
+  });
+  spawnHearts(px.x, px.y, 6);
   apiPost('api/poke', {}).then(function(){ refresh(); }).catch(function(){});
+}
+function syncStageMusic(){
+  var stage = stageEl(); if(!stage) return;
+  var on = !!S.audioPlaying;
+  if(!on){
+    try { for(var k in mixOn){ if(mixOn[k]){ on = true; break; } } } catch(e){}
+  }
+  stage.classList.toggle('music-on', on);
+}
+function renderSpotExtras(){
+  var d = S.data;
+  if(!d) return;
+  var mv = null;
+  (d.movies.watchlist || []).forEach(function(m){ if(m.id === d.movies.tonight) mv = m; });
+  var txt = mv ? mv.title : '露天放映';
+  $$('.proj-text').forEach(function(t){ t.textContent = txt; });
+  var q = d.question || {};
+  var mine = (S.me === 'a') ? !!(q.has && q.has.a) : !!(q.has && q.has.b);
+  var other = (S.me === 'a') ? !!(q.has && q.has.b) : !!(q.has && q.has.a);
+  var unread = !q.revealed && (!mine || other);
+  $$('.spot-mail').forEach(function(s){ s.classList.toggle('has-unread', unread); });
+  syncStageMusic();
+}
+
+/* ============================================================
+   Paper plane knock: send a tiny whisper across the sky
+   ============================================================ */
+var PLANE_LINES = ['刚想你了', '记得喝口水呀', '今晚一起看片吗', '抱一下就好', '晚安，好梦'];
+var PLANE_KEY = 'yard.planes.v1';
+function loadPlanes(){
+  try { var a = JSON.parse(localStorage.getItem(PLANE_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function savePlane(text){
+  try {
+    var arr = loadPlanes();
+    arr.push({ text: text, t: Date.now() });
+    localStorage.setItem(PLANE_KEY, JSON.stringify(arr.slice(-30)));
+  } catch(e){}
+}
+function launchPlane(text, opts){
+  var stage = stageEl(), layer = $('#planeLayer');
+  if(!stage || !layer) return;
+  text = String(text || '').trim().slice(0, 24) || '刚想你了';
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return;
+  var node = document.createElement('div');
+  node.className = 'paper-plane';
+  node.innerHTML = '<svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 17 L53 3 L37 33 L27 21 Z" fill="#FFFDF9" stroke="#D65768" stroke-width="2" stroke-linejoin="round"/><path d="M27 21 L53 3 L26 17 Z" fill="#FBE0E4" stroke="#D65768" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 21 L26 17 L53 3" fill="none" stroke="#D65768" stroke-width="1.1" opacity=".6"/></svg>';
+  layer.appendChild(node);
+  var start = { x: -w * 0.06, y: h * 0.88 };
+  var ctrl  = { x: w * 0.42, y: -h * 0.18 };
+  var end   = { x: w * 0.92, y: h * 0.14 };
+  var dur = (opts && opts.dur) || 2300, t0 = 0, lastPuff = 0, arrived = false;
+  function pt(u){
+    var v = 1 - u;
+    return { x: v * v * start.x + 2 * v * u * ctrl.x + u * u * end.x, y: v * v * start.y + 2 * v * u * ctrl.y + u * u * end.y };
+  }
+  function step(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur);
+    var e = p;
+    var pos = pt(e), nxt = pt(Math.min(1, e + 0.03));
+    var ang = Math.atan2(nxt.y - pos.y, nxt.x - pos.x) * 180 / Math.PI;
+    node.style.transform = 'translate(' + (pos.x - 26).toFixed(1) + 'px,' + (pos.y - 18).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg)';
+    if(p - lastPuff > 0.055 || lastPuff === 0){
+      lastPuff = p;
+      var puff = document.createElement('span');
+      puff.className = 'plane-puff';
+      puff.style.left = pos.x.toFixed(1) + 'px';
+      puff.style.top = (pos.y + 8).toFixed(1) + 'px';
+      layer.appendChild(puff);
+      (function(n){ setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 1050); })(puff);
+    }
+    if(p >= 1 && !arrived){
+      arrived = true;
+      var rip = document.createElement('span');
+      rip.className = 'plane-ripple';
+      rip.style.left = end.x.toFixed(1) + 'px';
+      rip.style.top = (end.y + 14).toFixed(1) + 'px';
+      rip.style.width = '38px'; rip.style.height = '38px';
+      layer.appendChild(rip);
+      setTimeout(function(){ if(rip.parentNode) rip.parentNode.removeChild(rip); }, 1000);
+      spawnHearts(end.x, end.y + 8, 6);
+      if(node.parentNode) node.parentNode.removeChild(node);
+      toast('纸飞机飞到啦 · ' + text + ' ♥', 'good');
+      savePlane(text);
+      return;
+    }
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function openPlaneSheet(){
+  openSheet(function(root){
+    clear(root);
+    root.appendChild(sheetHeader('折纸飞机'));
+    root.appendChild(el('p', { class:'soft', text:'折一架小纸飞机，让它带着一句悄悄话飞过小院的天空。' }));
+    var grid = el('div', { class:'plane-presets' });
+    PLANE_LINES.forEach(function(line){
+      var b = el('button', { type:'button', class:'plane-chip', text: line });
+      b.addEventListener('click', function(){ closeSheet(); launchPlane(line); });
+      grid.appendChild(b);
+    });
+    root.appendChild(grid);
+    var form = el('div', { class:'plane-form' });
+    var inp = el('input', { type:'text', id:'planeInput', maxlength:'24', placeholder:'自己写一句悄悄话…', autocomplete:'off' });
+    var btn = el('button', { type:'button', class:'btn', text:'放飞' });
+    function go(){
+      var v = inp.value.trim();
+      if(!v){ toast('先写一句想说的话吧'); try { inp.focus(); } catch(e){} return; }
+      closeSheet(); launchPlane(v);
+    }
+    btn.addEventListener('click', go);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); go(); } });
+    form.appendChild(inp); form.appendChild(btn);
+    root.appendChild(form);
+    var sent = loadPlanes();
+    root.appendChild(el('p', { class:'soft tiny', style:'text-align:center;margin-top:12px', text: sent.length ? ('已经放飞过 ' + sent.length + ' 架纸飞机，最近一句：「' + sent[sent.length - 1].text + '」') : '还没有放过纸飞机，挑一句或写一句试试吧' }));
+  }, { kind: 'plane' });
+}
+function setupPlane(){
+  var b = $('#planeBtn');
+  if(b) b.addEventListener('click', openPlaneSheet);
+}
+
+/* ============================================================
+   Winner's forfeit stub (赢家惩罚票根) — saved in localStorage
+   ============================================================ */
+var FORFEIT_KEY = 'yard.forfeits.v1';
+var FORFEIT_PRESETS = ['欠一杯奶茶', '明天早安语音', '下次见面请吃烧烤', '连夸对方三句', '帮对方揉肩五分钟', '今晚的碗我来洗', '周末一起看一部老电影', '给对方唱一首歌'];
+function loadForfeits(){
+  try { var a = JSON.parse(localStorage.getItem(FORFEIT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function saveForfeits(arr){
+  try { localStorage.setItem(FORFEIT_KEY, JSON.stringify(arr.slice(-60))); } catch(e){}
+}
+function addForfeit(title, gameName){
+  var arr = loadForfeits();
+  var item = { id: 'f' + Date.now() + Math.floor(Math.random() * 1000), title: title, game: gameName || '', t: Date.now() };
+  arr.push(item); saveForfeits(arr);
+  renderForfeitCount();
+  return item;
+}
+function renderForfeitCount(){
+  var arr = loadForfeits();
+  var b = $('#forfeitCount'); if(b) b.textContent = String(arr.length);
+  var hb = $('#forfeitHintCount'); if(hb) hb.textContent = arr.length ? ('票根夹里已经攒了 ' + arr.length + ' 张') : '还没有票根，赢了游戏或随手开一张';
+}
+function fmtForfeitTime(t){
+  var d = new Date(t);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function forfeitTicketEl(item, withDel){
+  var stamp = el('div', { class:'fx-stamp', 'aria-hidden':'true' }, ['小院', el('br'), '印章']);
+  var title = el('b', { class:'fx-ticket-title', text: item.title });
+  var meta = el('div', { class:'fx-ticket-meta', text: (item.game ? (item.game + ' · ') : '随手开一张 · ') + fmtForfeitTime(item.t) });
+  var kids = [stamp, title, meta];
+  if(withDel){
+    var del = el('button', { type:'button', class:'fx-del', 'aria-label':'撕掉这张票根', text:'✕' });
+    del.addEventListener('click', function(){
+      var arr = loadForfeits().filter(function(x){ return x.id !== item.id; });
+      saveForfeits(arr); renderForfeitCount(); renderForfeitList(); toast('票根撕掉啦');
+    });
+    kids.push(del);
+  }
+  return el('div', { class:'fx-ticket' }, kids);
+}
+var forfeitPick = '';
+function openForfeitSheet(opts){
+  opts = opts || {};
+  if(opts.fromGame) forfeitPick = '';
+  openSheet(function(root){ renderForfeitSheet(root, opts); }, { kind: 'forfeit' });
+}
+function renderForfeitSheet(root, opts){
+  clear(root);
+  root.appendChild(sheetHeader('赢家惩罚票根'));
+  root.appendChild(el('p', { class:'soft', text: (opts && opts.note) ? opts.note : '小院里的小小仪式：抽一张票根，盖章生效，收进票根夹。' }));
+  var preview = el('div', { class:'fx-preview' }, forfeitTicketEl({ title: forfeitPick || '抽一张或写一张惩罚', game: (opts && opts.game) || '', t: Date.now() }, false));
+  root.appendChild(preview);
+  var grid = el('div', { class:'fx-presets' });
+  FORFEIT_PRESETS.forEach(function(name){
+    var b = el('button', { type:'button', class:'fx-preset' + (forfeitPick === name ? ' on' : ''), text: name });
+    b.addEventListener('click', function(){ forfeitPick = name; renderForfeitSheet(root, opts); });
+    grid.appendChild(b);
+  });
+  root.appendChild(grid);
+  var input = el('input', { type:'text', id:'forfeitInput', maxlength:'30', placeholder:'也可以自己写一张，比如：欠一顿火锅', style:'margin-top:10px' });
+  input.value = FORFEIT_PRESETS.indexOf(forfeitPick) >= 0 ? '' : forfeitPick;
+  input.addEventListener('input', function(){
+    forfeitPick = input.value.trim();
+    var pv = preview.querySelector('.fx-ticket-title');
+    if(pv) pv.textContent = forfeitPick || '抽一张或写一张惩罚';
+  });
+  root.appendChild(input);
+  var btn = el('button', { type:'button', class:'btn wide', style:'margin-top:10px', text:'盖上小院印章 · 收进票根夹' });
+  btn.addEventListener('click', function(){
+    var title = (input.value.trim() || (FORFEIT_PRESETS.indexOf(forfeitPick) >= 0 ? forfeitPick : '')).trim();
+    if(!title){ toast('先选一张或写一张惩罚吧'); try { input.focus(); } catch(e){} return; }
+    addForfeit(title, (opts && opts.game) || '');
+    toast('啪嗒！票根已盖章存好', 'good');
+    celebrate();
+    forfeitPick = '';
+    input.value = '';
+    var pv2 = preview.querySelector('.fx-ticket-title'); if(pv2) pv2.textContent = title;
+    renderForfeitList();
+  });
+  root.appendChild(btn);
+  root.appendChild(el('div', { class:'divider' }));
+  root.appendChild(el('h3', { style:'font-size:16px;margin-bottom:8px;font-family:var(--font-display)', text:'票根夹' }));
+  var holder = el('div', { class:'fx-list', id:'forfeitList' });
+  root.appendChild(holder);
+  renderForfeitList();
+}
+function renderForfeitList(){
+  var box = $('#forfeitList'); if(!box) return;
+  clear(box);
+  var arr = loadForfeits().slice().reverse();
+  if(!arr.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有票根，赢了游戏或随手开一张吧' })); return; }
+  arr.forEach(function(it){ box.appendChild(forfeitTicketEl(it, true)); });
+}
+function promptForfeit(gameName){
+  if(S.forfeitPrompting) return;
+  S.forfeitPrompting = true;
+  setTimeout(function(){ S.forfeitPrompting = false; }, 1800);
+  toast('赢啦！来开一张「赢家惩罚票根」吧', 'good');
+  setTimeout(function(){ openForfeitSheet({ fromGame: true, game: gameName, note: '刚才的' + gameName + '结束啦！赢了的人抽一张小惩罚，顺手存进票根夹。' }); }, 620);
+}
+function setupForfeit(){
+  var n = $('#btnForfeitNew'); if(n) n.addEventListener('click', function(){ openForfeitSheet({}); });
+  var l = $('#btnForfeitList'); if(l) l.addEventListener('click', function(){ openForfeitSheet({}); });
+  renderForfeitCount();
 }
 
 /* ============================================================
@@ -1623,17 +2279,19 @@ function beadPositions(n, cols, x0, dx, y0, dy, seed){
   return out;
 }
 function renderJar(){
-  var g = $('#jarBeads');
-  if(!g) return;
-  clear(g);
-  var moods = (S.data && S.data.moods) ? S.data.moods.slice(-35) : [];
-  var pos = beadPositions(moods.length, 5, 531.2, 6.4, 463, 6.0, 11);
-  for(var i = 0; i < moods.length; i++){
-    var m = moods[i], p = pos[i];
-    var beadAttrs = { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.r.toFixed(1), fill: moodColor(m.mood), stroke: 'rgba(70,45,25,.35)', 'stroke-width': 0.7 };
-    if(S.jarDropFx && i === moods.length - 1) beadAttrs['class'] = 'jar-new';
-    g.appendChild(svgEl('circle', beadAttrs));
-    g.appendChild(svgEl('circle', { cx: (p.x - 1).toFixed(1), cy: (p.y - 1).toFixed(1), r: 1, fill: '#ffffff', opacity: 0.55 }));
+  var moods = (S.data && S.data.moods) ? S.data.moods : [];
+  var n = moods.length;
+  $$('.jar-count').forEach(function(b){
+    b.textContent = String(n);
+    b.classList.toggle('show', n > 0);
+  });
+  if(S.jarDropFx){
+    var sp = SPOTS[artKey()].jar;
+    var p = sceneToPx(sp.x, sp.y);
+    spawnHearts(p.x, p.y, 5);
+    $$('.spot-jar').forEach(function(s){
+      s.classList.remove('drop'); void s.offsetWidth; s.classList.add('drop');
+    });
   }
 }
 function jarSvgString(W, H){
@@ -1720,8 +2378,6 @@ function submitMood(note, btn){
     jarNoteDraft = '';
     S.jarDropFx = true;
     toast('咕咚！一颗「' + picked + '」落进罐子  +1 小爪爪', 'good');
-    var p = sceneToPx(540, 430);
-    spawnHearts(p.x, p.y, 4);
     return refresh().then(function(){
       if(S.openSheetKind === 'jar') renderJarSheet($('#sheet'));
       setTimeout(function(){ S.jarDropFx = false; }, 1000);
@@ -1845,7 +2501,7 @@ function setView(name){
     else b.removeAttribute('aria-current');
   });
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
-  if(name === 'yard'){ setTimeout(fitScene, 30); }
+  if(name === 'yard'){ setTimeout(function(){ layoutStage(); FX.resize(); }, 30); }
   if(name === 'screening'){ setTimeout(flushDanmaku, 60); }
   if(name === 'music'){ /* nothing */ }
   if(name === 'arcade'){ /* leaderboards already rendered */ }
@@ -1865,7 +2521,7 @@ function setupNav(){
     if(op){
       var what = op.getAttribute('data-open');
       if(what === 'jar') openJarSheet();
-      else if(what === 'pets') petPoke('cat');
+      else if(what === 'pets') petPoke('any');
     }
   });
   var scene = $('#scene');
@@ -1918,6 +2574,8 @@ function renderAll(){
   if(S.activeGame === 'pictionary') renderPictionary();
   if(S.activeGame === 'miner') renderMinerBoard();
   if(S.activeGame === 'memory') renderMemoryBoard();
+  renderSpotExtras();
+  renderForfeitCount();
 }
 /* ============================================================
    Confirm sheet
@@ -2510,6 +3168,7 @@ function updateMixToggles(){
     if(mixOn[id]) b.classList.add('on'); else b.classList.remove('on');
     b.setAttribute('aria-pressed', mixOn[id] ? 'true' : 'false');
   });
+  try { syncStageMusic(); } catch(e){}
 }
 function setupMixer(){
   var box = $('#mixer');
@@ -2579,6 +3238,7 @@ function updateVinylVisual(){
   var v = $('#vinyl'), arm = $('#tonearm');
   if(v){ if(S.audioPlaying) v.classList.add('playing'); else v.classList.remove('playing'); }
   if(arm){ if(S.audioPlaying) arm.classList.add('on'); else arm.classList.remove('on'); }
+  try { syncStageMusic(); } catch(e){}
 }
 function renderNowPlaying(){
   var titleEl = $('#nowTitle'), artistEl = $('#nowArtist'), appleEl = $('#nowApple');
@@ -2879,6 +3539,7 @@ function syncGomokuFromState(){
   if(g.status === 'won' && g.winner === S.me){
     celebrate();
     showSeal('★', '五子连珠 · 胜利！');
+    promptForfeit('五子棋');
   }
 }
 function gmMetrics(){ var size = 600, pad = 34; return { size: size, pad: pad, gap: (size - pad * 2) / 14 }; }
@@ -3037,6 +3698,7 @@ function placeLocalStone(x, y){
   if(gm.status === 'won' && gm.mode === 'ai' && gm.winner === 'a'){
     showSeal('★', '赢过人机啦！');
     celebrate();
+    promptForfeit('五子棋');
     apiPost('api/gomoku/solo', { won: true }).then(function(){ return refresh(); }).catch(function(){});
   } else if(gm.status === 'draw' && gm.mode === 'ai'){
     apiPost('api/gomoku/solo', { won: false }).catch(function(){});
@@ -3343,6 +4005,7 @@ function endMinerRound(){
       return refresh();
     }).catch(function(err){ toast(err.message || '成绩没传上去', 'warn'); });
   }
+  promptForfeit('黄金矿工');
 }
 function drawMinerItem(ctx, it){
   ctx.save();
@@ -3587,6 +4250,7 @@ function renderPictionary(){
               toast('猜对啦！+5 小爪爪', 'good');
               celebrate();
               showSeal('★', '猜对啦：' + res.word);
+              promptForfeit('你画我猜');
             } else {
               toast('还不对哦，再想想（已经猜了 ' + res.tries + ' 次）', 'warn');
               gbtn.disabled = false;
@@ -3817,6 +4481,7 @@ function finishMemoryRound(){
   updateMemoryHud();
   toast('全部配对完成！用时 ' + mem.finalSecs.toFixed(1) + ' 秒', 'good');
   celebrate();
+  promptForfeit('记忆翻牌');
   apiPost('api/score', { game:'memory', score: ms, detail: mem.moves + ' 步' }).then(function(res){
     if(res.isBest) showSeal('★', '新的最快纪录 ' + mem.finalSecs.toFixed(1) + ' 秒！');
     return refresh();
@@ -3886,9 +4551,12 @@ function renderMailbox(){
       var revealKey = q.day + '|' + ((q.answers && q.answers.a) || '') + '|' + ((q.answers && q.answers.b) || '');
       if(revealKey !== lastRevealKey){
         lastRevealKey = revealKey;
-        lastRevealAt = Date.now();
-        setTimeout(celebrate, 160);
-        setTimeout(function(){ showSeal('♥', '默契揭晓'); }, 260);
+        var revealSilent = (Date.now() - BOOT_AT) < 3000;
+        lastRevealAt = revealSilent ? 0 : Date.now();
+        if(!revealSilent){
+          setTimeout(celebrate, 160);
+          setTimeout(function(){ showSeal('♥', '默契揭晓'); }, 260);
+        }
       }
       // keep the spring-pop replay across the immediate re-render after submitting
       if(Date.now() - lastRevealAt < 900){
@@ -4508,7 +5176,7 @@ function probeBackend(){
     if(settled) return;
     settled = true;
     startLocal();
-  }, 3200);
+  }, 1800);
   apiGet('api/load').then(function(d){
     if(settled) return;
     if(!d || !d.settings) throw new Error('no backend payload');
@@ -4535,9 +5203,6 @@ function boot(){
   setupMailbox();
   try { S.playingSongId = null; nowKey = ''; } catch(e){}
   renderAll();
-  fitScene();
-  window.addEventListener('resize', fitScene);
-  if(window.ResizeObserver){ try { new ResizeObserver(fitScene).observe($('#hero')); } catch(e){} }
   setInterval(tickSync, 250);
   tickSync();
   document.addEventListener('visibilitychange', function(){
@@ -4552,7 +5217,7 @@ function boot(){
   if(init0){
     S.local = false;
     bootBackendExtras();
-  } else if(window.location.protocol === 'file:'){
+  } else if(window.location.protocol === 'file:' || /github\.io$/i.test(window.location.hostname) || window.location.pathname.indexOf('/couple/') === 0){
     startLocal();
   } else {
     probeBackend();

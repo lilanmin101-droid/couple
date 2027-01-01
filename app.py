@@ -13,7 +13,7 @@ import hashlib
 import sqlite3
 from datetime import datetime, timezone, timedelta
 
-from flask import Flask, jsonify, request, Response, abort, redirect, g
+from flask import Flask, jsonify, request, Response, abort, redirect, g, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
@@ -534,6 +534,20 @@ def page_index():
 @app.get("/favicon.ico")
 def favicon():
     return Response(status=204)
+
+
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+
+
+@app.get("/assets/<path:filename>")
+def assets_file(filename):
+    """Serve the watercolor courtyard illustrations (day / night webp)."""
+    try:
+        resp = send_from_directory(ASSETS_DIR, filename)
+    except Exception:
+        abort(404)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 # Apple 30-second preview clips (track ids verified via the iTunes search API).
