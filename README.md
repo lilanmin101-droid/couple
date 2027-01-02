@@ -143,3 +143,17 @@ v6.1 曾把朋友的观影站用 `<iframe>` 直接塞进幕布，但第三方登
 3. **留声机「今晚队列 · 送给 TA 听」（`js/music.js`）**
    - 队列右上角「送给 TA 听」把当前正在播起、往后最多 8 首线上歌曲（mhub：platform + trackId + 歌名/歌手；iTunes：trackId + 试听地址）装进同一只 `#gift=` 信封；本地音频永不进信封（温柔跳过并提示）。
    - 对方打开收下，一键排进她的今晚队列。
+
+---
+
+## 🎵 v7.1 · 留声机四平台聚合搜索（Apple Music / 网易云 / B站 / YouTube 直接听整首）
+
+1. **一个搜索框翻四个平台**（`js/music.js` + `css/views.css` + `index.html`）
+   - 搜歌栏上方新增一行奶油风平台切换胶囊：**全部（默认）· Apple Music · 网易云 · B站 · YouTube**；390 宽一行刚好放全，更窄的屏幕可横向滑动。
+   - 「全部」并发搜四家（`/api/v1/search?platform=…`，单平台 8 秒超时），互不拖累；按 `platform:id` 去重后轮转交错排列，第一屏就能看到四家结果；总数不足 3 条自动拿 iTunes 30 秒试听补齐；四家全挂/未连上才整体回退 iTunes。
+   - 每条结果卡片带平台小徽章（`Apple` / `网易云` / `B站` / `YouTube`）和「完整版」标记；搜索元信息显示各家命中数量（如 `Apple 15 · 网易云 15 · B站 15 · YouTube 15`）。
+   - 实测四家都能通过 `/api/v1/playbacks` 放出整首（270s 左右，带滚动歌词）；某平台播不出（400/500/超时）时只记该平台 10 分钟：自动换 iTunes 30 秒试听并诚实 toast，同时把该平台结果排到后面，不冷却整个 mhub、不影响其他平台。
+   - 快速切换平台用请求世代号（`seq`）丢弃迟到的旧响应，不会串台。
+   - 搜索结果封面统一走 mhub 封面代理（https + CORS），修掉网易云 http 封面在 https 线上被当混合内容拦掉的问题。
+   - 今晚队列 / 「送给 TA 听」歌单信封 / 收件端 / 刷新持久化全程保留各自 `platform` + `trackId`，收件端点开就能放对应平台的整首。
+2. **备用音源文档**：`docs/openmusic-worker.md` + `docs/openmusic-worker.js` —— 可自行部署到 Cloudflare Worker 免费版的 OpenMusic 只读中转（CORS、Range、`/health`，Cookie 只放 Secret），当前不接入主流程、不含任何真实密钥。

@@ -302,7 +302,7 @@
   <section class="view" id="view-music" hidden>
     <header class="view-head">
       <h2>树下留声机</h2>
-      <p>搜一首你们都喜欢的歌，一起听完整版；也能放自己的本地音频。连不上曲库时，会自己换成 iTunes 30 秒试听。</p>
+      <p>搜一首你们都喜欢的歌，一起听完整版；Apple Music、网易云、B站、YouTube 一个搜索框一起翻，也能放自己的本地音频。连不上曲库时，会自己换成 iTunes 30 秒试听。</p>
     </header>
     <div class="grid2 music-main">
       <article class="card vinyl-card">
@@ -358,7 +358,8 @@
             <h3><svg class="ic"><use href="#ic-search"></use></svg>搜歌 · 一起听</h3>
             <button type="button" class="src-config-btn" id="btnMusicServer" aria-label="音源设置"><svg class="ic sm" aria-hidden="true"><use href="#ic-gear"></use></svg><span>音源</span></button>
           </div>
-          <p class="soft tiny sc-sub">先翻 mhub 真曲库听整首，连不上会自动换成 iTunes 30 秒试听，不冷场。</p>
+          <p class="soft tiny sc-sub">默认四个平台一起翻、直接听整首；也可以点下面切到单个平台。连不上会自动换成 iTunes 30 秒试听，不冷场。</p>
+          <div class="plat-bar" id="musicPlatformBar" role="group" aria-label="选择搜索平台"></div>
           <form class="sc-form" id="musicSearchForm" autocomplete="off" role="search">
             <input type="search" id="musicSearchInput" maxlength="60" placeholder="搜歌名、歌手，比如：晴天 周杰伦" aria-label="搜索歌曲或歌手">
             <button type="submit" class="btn small" id="musicSearchBtn">搜歌</button>
