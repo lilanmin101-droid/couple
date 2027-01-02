@@ -1694,8 +1694,8 @@ function renderNowPlaying(){
   nowKey = key;
   clear(appleEl);
   if(!t){
-    titleEl.textContent = '—';
-    if(artistEl) artistEl.textContent = '还没放歌';
+    titleEl.textContent = '还没放歌';
+    if(artistEl) artistEl.textContent = '';
     if(audioEl) audioEl.hidden = true;
     updateVinylCover(null);
     applyCoverTint('');

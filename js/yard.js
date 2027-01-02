@@ -574,8 +574,8 @@ function layoutStage(){
   if(!avail) return;
   var a = ART[artKey()];
   var vh = window.innerHeight || 800;
-  /* v11：去画框后主画铺满画册宽度（宽屏像绘本封面），仍保证首屏能看到画下状态带 */
-  var maxH = Math.min(vh * 0.74, 760);
+  /* v12：干净圆角水彩主画——手机铺满画册宽度，宽屏限高居中，保证首屏能看到画下的数据摘要与今日一问 */
+  var maxH = Math.min(vh * 0.50, 430);
   var w = Math.min(avail, maxH * a.aspect);
   var h = w / a.aspect;
   w = Math.round(w); h = Math.round(h);
@@ -969,6 +969,13 @@ function renderHeroChips(){
   if(vP){
     var totalPaws = (S.data.stats.a.paws || 0) + (S.data.stats.b.paws || 0);
     if(vP.textContent !== String(totalPaws)) vP.textContent = String(totalPaws);
+  }
+  /* 顶栏副标题：填了纪念日/见面日就显示「在一起 · 见面」那行小字，否则显示院子的称呼 */
+  var hf = $('#heroFoot'), bs = $('#brandSub');
+  if(hf && bs){
+    var anyDate = !!(parseDate(st.anniversary) || parseDate(st.meetDate));
+    if(hf.hidden === anyDate) hf.hidden = !anyDate;
+    if(bs.hidden !== anyDate) bs.hidden = anyDate;
   }
 }
 function renderYardBoard(){

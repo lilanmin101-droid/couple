@@ -191,11 +191,11 @@ function artMemory(){
   return '<svg viewBox="0 0 64 64" class="g-art" aria-hidden="true"><defs><linearGradient id="gArtMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4eb"/><stop offset="1" stop-color="#f7b6c6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#gArtMem)"/><g transform="rotate(9 41 32)"><rect x="29" y="13" width="25" height="34" rx="7" fill="#fffaf3" stroke="#d8a5b3" stroke-width="1.6"/><g fill="#f6c453"><circle cx="37" cy="27" r="2.5"/><circle cx="45" cy="27" r="2.5"/><circle cx="41" cy="23.5" r="2.5"/><path d="M41 30 c-5 0 -8 4 -8 7 c0 2 2 3.4 4 3.4 c1.5 0 2.5 -.6 4 -.6 s2.5 .6 4 .6 c2 0 4 -1.4 4 -3.4 c0 -3 -3 -7 -8 -7 z"/></g></g><g transform="rotate(-9 24 33)"><rect x="11" y="15" width="25" height="34" rx="7" fill="#f27f9d" stroke="#fff" stroke-width="1.6"/><path d="M23.5 37 c-3.6 -5 -10 -1.5 -10 3 c0 4.3 10 8.4 10 8.4 s10 -4.1 10 -8.4 c0 -4.5 -6.4 -8 -10 -3 z" fill="#fff" opacity=".93"/></g></svg>';
 }
 var GAMES = [
-  { id:'gomoku', name:'经典五子棋', tag:'联机 / 人机', desc:'五子连珠', art: artGomoku },
-  { id:'miner', name:'黄金矿工 · 爪爪抢分赛', tag:'60 秒抢分', desc:'挖金块和钻石', art: artMiner },
-  { id:'pictionary', name:'你画我猜', tag:'双人互动', desc:'画给 TA 猜', art: artPictionary },
-  { id:'memory', name:'闪电记忆翻牌', tag:'手速挑战', desc:'翻出成对图案', art: artMemory },
-  { id:'blind', name:'盲选心动卡', tag:'只留共同心动', desc:'只揭晓都想的', art: artBlind }
+  { id:'gomoku', name:'经典五子棋', tag:'联机 / 人机', desc:'对弈', ico:'grid', art: artGomoku },
+  { id:'miner', name:'黄金矿工', tag:'60 秒抢分', desc:'抢分', ico:'gem', art: artMiner },
+  { id:'pictionary', name:'你画我猜', tag:'双人互动', desc:'猜画', ico:'brush', art: artPictionary },
+  { id:'memory', name:'闪电记忆翻牌', tag:'手速挑战', desc:'翻牌', ico:'cards', art: artMemory },
+  { id:'blind', name:'盲选心动卡', tag:'只留共同心动', desc:'心动', ico:'spark', art: artBlind }
 ];
 function setupArcade(){
   var grid = $('#gameGrid');
@@ -204,9 +204,10 @@ function setupArcade(){
   GAMES.forEach(function(g){
     var card = el('button', { type:'button', class:'game-card g-' + g.id, 'aria-label': '打开 ' + g.name });
     card.innerHTML = g.art();
-    card.appendChild(el('span', { class:'g-tag', text: g.tag }));
+    card.appendChild(el('span', { class:'g-ico' }, icon(g.ico || 'game')));
     card.appendChild(el('b', { text: g.name }));
     card.appendChild(el('span', { class:'g-desc', text: g.desc }));
+    card.appendChild(el('span', { class:'g-tag', text: g.tag }));
     card.addEventListener('click', function(){ openGame(g.id); });
     grid.appendChild(card);
   });
@@ -255,6 +256,7 @@ function openGame(kind){
   S.activeGame = kind;
   var grid = $('#gameGrid'); if(grid) grid.style.display = 'none';
   var rc = $('#rankCard'); if(rc) rc.style.display = 'none';
+  var fb = $('#forfeitBar'); if(fb) fb.style.display = 'none';
   var stage = $('#gameStage'); if(stage) stage.hidden = false;
   var title = $('#stageTitle');
   var body = $('#stageBody'); clear(body);
@@ -273,6 +275,7 @@ function closeGame(){
   S.activeGame = null;
   var grid = $('#gameGrid'); if(grid) grid.style.display = '';
   var rc = $('#rankCard'); if(rc) rc.style.display = '';
+  var fb = $('#forfeitBar'); if(fb) fb.style.display = '';
   var stage = $('#gameStage'); if(stage) stage.hidden = true;
   var body = $('#stageBody'); if(body) clear(body);
   renderRank();
