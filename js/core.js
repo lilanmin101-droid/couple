@@ -453,12 +453,13 @@ function openMoonSheet(){
 /* ---- doorplate / rename settings drawer ---- */
 var YARD_TITLE_KEY = 'yard.title.v1';
 function yardTitle(){
-  var bt = null;
-  try {
-    if(!S.local && S.data && S.data.settings && typeof S.data.settings.yardTitle === 'string') bt = S.data.settings.yardTitle;
-  } catch(e){}
-  var t = bt || null;
-  if(!t){
+  var t = null;
+  if(!S.local){
+    /* 后端模式：院名以服务器 settings.yardTitle 为准（空 = 默认），不用本机缓存覆盖 */
+    try {
+      t = (S.data && S.data.settings && typeof S.data.settings.yardTitle === 'string') ? S.data.settings.yardTitle : '';
+    } catch(e){ t = ''; }
+  } else {
     try { t = localStorage.getItem(YARD_TITLE_KEY); } catch(e){ return '猫狗的四季小院'; }
   }
   if(typeof t !== 'string') return '猫狗的四季小院';
