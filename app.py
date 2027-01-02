@@ -1249,12 +1249,16 @@ def api_pictionary_img(pid):
 
 
 if __name__ == "__main__":
-    host = os.environ.get("HOST", "127.0.0.1")
+    # 云容器（Pterodactyl / Wispbyte 等）会注入 SERVER_PORT / PORT，并要求监听 0.0.0.0
+    host = os.environ.get("HOST") or os.environ.get("SERVER_IP") or "0.0.0.0"
+    raw_port = os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "5000"
     try:
-        port = int(os.environ.get("PORT", "5000"))
+        port = int(raw_port)
     except ValueError:
         port = 5000
     print("\n  猫狗的四季小院 已启动")
-    print("  打开浏览器访问: http://%s:%d/" % ("localhost" if host in ("0.0.0.0", "127.0.0.1") else host, port))
+    print("  监听地址: %s:%d" % (host, port))
+    if host in ("0.0.0.0", "127.0.0.1"):
+        print("  本机浏览器访问: http://localhost:%d/" % port)
     print("  数据目录: %s\n" % DATA_DIR)
-    app.run(host=host, port=port, debug=False)
+    app.run(host=host, port=port, debug=False, threaded=True)
