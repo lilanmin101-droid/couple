@@ -615,6 +615,8 @@ function setupScene(){
         }
       }
       applyScene();
+      /* v6 同频：把院子里的天气/时辰也同步给另一头的 TA */
+      if(S.syncSend) S.syncSend('scene', { scene: S.scene, rain: S.rain });
     });
   }
   applyScene();
@@ -702,7 +704,10 @@ function savePlane(text){
 function launchPlane(text, opts){
   var stage = stageEl(), layer = $('#planeLayer');
   if(!stage || !layer) return;
+  var remote = !!(opts && opts.remote);
   text = String(text || '').trim().slice(0, 24) || '刚想你了';
+  /* v6 同频：纸飞机起飞时告诉另一头的 TA（远端飞来的不再重复转发） */
+  if(!remote && S.syncSend) S.syncSend('plane', { text: text });
   var w = stage.clientWidth, h = stage.clientHeight;
   if(!w || !h) return;
   var node = document.createElement('div');
@@ -744,8 +749,12 @@ function launchPlane(text, opts){
       setTimeout(function(){ if(rip.parentNode) rip.parentNode.removeChild(rip); }, 1000);
       spawnHearts(end.x, end.y + 8, 6);
       if(node.parentNode) node.parentNode.removeChild(node);
-      toast('纸飞机飞到啦 · ' + text + ' ♥', 'good');
-      savePlane(text);
+      if(remote){
+        toast('接到 ' + nick(otherSlot(S.me)) + ' 的纸飞机 · ' + text + ' ♥', 'good');
+      } else {
+        toast('纸飞机飞到啦 · ' + text + ' ♥', 'good');
+        savePlane(text);
+      }
       return;
     }
     if(p < 1) requestAnimationFrame(step);
@@ -1482,6 +1491,8 @@ function launchLantern(text, color){
   FX.launchLantern(item);
   renderLanternCount();
   playLanternChime();
+  /* v6 同频：让另一头的夜空也飘起同一盏灯 */
+  if(S.syncSend) S.syncSend('lantern', { text: item.text, color: item.color });
   if(wasEmpty || firstToday){
     setTimeout(function(){ try { dewReward('今晚放了一盏孔明灯'); } catch(e){} }, 1100);
   }
@@ -1527,6 +1538,18 @@ function openLanternSheet(){
       toast('孔明灯升起来啦 · 心愿会飘得很好', 'good');
     });
     root.appendChild(fireBtn);
+    /* v6：点燃后顺便塞进信封，发给另一头的 TA 看 */
+    var shareAfter = el('button', { type:'button', class:'btn ghost wide', style:'margin-top:8px', text:'点燃 · 发给 TA 看' });
+    shareAfter.addEventListener('click', function(){
+      if(shareAfter.disabled) return;
+      var item = launchLantern(ta.value, pickedColor);
+      if(!item) return;
+      shareAfter.disabled = true;
+      closeSheet();
+      toast('孔明灯升起来啦 · 心愿会飘得很好', 'good');
+      if(S.shareGift) S.shareGift('lantern', { text: item.text, color: item.color });
+    });
+    root.appendChild(shareAfter);
     root.appendChild(el('p', { class:'soft tiny', style:'margin-top:8px;text-align:center', text:'天空里最多同时亮着最近 8 盏；点一点小灯笼可以回看心愿。' }));
   }, { kind: 'lantern' });
 }
@@ -1560,7 +1583,13 @@ function openLanternWish(l){
       closeSheet();
       toast('灯笼飘远了，心愿收好啦');
     });
+    var shareB = el('button', { type: 'button', class: 'btn ghost', text: '发给 TA 看' });
+    shareB.addEventListener('click', function(){
+      if(S.shareGift) S.shareGift('lantern', { text: item.text, color: item.color });
+      else toast('信封还没准备好，稍后再试一次', 'warn');
+    });
     row.appendChild(closeB);
+    row.appendChild(shareB);
     row.appendChild(delB);
     root.appendChild(row);
   }, { kind: 'lantern-wish' });

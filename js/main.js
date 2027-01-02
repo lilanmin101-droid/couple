@@ -30,6 +30,7 @@ import {
   applyJournalTab, journalTab, renderJournal, scratchOnShow, setupJournal
 } from './journal.js';
 import { blindLoad, renderBlind } from './games-blind.js';
+import { setupSync } from './sync.js';
 
 /* ============================================================
    Navigation + global events
@@ -141,6 +142,7 @@ function boot(){
   setupJournal();        // 手账分类胶囊 + 问答 + 慢信 + 刮刮乐 + 拍立得
   try { plantLoad(); } catch(e){}
   try { blindLoad(); } catch(e){}
+  try { setupSync(); } catch(e){}   // v6 信封链接 + 双人同频 + 回忆备份
   S.playingSongId = null;
   renderAll();
   setInterval(tickSync, 250);
@@ -162,7 +164,7 @@ function boot(){
   }, 12000);
   /* 调试/自检句柄（只读状态与性能帧计数） */
   window.__yard = {
-    v: 4,
+    v: 6,
     FX: FX,
     state: S,
     setView: setView,

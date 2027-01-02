@@ -315,8 +315,16 @@ function renderSealed(){
         });
       }
     });
+    /* v6：封好发给 TA · 把这一封慢信塞进信封链接 */
+    var shareBtn = el('button', { type: 'button', class: 'btn tiny ghost wax-share', 'data-act': 'share', 'aria-label': '把「' + item.when + '」这封慢信封好发给 TA' }, [icon('link', 'sm'), '封好发给 TA']);
+    shareBtn.addEventListener('click', function(){
+      if(S.shareGift) S.shareGift('letter', { when: item.when, body: item.body, by: item.by || 'a' });
+      else toast('信封还没准备好，稍后再试一次', 'warn');
+    });
+    var foot = el('div', { class: 'wax-foot' }, [shareBtn]);
     card.appendChild(env);
     card.appendChild(letter);
+    card.appendChild(foot);
     box.appendChild(card);
   });
 }

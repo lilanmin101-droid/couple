@@ -110,7 +110,10 @@ function sendDanmaku(text){
   text = String(text || '').trim().slice(0, 24);
   if(!text) return Promise.resolve(false);
   return apiPost('api/danmaku', { text: text }).then(function(res){
-    spawnDanmaku({ id: res.id || ('tmp' + Date.now()), by: S.me, text: text });
+    var did = res.id || ('tmp' + Date.now());
+    spawnDanmaku({ id: did, by: S.me, text: text });
+    /* v6 同频：把这条弹幕（带着同一个 id，防止同机标签重复飘）送给另一头的 TA */
+    if(S.syncSend) S.syncSend('dm', { dmId: did, text: text });
     return refresh().then(function(){ return true; });
   }).catch(function(err){
     toast(err.message || '弹幕没飘出去', 'warn');
@@ -184,6 +187,12 @@ function renderTonightTicket(){
       acts.appendChild(bEmb);
     }
   }
+  var bShare = el('button', { type:'button', class:'btn small ghost', text:'发给 TA 看' });
+  bShare.addEventListener('click', function(){
+    if(S.shareGift) S.shareGift('movie', { title: mv.title, genre: mv.genre || '', runtime: mv.runtime || 0, url: mv.url || '', note: mv.note || '' });
+    else toast('信封还没准备好，稍后再试一次', 'warn');
+  });
+  acts.appendChild(bShare);
   var bWatched = el('button', { type:'button', class:'btn small pink', text:'看完啦 · 盖一张票根章' });
   bWatched.addEventListener('click', function(){ openStubSheet(mv); });
   acts.appendChild(bWatched);
@@ -221,6 +230,12 @@ function renderWatchList(){
     var bR = el('button', { type:'button', class:'btn tiny ghost', text:'盖票根章' });
     bR.addEventListener('click', function(){ openStubSheet(m); });
     acts.appendChild(bR);
+    var bS = el('button', { type:'button', class:'btn tiny ghost', 'aria-label': '把 ' + m.title + ' 发给 TA 看', title:'发给 TA 看' }, icon('link','sm'));
+    bS.addEventListener('click', function(){
+      if(S.shareGift) S.shareGift('movie', { title: m.title, genre: m.genre || '', runtime: m.runtime || 0, url: m.url || '', note: m.note || '' });
+      else toast('信封还没准备好，稍后再试一次', 'warn');
+    });
+    acts.appendChild(bS);
     var bX = el('button', { type:'button', class:'btn tiny ghost', 'aria-label': '从片单移除 ' + m.title }, icon('trash','sm'));
     bX.addEventListener('click', function(){ removeMovie(m); });
     acts.appendChild(bX);
@@ -342,6 +357,8 @@ function setupCountFx(){
 function startSync(lead){
   apiPost('api/screening/sync', { lead: lead }).then(function(res){
     runCountdown(res.syncTarget, res.lead);
+    /* v6 同频：3·2·1 倒计时一起数 */
+    if(S.syncSend) S.syncSend('sync', { target: res.syncTarget, lead: res.lead });
     return refresh();
   }).catch(function(err){ toast(err.message || '没约成', 'warn'); });
 }
@@ -529,7 +546,7 @@ var REACT_BURSTS = [
 function setupBurstBar(){
   var bar = $('#burstBar'); if(!bar) return;
   clear(bar);
-  REACT_BURSTS.forEach(function(b){
+  REACT_BURSTS.forEach(function(b, idx){
     var btn = el('button', { type: 'button', class: 'burst-btn', 'aria-label': '发射反应：' + b.t });
     btn.appendChild(el('span', { class: 'be', text: b.e }));
     btn.appendChild(el('span', { text: b.t }));
@@ -537,6 +554,8 @@ function setupBurstBar(){
       btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
       setTimeout(function(){ btn.classList.remove('tap'); }, 240);
       fireBurst(b);
+      /* v6 同频：同一颗反应气泡也在 TA 的幕布上升起 */
+      if(S.syncSend) S.syncSend('burst', { i: idx });
     });
     bar.appendChild(btn);
   });

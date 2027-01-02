@@ -456,12 +456,20 @@ function setYardTitle(t){
   } catch(e){ try { v3QuotaWarn(); } catch(e2){} }
   renderBrand();
 }
+/* v6：门牌弹层扩展块（同频 / 备份）由 sync.js 注册，core 不反向依赖视图模块 */
+var settingsExtras = [];
+function addSettingsExtra(fn){ if(typeof fn === 'function') settingsExtras.push(fn); }
 function openSettingsSheet(){
   if(!S.data) return;
   var st = S.data.settings || {};
   openSheet(function(root){
-    root.appendChild(sheetHeader('小院门牌 · 改名字'));
-    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:10px', text: '小院的名字和两个人的昵称随时都能改，改完就挂在新门牌上。' }));
+    root.appendChild(sheetHeader('小院门牌 · 设置'));
+    var b1 = el('section', { class: 'set-block', id: 'setBlockName' });
+    b1.appendChild(el('div', { class: 'set-block-head' }, [
+      el('span', { class: 'set-block-ico' }, icon('home', 'sm')),
+      el('h4', { text: '改门牌与称呼' })
+    ]));
+    b1.appendChild(el('p', { class: 'soft tiny set-block-sub', text: '小院的名字和两个人的昵称随时都能改，改完就挂在新门牌上。' }));
     var form = el('form', { class: 'settings-form', autocomplete: 'off' });
     function field(txt, inp){ return el('label', { class: 'f' }, [txt, inp]); }
     var yardIn = el('input', { type: 'text', maxlength: '12', placeholder: '猫狗的四季小院' });
@@ -487,7 +495,11 @@ function openSettingsSheet(){
         return refresh();
       }).catch(function(err){ toast(err.message || '没挂上', 'warn'); saveBtn.disabled = false; });
     });
-    root.appendChild(form);
+    b1.appendChild(form);
+    root.appendChild(b1);
+    for(var i = 0; i < settingsExtras.length; i++){
+      try { settingsExtras[i](root); } catch(e){}
+    }
   }, { kind: 'settings' });
 }
 /* ============================================================
@@ -591,5 +603,5 @@ function setupCoreV2(){
 }
 
 export {
-  $, $$, clear, svgEl, addKid, el, icon, pad2, todayStr, parseDate, daysBetween, fmtDay, relTime, fmtClock, moodColor, defaultData, nick, otherSlot, rerenderAll, apiGet, apiPost, refresh, toast, spawnHearts, celebrate, showSeal, dualHearts, openSheet, closeSheet, sheetHeader, escapeHTML, renderBrand, moonInfo, moonSvg, renderMoon, fmtMonthDay, fmtWhen, openMoonSheet, yardTitle, setYardTitle, openSettingsSheet, openConfirm, v3StorageGet, v3ReadJSON, v3QuotaWarn, v3Save, v3Slice, v3Clean, v3CleanMulti, v3Id, v3ValidDay, v3FmtDay, v3FmtDate, v3Download, SVGNS, MOODS, MOOD_NOTES, REACTIONS, TIERS, HOT, S, BOOT_AT, mixOn, safeStorage, escHtml, SYNODIC, MOON_EPOCH, moonUid, moonPillSig, YARD_TITLE_KEY, V3_SCRATCH_KEY, V3_PLANT_KEY, V3_POLA_KEY, V3_BLIND_KEY, v3Ready, v3QuotaToastAt, setupCoreV2
+  $, $$, clear, svgEl, addKid, el, icon, pad2, todayStr, parseDate, daysBetween, fmtDay, relTime, fmtClock, moodColor, defaultData, nick, otherSlot, rerenderAll, apiGet, apiPost, refresh, toast, spawnHearts, celebrate, showSeal, dualHearts, openSheet, closeSheet, sheetHeader, escapeHTML, renderBrand, moonInfo, moonSvg, renderMoon, fmtMonthDay, fmtWhen, openMoonSheet, yardTitle, setYardTitle, openSettingsSheet, addSettingsExtra, openConfirm, v3StorageGet, v3ReadJSON, v3QuotaWarn, v3Save, v3Slice, v3Clean, v3CleanMulti, v3Id, v3ValidDay, v3FmtDay, v3FmtDate, v3Download, SVGNS, MOODS, MOOD_NOTES, REACTIONS, TIERS, HOT, S, BOOT_AT, mixOn, safeStorage, escHtml, SYNODIC, MOON_EPOCH, moonUid, moonPillSig, YARD_TITLE_KEY, V3_SCRATCH_KEY, V3_PLANT_KEY, V3_POLA_KEY, V3_BLIND_KEY, v3Ready, v3QuotaToastAt, setupCoreV2
 };

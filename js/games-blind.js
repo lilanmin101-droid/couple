@@ -174,6 +174,7 @@ function blindRevealEl(){
     blind = blindFresh((blind.round || 1) + 1);
     blindSave(); blindSig = '';
     renderBlind(true);
+    if(S.syncSend) S.syncSend('blind', { phase: blind.phase, round: blind.round });
     toast('新的一轮开始啦，上一轮的选择都清空咯');
   });
   actions.appendChild(again);
@@ -239,6 +240,7 @@ function renderBlind(force){
       blind.phase = 'b'; blind.picksB = {}; blindSave();
       blindSig = '';
       renderBlind(true);
+      if(S.syncSend) S.syncSend('blind', { phase: blind.phase, round: blind.round });
     });
     hand.appendChild(startBtn);
     hand.appendChild(el('small', { text: '两个人都选完，才会揭晓你们都点了「想」的心愿。' }));
@@ -292,6 +294,8 @@ function renderBlind(force){
     blindSave();
     blindSig = '';
     renderBlind(true);
+    /* v6 同频：A 选完时立刻通知另一头的 B 接力 */
+    if(S.syncSend) S.syncSend('blind', { phase: blind.phase, round: blind.round });
   };
   want.addEventListener('click', function(){ pick('want'); });
   skip.addEventListener('click', function(){ pick('skip'); });

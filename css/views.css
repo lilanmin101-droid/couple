@@ -1461,3 +1461,114 @@ html[data-cinema="off"] .dock button{color:#D3B3AC}
   .burst-btn{font-size:10px;padding:4px 1px}
   .react-btn{padding:0 11px;font-size:12px}
 }
+
+/* ============================================================================
+   v6 · 信封链接 / 双人同频 / 门牌弹层三块 / 小院回忆备份
+   ============================================================================ */
+/* ---- 小院轻胶囊：同频状态（stage 底部居中，与孔明灯 / 纸飞机同一排克制按钮） ---- */
+.sync-pill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 10px;border-radius:999px;background:rgba(255,251,246,.96);border:1px solid rgba(214,87,104,.26);color:#5A3340;font-size:12px;font-weight:700;letter-spacing:.04em;box-shadow:0 4px 12px rgba(120,60,70,.2),0 2px 0 rgba(214,87,104,.18);transition:transform .22s var(--spring),background-color .2s ease,border-color .2s ease,color .2s ease;cursor:pointer;white-space:nowrap}
+.sync-pill:hover{background:#FFFDFB}
+.sync-pill:active{transform:translateX(-50%) translateY(2px) scale(.95);transition-duration:.06s}
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#C9AEB2;flex:none;transition:background-color .25s ease,box-shadow .25s ease}
+.sync-pill.on{border-color:rgba(214,87,104,.44);color:#8E2F44}
+.sync-pill.on .sync-dot{background:#E0556B;box-shadow:0 0 0 3px rgba(224,85,107,.18)}
+.sync-pill.live{border-color:rgba(214,87,104,.58)}
+.sync-pill.live .sync-dot{background:#D65768;box-shadow:0 0 0 3px rgba(214,87,104,.2),0 0 9px rgba(214,87,104,.55)}
+#stage[data-mode="night"] .sync-pill{background:rgba(44,38,74,.82);border-color:rgba(255,214,160,.45);color:#FFE9C4;box-shadow:0 4px 14px rgba(10,12,36,.36)}
+#stage[data-mode="night"] .sync-pill:hover{background:rgba(54,46,88,.9)}
+#stage[data-mode="night"] .sync-dot{background:#8F86A6}
+#stage[data-mode="night"] .sync-pill.on .sync-dot{background:#FF9C8A;box-shadow:0 0 0 3px rgba(255,156,138,.2)}
+@media(min-width:900px){.sync-pill{bottom:16px}}
+
+/* ---- 门牌弹层：三块圆角奶油卡片 ---- */
+.set-block{margin-top:12px;padding:14px 13px;border-radius:20px;background:linear-gradient(180deg,#FFFDFB 0%,#FFFAF6 100%);border:1.5px solid var(--bd);box-shadow:0 4px 12px rgba(122,70,86,.07);min-width:0}
+.sheet-head + .set-block{margin-top:0}
+.set-block-head{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-width:0}
+.set-block-head h4{font-family:var(--font-display);font-size:15.5px;font-weight:700;color:var(--txt);letter-spacing:.02em;line-height:1.35}
+.set-block-ico{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:#B5304B;flex:none}
+.set-block-ico .ic{width:15px;height:15px;stroke-width:2}
+.set-block-sub{margin-bottom:10px;line-height:1.6}
+
+/* ---- 同频状态 / 暗号 ---- */
+.sync-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.sync-state .sync-dot{width:9px;height:9px}
+.sync-state b{font-size:13px;color:var(--txt);line-height:1.4}
+.sync-state .soft{flex:1 1 150px;min-width:0;font-size:12px;line-height:1.5}
+.sync-state.on .sync-dot{background:#E0556B;box-shadow:0 0 0 3px rgba(224,85,107,.18)}
+.sync-state.live .sync-dot{background:#D65768;box-shadow:0 0 0 3px rgba(214,87,104,.2),0 0 9px rgba(214,87,104,.5)}
+.sync-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-acts .btn{min-height:38px;padding:0 13px;font-size:12.5px}
+.sync-acts .btn.tiny{min-height:34px;padding:0 11px;font-size:12px}
+.sync-code{margin-top:12px;padding-top:11px;border-top:1px dashed var(--bd);min-width:0}
+.sync-code-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:3px}
+.sync-code-title .ic{width:14px;height:14px;color:var(--accent);stroke-width:2}
+.sync-work{margin-top:9px;display:grid;gap:8px;min-width:0}
+#syncInBox{display:grid;gap:8px;min-width:0}
+#syncInBox[hidden],.sync-work[hidden],.sync-acts[hidden]{display:none !important}
+.sync-step{font-size:12px;color:var(--txt-2);line-height:1.55}
+.sync-step b{color:#B5304B}
+.sync-work textarea{width:100%;min-width:0;min-height:72px;max-height:150px;padding:9px 11px;border-radius:14px;background:#FFFDFB;font-family:var(--font-num);font-size:11.5px;line-height:1.5;word-break:break-all;overflow-wrap:anywhere;resize:vertical}
+#syncOutRow{justify-content:flex-end}
+.sync-note{margin-top:8px;font-size:12px;line-height:1.6;color:var(--txt-2);min-height:1.2em;overflow-wrap:anywhere}
+.sync-note.warn{color:#A8433B;font-weight:600}
+.sync-note.good{color:#33775C;font-weight:600}
+
+/* ---- 信封链接：收到 TA 的信封弹层 ---- */
+.gift-hero{text-align:center;margin:2px 0 12px}
+.gift-seal{width:54px;height:54px;margin:0 auto 6px;filter:drop-shadow(0 6px 10px rgba(120,40,50,.28))}
+.gift-seal svg{width:100%;height:100%;display:block}
+.gift-hero h4{font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--txt);letter-spacing:.03em;margin-bottom:3px}
+.gift-hero p{line-height:1.6}
+.gift-card{position:relative;padding:18px 15px 15px;border-radius:22px;background:linear-gradient(180deg,#FFF9F0 0%,#FBEBDE 100%);border:1.5px solid #EBD2BF;box-shadow:0 8px 20px rgba(122,70,86,.12);overflow:hidden;min-width:0}
+.gift-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#F3CD80 0 14px,#FBE3AC 14px 28px)}
+.gift-from{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.gift-kind{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#FFF3E4;border:1px solid #F1D9BE;font-size:11.5px;font-weight:700;color:#8A4A3C;white-space:nowrap}
+.gift-kind .ic{width:13px;height:13px}
+.gift-from small{font-size:11.5px;color:#7E625E}
+.gift-when{font-family:var(--font-display);font-size:16px;font-weight:700;color:#5A2C3C;letter-spacing:.02em;margin-bottom:6px;line-height:1.45}
+.gift-when b{color:#B5304B}
+.gift-body{margin:0;font-family:var(--font-display);font-size:14.5px;line-height:1.82;color:#3A1E2B;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.gift-meta{margin-top:9px;font-size:11.5px;color:#7E625E;line-height:1.55}
+.gift-sign{margin-top:10px;text-align:right;font-size:12px;color:#7E625E}
+.gift-foil{padding:16px 13px;border-radius:16px;text-align:center;background:linear-gradient(120deg,#F8DEC4 0%,#EFC29E 26%,#FBE9D4 46%,#E0A888 68%,#F4CDAB 100%);border:1px solid rgba(210,150,110,.6);box-shadow:inset 0 0 0 2px rgba(255,248,236,.55),0 4px 12px rgba(150,90,60,.16)}
+.gift-foil-tag{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,251,244,.78);font-size:11px;font-weight:700;color:#8A4A3C;margin-bottom:7px}
+.gift-foil-text{margin:0;font-family:var(--font-display);font-size:16px;font-weight:700;line-height:1.65;color:#5A2C1E;word-break:break-word;overflow-wrap:anywhere}
+.gift-foil-sign{display:block;margin-top:8px;font-size:12px;color:#7A4A34}
+.gift-lantern{display:flex;align-items:flex-start;gap:11px}
+.gift-lantern-ico{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#FFF3E4;color:#D98A45;border:1px solid #F1D9BE}
+.gift-lantern-ico.sw-peach{color:#E27F8F;background:#FFF0F1;border-color:#F6D3D8}
+.gift-lantern-ico.sw-moon{color:#B79A62;background:#FFF9EA;border-color:#EFE1C2}
+.gift-lantern-ico .ic{width:20px;height:20px}
+.gift-ticket h4{font-family:var(--font-display);font-size:18px;font-weight:700;color:#3A1E2B;margin-bottom:6px;overflow-wrap:anywhere}
+.gift-tags{display:flex;gap:6px;flex-wrap:wrap}
+.gift-ticket-note{margin-top:8px;font-size:13px;line-height:1.65;color:#6B4A52;overflow-wrap:anywhere}
+.gift-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.gift-acts .btn{flex:1 1 120px;min-height:44px}
+.gift-acts .btn.ghost{flex:.82 1 100px}
+
+/* ---- 分享弹层（信封链接） ---- */
+.share-link-row{display:flex;align-items:center;gap:8px}
+.share-link-row input{flex:1;min-width:0;font-family:var(--font-num);font-size:12px;min-height:44px;background:#FFFDFB;border:1.5px solid var(--bd);border-radius:15px;color:var(--txt-2);text-overflow:ellipsis}
+.share-link-row .btn{flex:none;min-height:44px}
+.share-note{line-height:1.6}
+
+/* ---- 慢信卡：封好发给 TA ---- */
+.wax-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.wax-share{min-height:34px;padding:0 11px;font-size:12px;gap:5px}
+.wax-share .ic{width:14px;height:14px;color:var(--accent);stroke-width:2}
+
+@media(max-width:359px){
+  .sync-pill{height:32px;padding:0 10px 0 8px;font-size:11px}
+  .sync-acts .btn{min-height:36px;padding:0 11px;font-size:12px}
+  .gift-acts .btn{font-size:13px}
+  .set-block{padding:13px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sync-dot{transition:none !important}
+}
+
+/* v6 对比度 ≥4.5 补丁：把几处偏淡的小字加深一点，不改变任何布局与气质 */
+.rb-k{color:var(--txt-2)}
+.rb-v b{color:#B5304B}
+.scratch-drawn-head span{color:var(--txt-2)}
+.j-tab.on .jt-badge{background:rgba(84,18,32,.36);color:#fff}
