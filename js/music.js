@@ -180,7 +180,7 @@ var LOCAL_AUDIO_MAX = 25 * 1024 * 1024;
 var MUSIC_TIMEOUT = 8000;
 
 var SRC_LABEL = { mhub:'mhub 曲库', itunes:'iTunes 30s 试听', local:'本地音频' };
-var TRACK_LABEL = { mhub:'完整版 · mhub 曲库', itunes:'30s 试听 · iTunes', local:'本地音频 · 完整版' };
+var TRACK_LABEL = { mhub:'完整版 · mhub 曲库', itunes:'30s 试听 · iTunes', local:'本地音频 · 完整版', openmusic:'完整版 · QQ音乐' };
 
 /* ---- v7.1 · 四平台聚合：Apple Music / 网易云 / B站 / YouTube（都已实测能放整首） ---- */
 var PLATFORM_ORDER = ['applemusic', 'netease', 'bilibili', 'youtubemusic'];
@@ -197,6 +197,84 @@ var SEARCH_PLATFORMS = [
   { id:'bilibili', label:'B站' },
   { id:'youtubemusic', label:'YouTube' }
 ];
+/* v10 · QQ音乐（OpenMusic 只读代理）：只在真后端模式且代理已配好 Cookie 时出现 */
+PLATFORM_DEFS.openmusic = { label:'QQ音乐', short:'QQ', tone:'qq' };
+var OM_PLATFORM = { id:'openmusic', label:'QQ音乐' };
+var omState = { checked:false, ready:false, down:false };
+function omReady(){ return !S.local && omState.ready && !omState.down; }
+function omApi(path){ return 'api/openmusic/' + path; }
+function omDown(){
+  omState.down = true; omState.ready = false;
+  if(searchState.platform === 'openmusic'){ searchState.platform = 'all'; try { saveSearchPlatform('all'); } catch(e){} }
+  try { renderPlatformBar(); } catch(e){}
+}
+var omTries = 0;
+function omCheck(){
+  if(omState.checked || omState.down) return;
+  if(S.local === true) return;
+  /* GitHub Pages / 静态直开：没有后端代理，不探测、不发任何请求 */
+  if(window.location.protocol === 'file:' || /github\.io$/i.test(window.location.hostname) || window.location.pathname.indexOf('/couple/') === 0) return;
+  if(S.local !== false){ if(omTries++ < 5) setTimeout(omCheck, 700); return; }
+  omState.checked = true;
+  try {
+    fetch('api/openmusic/health', { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      omState.ready = !!(j && j.ok && j.ready);
+      renderPlatformBar();
+      if(searchState.platform === 'openmusic' && !omState.ready){ searchState.platform = 'all'; saveSearchPlatform('all'); renderPlatformBar(); }
+    }).catch(function(){ omState.ready = false; });
+  } catch(e){}
+}
+function mapOpenMusic(x){
+  if(!x || typeof x !== 'object') return null;
+  var id = mClean(x.id !== undefined ? x.id : (x.songId !== undefined ? x.songId : (x.mid !== undefined ? x.mid : '')), 40);
+  if(!id && typeof x.url === 'string'){
+    var mm = /[?&]id=([^&]+)/.exec(x.url);
+    if(mm){ try { id = mClean(decodeURIComponent(mm[1]), 40); } catch(e){ id = mClean(mm[1], 40); } }
+  }
+  var title = mClean(x.name || x.title, 80);
+  if(!id || !title) return null;
+  var ar = x.artist !== undefined ? x.artist : x.author;
+  var artist = Array.isArray(ar) ? ar.map(function(a){ return (a && a.name) || a; }).join(' / ') : mClean(ar, 60);
+  var pic = x.pic || x.cover || '';
+  var d = Number(x.duration) || 0;
+  if(d > 1000) d = d / 1000;
+  return {
+    key: 'om:qq:' + id, source:'openmusic', platform:'openmusic', trackId:id,
+    title: title, artist: artist || '未知歌手', cover: mHttpUrl(pic, 400),
+    query: title + ' ' + (artist || ''), duration: Math.max(0, Math.round(d))
+  };
+}
+function searchOpenMusic(q, limit){
+  return fetch(omApi('meting?server=tencent&type=search&id=' + encodeURIComponent(q)), { cache:'no-store' }).then(function(r){
+    return r.text();
+  }).then(function(t){
+    var j = null;
+    try { j = JSON.parse(t); } catch(e){}
+    if(j && j.reason === 'need_cookie'){ omDown(); return { platform:'openmusic', ok:false, tracks:[], error:'need_cookie' }; }
+    if(!Array.isArray(j)) return { platform:'openmusic', ok:false, tracks:[], error:'bad shape' };
+    var out = [], seen = {};
+    j.forEach(function(x){ var tk = mapOpenMusic(x); if(tk && !seen[tk.key]){ seen[tk.key] = 1; out.push(tk); } });
+    return { platform:'openmusic', ok:true, tracks: out.slice(0, limit || 15) };
+  }, function(){ return { platform:'openmusic', ok:false, tracks:[], error:'net' }; });
+}
+function resolveOpenMusic(track){
+  var url = omApi('meting?server=tencent&type=url&id=' + encodeURIComponent(track.trackId));
+  return fetch(url, { cache:'no-store', headers:{ 'Accept':'application/json' } }).then(function(r){
+    if(!r.ok) throw new Error('om http ' + r.status);
+    return r.text();
+  }).then(function(txt){
+    txt = String(txt || '').trim();
+    var out = '';
+    if(txt.charAt(0) === '{'){
+      var j = null; try { j = JSON.parse(txt); } catch(e){}
+      if(j && j.reason === 'need_cookie'){ omDown(); var ex = new Error('need_cookie'); ex.code = 'unplayable'; throw ex; }
+      out = (j && (j.url || (j.data && j.data.url))) || '';
+    } else if(/^https?:\/\//i.test(txt)){ out = txt; }
+    out = mHttpUrl(out, 1200);
+    if(!out){ var e2 = new Error('no audio url'); e2.code = 'unplayable'; throw e2; }
+    return { src: out, label: TRACK_LABEL.openmusic, cover: track.cover || '' };
+  });
+}
 function normPlatform(p){
   p = mClean(p, 20).toLowerCase();
   if(p === 'youtube' || p === 'ytmusic' || p === 'youtube-music') p = 'youtubemusic';
@@ -565,10 +643,35 @@ function searchTracks(q, platform){
   q = mClean(q, 60);
   platform = (platform === 'all' || !platform) ? 'all' : (normPlatform(platform) || 'all');
   if(!q) return Promise.resolve({ source: '', tracks: [], groups: [], failed: [] });
+  if(platform === 'openmusic'){
+    if(!omReady()) return searchAllPlatforms(q);
+    return searchOpenMusic(q, 15).then(function(r){
+      if(r.ok && r.tracks.length) return { source:'openmusic', tracks:r.tracks, groups:[{ platform:'openmusic', ok:true, count:r.tracks.length }], failed:[], itunesFallback:false };
+      return itunesOnlyResult(q, ['openmusic'], true, 'QQ音乐没接上，已换 iTunes 30s 试听').then(function(res){
+        res.groups = [{ platform:'openmusic', ok:false, count:0 }];
+        if(res.source === 'itunes') res.singleFallback = true;
+        return res;
+      });
+    });
+  }
   if(!serverUsable()){
     return itunesOnlyResult(q, platform === 'all' ? PLATFORM_ORDER.slice() : [platform], true, '');
   }
-  return platform === 'all' ? searchAllPlatforms(q) : searchSinglePlatform(q, platform);
+  if(platform !== 'all') return searchSinglePlatform(q, platform);
+  return searchAllPlatforms(q).then(function(res){
+    if(!omReady()) return res;
+    return searchOpenMusic(q, 12).then(function(om){
+      if(!om.ok || !om.tracks.length){ if(!om.ok && om.error === 'need_cookie') omDown(); return res; }
+      var a = res.tracks || [], merged = [], i = 0, j = 0;
+      while(i < a.length || j < om.tracks.length){
+        if(i < a.length) merged.push(a[i++]);
+        if(j < om.tracks.length) merged.push(om.tracks[j++]);
+      }
+      res.tracks = dedupByPlatId(merged);
+      res.groups = (res.groups || []).concat([{ platform:'openmusic', ok:true, count:om.tracks.length }]);
+      return res;
+    });
+  });
 }
 
 /* ---- recommendations / 换一批 ---- */
@@ -625,13 +728,13 @@ function loadReco(force){
       list = list.slice(rot).concat(list.slice(0, rot));
     }
     recoState.tracks = list.slice(0, 5);
-    if(!recoState.tracks.length) recoState.error = '推荐暂时没端上来，直接搜歌名试试';
+    if(!recoState.tracks.length) recoState.error = '直接搜歌名试试';
     renderReco();
   }).catch(function(){
     if(seq !== recoState.seq) return;
     recoState.loading = false;
     recoState.tracks = [];
-    recoState.error = '推荐暂时连不上音源，直接搜歌名试试';
+    recoState.error = '连不上音源';
     renderReco();
   });
 }
@@ -712,7 +815,7 @@ var queue = { items: [], cur: -1, mode: 'loop' };
 var queueUid = 0;
 function sanitizeTrack(x){
   if(!x || typeof x !== 'object') return null;
-  var source = (x.source === 'mhub' || x.source === 'itunes' || x.source === 'local') ? x.source : '';
+  var source = (x.source === 'mhub' || x.source === 'itunes' || x.source === 'local' || x.source === 'openmusic') ? x.source : '';
   if(!source) return null;
   var title = mClean(x.title, 80);
   if(!title) return null;
@@ -723,7 +826,7 @@ function sanitizeTrack(x){
     title: title,
     artist: mClean(x.artist, 60) || '未知歌手',
     cover: mHttpUrl(x.cover, 400),
-    platform: (source === 'mhub' ? (normPlatform(x.platform) || (/^[a-z0-9_-]{2,20}$/i.test(mClean(x.platform, 20)) ? mClean(x.platform, 20).toLowerCase() : 'applemusic')) : (source === 'itunes' ? 'itunes' : '')),
+    platform: (source === 'mhub' ? (normPlatform(x.platform) || (/^[a-z0-9_-]{2,20}$/i.test(mClean(x.platform, 20)) ? mClean(x.platform, 20).toLowerCase() : 'applemusic')) : (source === 'openmusic' ? 'openmusic' : (source === 'itunes' ? 'itunes' : ''))),
     trackId: mClean(x.trackId, 40),
     previewUrl: mHttpUrl(x.previewUrl, 500),
     localId: mClean(x.localId, 60),
@@ -732,9 +835,11 @@ function sanitizeTrack(x){
     duration: isFinite(Number(x.duration)) ? Math.max(0, Math.round(Number(x.duration))) : 0
   };
   if(source === 'mhub') t.key = 'mhub:' + t.platform + ':' + t.trackId;
+  else if(source === 'openmusic') t.key = 'om:qq:' + t.trackId;
   else if(source === 'itunes') t.key = 'itunes:' + t.trackId;
   else if(source === 'local') t.key = 'local:' + t.localId;
   if(source === 'mhub' && !t.trackId) return null;
+  if(source === 'openmusic' && !/^[A-Za-z0-9_-]{1,40}$/.test(t.trackId)) return null;
   if(source === 'itunes' && (!t.trackId || !t.previewUrl)) return null;
   if(source === 'local' && !t.localId) return null;
   return t;
@@ -948,6 +1053,19 @@ function resolveTrackSource(track){
       return { src: url, label: TRACK_LABEL.local, cover: track.cover || '' };
     });
   }
+  if(track.source === 'openmusic'){
+    if(!omReady()) return Promise.reject(Object.assign(new Error('openmusic off'), { code:'unplayable' }));
+    return resolveOpenMusic(track).then(function(info){
+      srcCache[track.key] = info;
+      return info;
+    }).catch(function(err){
+      if(err && err.code === 'unplayable') markPlatFail(track.platform);
+      return fetchItunesFallback(track, 3).then(function(hit){
+        if(hit && hit.previewUrl) return { src: hit.previewUrl, label: '30s 试听 · iTunes（QQ音乐自动降级）', cover: hit.cover || track.cover || '', fallback: true, fallbackAt: Date.now() };
+        throw err;
+      });
+    });
+  }
   if(track.source === 'mhub'){
     return resolveMhubPlayback(track).then(function(info){
       if(!info || !info.src) throw new Error('no audio url');
@@ -967,7 +1085,7 @@ function resolveTrackSource(track){
         if(hit && hit.previewUrl){
           if(platBad){
             var pn = platformLabel(track.platform);
-            if(track._degradeToast !== pn){ track._degradeToast = pn; toast('「' + pn + '」这首没放出声音，已自动换成 iTunes 30 秒试听', 'warn'); }
+            if(track._degradeToast !== pn){ track._degradeToast = pn; toast('「' + pn + '」没放出声音，已换 iTunes 试听', 'warn'); }
           }
           return { src: hit.previewUrl, label: platBad ? ('30s 试听 · iTunes（' + platformLabel(track.platform) + ' 自动降级）') : '30s 试听 · iTunes（自动降级）', cover: hit.cover || track.cover || '', fallback: true, fallbackAt: Date.now() };
         }
@@ -987,6 +1105,7 @@ var audio = null, preloadEl = null;
 var player = { token: 0, loading: false, loadedKey: '', srcLabel: '', errSkips: 0, preloadTimer: 0 };
 function sourceLabel(t){
   if(t && t.source === 'mhub') return mhubTrackLabel(t);
+  if(t && t.source === 'openmusic') return TRACK_LABEL.openmusic;
   return TRACK_LABEL[t && t.source] || '小院留声机';
 }
 function nextIndex(auto){
@@ -1118,14 +1237,14 @@ function handleTrackFailure(track, alreadyCounted){
   stopAndUnload();
   nowKey = '';
   renderNowPlaying();
-  if(n <= 1) toast('这首歌暂时放不出来，检查一下网络或换一首试试', 'warn');
-  else toast('这几首暂时都放不出来，检查一下网络或音源设置吧', 'warn');
+  if(n <= 1) toast('这首歌暂时放不出来', 'warn');
+  else toast('这几首暂时都放不出来', 'warn');
 }
 function onAudioError(){
   if(!audio || !player.loadedKey) return;
   var track = currentTrack();
   if(!track) return;
-  toast('音频没放出来，可能链接失效或文件损坏，先跳到下一首');
+  toast('音频没放出来，跳下一首');
   player.errSkips++;
   handleTrackFailure(track, true);
 }
@@ -1240,7 +1359,7 @@ function playTrackAt(idx, opts){
       return p.catch(function(err){
         if(token !== player.token) return;
         if(err && err.name === 'NotAllowedError'){
-          toast('点一下播放键，就让唱片转起来');
+          toast('点播放键开唱');
           syncPlayState();
         } else if(err && err.name !== 'AbortError'){
           onAudioError();
@@ -1259,10 +1378,10 @@ function togglePlay(){
   var track = currentTrack();
   if(!track){
     if(queue.items.length) playTrackAt(0);
-    else toast('先在曲库里搜一首歌，或者导入本地音频吧');
+    else toast('先搜一首歌吧');
     return;
   }
-  if(player.loading){ toast('正在把这首歌找出来，稍等一下'); return; }
+  if(player.loading){ toast('正在找音源…'); return; }
   if(player.loadedKey === track.uid && audio && audio.getAttribute('src')){
     if(audio.paused){
       var p = audio.play();
@@ -1482,7 +1601,7 @@ function renderLyricsLines(lines){
     }
   });
   var hint = $('#lyricsHint');
-  if(hint) hint.textContent = hasTime ? '点一句就能跳过去听' : '这首歌的歌词没有时间轴，陪你一起看';
+  if(hint) hint.textContent = hasTime ? '点一句就能跳过去听' : '歌词没有时间轴';
   box.scrollTop = 0;
   if(audio && player.loadedKey && hasTime) updateLyricsAt(audio.currentTime || 0);
   updateLyricsFade();
@@ -1490,20 +1609,32 @@ function renderLyricsLines(lines){
 function loadLyricsFor(track, info, token){
   var seq = ++lyricsState.seq;
   lyricsState.uid = track.uid;
+  if(track.source === 'openmusic' && track.trackId){
+    fetch(omApi('meting?server=tencent&type=lrc&id=' + encodeURIComponent(track.trackId)), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(txt){
+      if(seq !== lyricsState.seq || token !== player.token) return;
+      txt = String(txt || '').trim();
+      var lines = [];
+      if(txt && txt.charAt(0) !== '{') lines = parseLyricsPayload({ lrc: txt });
+      else if(txt.charAt(0) === '{'){ try { var j = JSON.parse(txt); lines = parseLyricsPayload(j); } catch(e){} }
+      if(!lines.length){ renderLyricsPlaceholder('暂无歌词'); return; }
+      renderLyricsLines(lines);
+    }).catch(function(){ if(seq === lyricsState.seq && token === player.token) renderLyricsPlaceholder('暂无歌词'); });
+    return;
+  }
   if(!info || !info.lyricsUrl){
-    if(track.source === 'itunes') renderLyricsPlaceholder('这是 iTunes 30 秒试听片段，没有附歌词；完整版和歌词去音乐 App 里听吧。');
-    else if(track.source === 'local') renderLyricsPlaceholder('本地音频没有带歌词，闭上眼睛听一会儿吧。');
-    else renderLyricsPlaceholder('这首歌暂时没有找到歌词，安静听一会儿吧。');
+    if(track.source === 'itunes') renderLyricsPlaceholder('30 秒试听没有歌词');
+    else if(track.source === 'local') renderLyricsPlaceholder('纯音乐，没有歌词');
+    else renderLyricsPlaceholder('暂无歌词');
     return;
   }
   fetchJSON(info.lyricsUrl, null, MUSIC_TIMEOUT).then(function(j){
     if(seq !== lyricsState.seq || token !== player.token) return;
     var lines = parseLyricsPayload(j);
-    if(!lines.length){ renderLyricsPlaceholder('这首歌暂时没有找到歌词，安静听一会儿吧。'); return; }
+    if(!lines.length){ renderLyricsPlaceholder('暂无歌词'); return; }
     renderLyricsLines(lines);
   }).catch(function(){
     if(seq !== lyricsState.seq || token !== player.token) return;
-    renderLyricsPlaceholder('歌词没接上，先听着旋律吧；换个网络也许会回来。');
+    renderLyricsPlaceholder('歌词没接上');
   });
 }
 function seekToLyric(i){
@@ -1564,8 +1695,7 @@ function renderNowPlaying(){
   clear(appleEl);
   if(!t){
     titleEl.textContent = '—';
-    if(artistEl) artistEl.textContent = '搜一首歌，或者从留言墙点一首';
-    appleEl.appendChild(el('p', { class:'soft tiny np-hint', text:'在上面搜一首你们都喜欢的歌：Apple Music、网易云、B站、YouTube 都能听完整版，连不上会自动换成 iTunes 30 秒试听。' }));
+    if(artistEl) artistEl.textContent = '还没放歌';
     if(audioEl) audioEl.hidden = true;
     updateVinylCover(null);
     applyCoverTint('');
@@ -1574,7 +1704,7 @@ function renderNowPlaying(){
     return;
   }
   titleEl.textContent = t.title;
-  if(artistEl) artistEl.textContent = (t.artist || '未知歌手') + (t.source === 'mhub' ? ' · 来自 ' + platformLabel(t.platform) : '');
+  if(artistEl) artistEl.textContent = (t.artist || '未知歌手') + ((t.source === 'mhub' || t.source === 'openmusic') ? ' · 来自 ' + platformLabel(t.platform) : '');
   updateVinylCover(t);
   if(t.cover) applyCoverTint(t.cover);
   updateMediaMetadata(t, t.cover || '');
@@ -1593,9 +1723,11 @@ function renderNowPlaying(){
   if(t.source === 'local'){
     appleEl.appendChild(el('small', { class:'np-sub', text:'来自本机导入的完整版音频' }));
   } else if(t.source === 'itunes'){
-    appleEl.appendChild(el('small', { class:'np-sub', text:'iTunes 30 秒试听片段 · 完整版在音乐 App 里' }));
+    appleEl.appendChild(el('small', { class:'np-sub', text:'30 秒试听' }));
   } else if(t.source === 'mhub'){
     appleEl.appendChild(el('small', { class:'np-sub', text: platformLabel(t.platform) + ' · mhub 真曲库 · 整首播放' }));
+  } else if(t.source === 'openmusic'){
+    appleEl.appendChild(el('small', { class:'np-sub', text: 'QQ音乐 · 完整版' }));
   }
   if(w && w.viewUrl && mHttpUrl(w.viewUrl, 500)){
     appleEl.appendChild(el('a', { href: w.viewUrl, target:'_blank', rel:'noopener', text:'在 Apple Music 听完整版' }));
@@ -1614,7 +1746,7 @@ function renderQueue(){
   var qsh = $('#btnQueueShare');
   if(qsh) qsh.disabled = !queue.items.length;
   if(!queue.items.length){
-    box.appendChild(el('div', { class:'empty-note', text:'队列空空的。去上面搜一首歌，或者导入一首本地音频吧。' }));
+    box.appendChild(el('div', { class:'empty-note', text:'队列空空的' }));
     return;
   }
   queue.items.forEach(function(it, i){
@@ -1687,7 +1819,7 @@ function queueRemoveAt(idx){
     renderNowPlaying();
     renderSearchResults();
     renderReco();
-    renderLyricsPlaceholder('放一首歌，歌词会在这里一句一句亮起来。');
+    renderLyricsPlaceholder('放一首歌吧');
     applyCoverTint('');
     updateVinylCover(null);
     return;
@@ -1731,7 +1863,7 @@ function removeQueueItem(item){
   queue.items.forEach(function(it, i){ if(it.uid === item.uid) idx = i; });
   if(idx < 0) return;
   if(item.source === 'local'){
-    openConfirm('删掉这首本地音频？', '「' + item.title + '」会从今晚队列移出，并从这台设备删掉，腾出空间。', '删掉', function(){
+    openConfirm('删掉这首本地音频？', '「' + item.title + '」会从队列和本机删除。', '删掉', function(){
       queueRemoveAt(idx);
       releaseLocalUrl(item.localId);
       try { idbDel(item.localId).catch(function(){}); } catch(e){}
@@ -1748,7 +1880,7 @@ function removeQueueItem(item){
 function clearQueue(){
   if(!queue.items.length){ toast('队列本来就是空的'); return; }
   var hasLocal = queue.items.some(function(x){ return x.source === 'local'; });
-  openConfirm('清空今晚队列？', '队列里的歌都会移走' + (hasLocal ? '，导入的本地音频也会从这台设备删掉' : '') + '。', '清空', function(){
+  openConfirm('清空今晚队列？', '队列里的歌都会移走' + (hasLocal ? '' : '') + '。', '清空', function(){
     var locals = queue.items.filter(function(x){ return x.source === 'local'; });
     queue.items = [];
     queue.cur = -1;
@@ -1761,7 +1893,7 @@ function clearQueue(){
     renderSongs();
     renderSearchResults();
     renderReco();
-    renderLyricsPlaceholder('放一首歌，歌词会在这里一句一句亮起来。');
+    renderLyricsPlaceholder('放一首歌吧');
     applyCoverTint('');
     updateVinylCover(null);
     locals.forEach(function(x){
@@ -1802,12 +1934,15 @@ function sharePlaylistToTA(){
     } else if(it.source === 'itunes'){
       if(!it.trackId || !it.previewUrl) continue;
       list.push({ t: it.title, a: it.artist || '', s: 'itunes', p: 'itunes', id: it.trackId, c: it.cover || '', pv: it.previewUrl, d: it.duration || 0 });
+    } else if(it.source === 'openmusic'){
+      if(!it.trackId) continue;
+      list.push({ t: it.title, a: it.artist || '', s:'om', p:'openmusic', id: it.trackId, c: it.cover || '', d: it.duration || 0 });
     } else {
       skippedLocal++;
     }
   }
   if(!list.length){
-    toast(skippedLocal ? '队列里只有本地音频，本地文件塞不进信封 · 先搜一首线上歌加进来吧' : '队列里还没有能送出去的线上歌曲', 'warn');
+    toast(skippedLocal ? '本地音频塞不进信封' : '队列里还没有能送出去的线上歌曲', 'warn');
     return;
   }
   if(skippedLocal) toast('本地音频带不进信封，已跳过 ' + skippedLocal + ' 首本地歌');
@@ -1820,14 +1955,14 @@ function acceptSharedPlaylist(items){
   var wasEmpty = !queue.items.length;
   items.slice(0, 8).forEach(function(it){
     if(!it || typeof it !== 'object') return;
-    var src = it.s === 'mhub' ? 'mhub' : (it.s === 'itunes' ? 'itunes' : '');
+    var src = it.s === 'mhub' ? 'mhub' : (it.s === 'itunes' ? 'itunes' : (it.s === 'om' ? 'openmusic' : ''));
     if(!src) return;
     var track = sanitizeTrack({
       source: src,
       title: it.t,
       artist: it.a || '未知歌手',
       cover: it.c || '',
-      platform: it.p || (src === 'itunes' ? 'itunes' : 'applemusic'),
+      platform: it.p || (src === 'itunes' ? 'itunes' : (src === 'openmusic' ? 'openmusic' : 'applemusic')),
       trackId: it.id,
       previewUrl: src === 'itunes' ? (it.pv || '') : '',
       duration: it.d || 0
@@ -1865,7 +2000,9 @@ function renderPlatformBar(){
   var bar = $('#musicPlatformBar');
   if(!bar) return;
   clear(bar);
-  SEARCH_PLATFORMS.forEach(function(def){
+  var plats = SEARCH_PLATFORMS.slice();
+  if(omReady()) plats.push(OM_PLATFORM);
+  plats.forEach(function(def){
     var on = searchState.platform === def.id;
     var kids = [el('span', { text: def.label })];
     var b = el('button', {
@@ -1929,7 +2066,7 @@ function runSearch(q){
     searchState.loading = false;
     searchState.tracks = [];
     searchState.source = '';
-    searchState.error = '这会儿连不上音源，下面的推荐和本地音频还在';
+    searchState.error = '连不上音源';
     renderSearchResults();
   });
 }
@@ -1949,7 +2086,7 @@ function trackRow(track, onPlay, onAdd){
     cover.appendChild(icon('note'));
   }
   var degraded = track.source === 'mhub' && platformDegraded(track.platform);
-  var tagTxt = track.source === 'mhub' ? (degraded ? '降级试听' : '完整版') : '30s 试听';
+  var tagTxt = track.source === 'mhub' ? (degraded ? '降级试听' : '完整版') : (track.source === 'openmusic' ? (platformDegraded(track.platform) ? '降级试听' : '完整版') : '30s 试听');
   var playBtn = el('button', { type:'button', class:'btn tiny tr-play' + (isCur ? ' ghost' : ''), text: isCur ? '在唱机上' : '放上唱机', 'aria-label': (isCur ? '正在播放 ' : '播放 ') + track.title });
   if(isCur) playBtn.disabled = true;
   playBtn.addEventListener('click', function(){ onPlay(track); });
@@ -1957,7 +2094,7 @@ function trackRow(track, onPlay, onAdd){
   addBtn.appendChild(icon('plus', 'sm'));
   addBtn.addEventListener('click', function(){ onAdd(track, addBtn); });
   var footKids = [];
-  if(track.source === 'mhub'){
+  if(track.source === 'mhub' || track.source === 'openmusic'){
     footKids.push(el('span', { class:'tr-plat tone-' + platformTone(track.platform) }, [
       el('i', { class:'plat-dot tone-' + platformTone(track.platform), 'aria-hidden':'true' }),
       el('span', { text: platformShort(track.platform) })
@@ -1991,11 +2128,12 @@ function renderSearchMeta(){
   if(!searchState.query && !searchState.loading){ meta.hidden = true; return; }
   meta.hidden = false;
   if(searchState.loading){
-    meta.appendChild(el('span', { class:'sc-status', text: searchState.platform === 'all' ? '正在翻四个平台的曲库…' : ('正在翻「' + platformLabel(searchState.platform) + '」的曲库…') }));
+    meta.appendChild(el('span', { class:'sc-status', text: '正在翻曲库…' }));
     return;
   }
   var badgeTxt = SRC_LABEL[searchState.source] || '音源未连接';
-  if(searchState.source === 'mhub') badgeTxt = searchState.platform === 'all' ? '四平台曲库' : platformLabel(searchState.platform);
+  if(searchState.source === 'mhub') badgeTxt = searchState.platform === 'all' ? ((searchState.groups || []).some(function(g){ return g.platform === 'openmusic' && g.count > 0; }) ? '聚合曲库' : '四平台曲库') : platformLabel(searchState.platform);
+  if(searchState.source === 'openmusic') badgeTxt = 'QQ音乐';
   if(searchState.source === 'itunes') badgeTxt = 'iTunes 30s 试听';
   meta.appendChild(el('span', { class:'src-badge ' + (searchState.source || 'none'), text: badgeTxt }));
   if(searchState.tracks.length){
@@ -2005,7 +2143,6 @@ function renderSearchMeta(){
       searchState.groups.forEach(function(g){ if(g.count > 0) parts.push(platformShort(g.platform) + ' ' + g.count); });
       if(parts.length) txt += '（' + parts.join(' · ') + '）';
     }
-    txt += ' · 点「放上唱机」马上开唱';
     meta.appendChild(el('span', { class:'sc-count', text: txt }));
   }
 }
@@ -2017,13 +2154,13 @@ function renderSearchResults(){
   if(rb) rb.hidden = !!searchState.query;
   renderSearchMeta();
   if(!searchState.query){
-    box.appendChild(el('p', { class:'sc-idle', text:'搜一首歌试试：中文歌、英文歌、老歌新歌都行；也可以直接点下面的今晚推荐。' }));
+    box.appendChild(el('p', { class:'sc-idle', text:'搜歌名或歌手' }));
     return;
   }
   if(searchState.loading){
     box.appendChild(el('div', { class:'sc-loading' }, [
       el('i', { class:'sc-dot' }),
-      el('span', { text: searchState.platform === 'all' ? '正在翻 Apple Music、网易云、B站、YouTube 四个曲库，马上就好…' : ('正在翻「' + platformLabel(searchState.platform) + '」曲库，马上就好…') })
+      el('span', { text: '正在翻曲库…' })
     ]));
     return;
   }
@@ -2043,21 +2180,21 @@ function renderSearchResults(){
   /* 诚实的降级提示：哪个平台没接上、哪个平台刚实测播不出、哪些是 iTunes 补位，都说清楚 */
   if(searchState.source === 'itunes'){
     var note;
-    if(searchState.singleFallback) note = '「' + platformLabel(searchState.platform) + '」这会儿没接上，已自动换成 iTunes 30 秒试听，不会冷场。';
-    else if(searchState.serverDown) note = 'mhub 曲库这会儿没接上，已自动换成 iTunes 30 秒试听，不会冷场。';
-    else note = (searchState.failed && searchState.failed.length ? '「' + searchState.failed.map(platformLabel).join('」「') + '」没接上，' : '') + '已自动换成 iTunes 30 秒试听，不会冷场。';
+    if(searchState.singleFallback) note = '「' + platformLabel(searchState.platform) + '」没接上，已换 iTunes 30s 试听';
+    else if(searchState.serverDown) note = '曲库没接上，已换 iTunes 30s 试听';
+    else note = (searchState.failed && searchState.failed.length ? '「' + searchState.failed.map(platformLabel).join('」「') + '」没接上，' : '') + '已换 iTunes 30s 试听';
     box.appendChild(el('p', { class:'sc-note', text: note }));
   } else if(searchState.source === 'mhub'){
     if(searchState.failed && searchState.failed.length){
-      box.appendChild(el('p', { class:'sc-note', text:'这次「' + searchState.failed.map(platformLabel).join('」「') + '」没接上，其他平台照常，已经排在最前面。' }));
+      box.appendChild(el('p', { class:'sc-note', text:'「' + searchState.failed.map(platformLabel).join('」「') + '」没接上' }));
     }
     if(searchState.itunesFallback && searchState.extraItunes){
-      box.appendChild(el('p', { class:'sc-note', text:'曲库这几首不够听，又帮你从 iTunes 补了 ' + searchState.extraItunes + ' 首 30 秒试听。' }));
+      box.appendChild(el('p', { class:'sc-note', text:'又从 iTunes 补了 ' + searchState.extraItunes + ' 首试听' }));
     }
     var badPlats = [];
     PLATFORM_ORDER.forEach(function(p){ if(platformDegraded(p)) badPlats.push(platformLabel(p)); });
     if(badPlats.length){
-      box.appendChild(el('p', { class:'sc-note', text:'「' + badPlats.join('」「') + '」刚才没放出声音，已排到后面；点它们时会自动换成 iTunes 30 秒试听。' }));
+      box.appendChild(el('p', { class:'sc-note', text:'「' + badPlats.join('」「') + '」刚才没放出声音，已排到后面' }));
     }
   }
 }
@@ -2077,7 +2214,7 @@ function renderReco(){
     return;
   }
   if(!recoState.tracks.length){
-    box.appendChild(el('p', { class:'sc-idle', text:'推荐还在路上，先搜一首想听的吧。' }));
+    box.appendChild(el('p', { class:'sc-idle', text:'推荐加载中…' }));
     return;
   }
   recoState.tracks.forEach(function(t){
@@ -2140,7 +2277,7 @@ function openMusicServerSheet(){
   var base = loadServerBase();
   openSheet(function(root){
     root.appendChild(sheetHeader('音源设置'));
-    root.appendChild(el('p', { class:'soft', style:'margin-bottom:10px', text:'默认连的是 mhub 音乐服务（真曲库、能听整首）。换成别的兼容地址也行；哪会儿连不上，小院会自动切到 iTunes 30 秒试听。' }));
+    
     var lab = el('label', { class:'f' }, ['mhub 音源地址']);
     var inp = el('input', { type:'url', maxlength:'200', placeholder:DEFAULT_MUSIC_SERVER, value: base });
     lab.appendChild(inp);
@@ -2214,13 +2351,14 @@ function setupMusic(){
   setupPlayer();
   searchState.platform = loadSearchPlatform();
   renderPlatformBar();
+  omCheck();
   bindMusicV5();
   updateModeUI();
   updateTransportUI();
   updateVinylCover(cur0);
   if(cur0) applyCoverTint(cur0.cover || '');
   var box = lyrScroller();
-  if(box && !box.children.length) renderLyricsPlaceholder('放一首歌，歌词会在这里一句一句亮起来。');
+  if(box && !box.children.length) renderLyricsPlaceholder('放一首歌吧');
   renderSearchResults();
   renderReco();
   renderQueue();
@@ -2258,7 +2396,8 @@ function setupMusic(){
     setSearchPlatform: setSearchPlatform,
     renderPlatformBar: renderPlatformBar,
     platformLabel: platformLabel,
-    PLATFORM_ORDER: PLATFORM_ORDER
+    PLATFORM_ORDER: PLATFORM_ORDER,
+    omState: omState
   };
 }
 function setupPlayer(){
@@ -2386,7 +2525,7 @@ function renderSongs(){
   clear(box);
   var list = (S.data && S.data.music && S.data.music.songs) || [];
   if(!list.length){
-    box.appendChild(el('div', { class:'empty-note', text:'还没有歌，先放一首歌上来吧。' }));
+    box.appendChild(el('div', { class:'empty-note', text:'还没有歌' }));
     return;
   }
   var cur = currentSong();
@@ -2485,7 +2624,7 @@ function startBreath(){
   breath.phase = -1; breath.sec = -1; breath.cyc = -1;
   orb.classList.remove('idle'); orb.classList.add('on');
   var btn = $('#breathBtn'); if(btn) btn.textContent = '停下来';
-  var line = $('#breathLine'); if(line) line.innerHTML = '跟着光圈：<b>吸气 4s · 屏住 4s · 呼气 4s</b>，一轮 12 秒。';
+  var line = $('#breathLine'); if(line) line.textContent = '吸气 4s · 屏住 4s · 呼气 4s';
   cancelAnimationFrame(breath.raf);
   breath.raf = requestAnimationFrame(breathFrame);
 }
@@ -2500,7 +2639,7 @@ function stopBreath(msg){
   if(sc) sc.textContent = '4 · 4 · 4';
   $$('#breathSteps i').forEach(function(n){ n.classList.remove('on'); });
   var btn = $('#breathBtn'); if(btn) btn.textContent = '开始深呼吸';
-  var line = $('#breathLine'); if(line) line.textContent = msg || '跟着光圈慢慢吸气、屏住、呼气，把肩膀放下来。';
+  var line = $('#breathLine'); if(line) line.textContent = msg || '吸气 4s · 屏住 4s · 呼气 4s';
 }
 
 /* ---- sleep timer: gentle fade of ambient noise + player at zero ---- */
@@ -2519,17 +2658,17 @@ function updateSleepUI(){
     clock.textContent = fmtSleep(remain);
     clock.classList.add('on');
     if(state) state.textContent = '还剩 ' + sleepT.min + ' 分钟';
-    if(note) note.textContent = '到点后雨声和音乐都会慢慢淡出、停下来。中途可以随时换时间或点「不定时」取消。';
+    if(note) note.textContent = '到点自动淡出';
   } else if(sleepT.fading){
     clock.textContent = '00:00';
     clock.classList.add('on');
     if(state) state.textContent = '晚安';
-    if(note) note.textContent = '夜深了，声音已经轻轻收起。晚安，好梦。';
+    if(note) note.textContent = '晚安';
   } else {
     clock.textContent = '--:--';
     clock.classList.remove('on');
     if(state) state.textContent = '不定时';
-    if(note) note.textContent = '选一个时间，到点后雨声和音乐都会慢慢淡出、停下来。';
+    if(note) note.textContent = '到点自动淡出';
   }
   $$('#sleepSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', (parseInt(b.getAttribute('data-min'), 10) === sleepT.min) ? 'true' : 'false');
@@ -2643,7 +2782,7 @@ function renderSongNotes(){
   var all = loadSongNotes();
   var list = s ? all.filter(function(n){ return String(n.songId) === String(s.id); }) : [];
   if(!list.length){
-    box.appendChild(el('span', { class: 'note-empty', text: s ? ('《' + s.title + '》还没有小纸条，听到想记住的那一秒就钉一张吧。') : '放一首歌，再记下此刻。' }));
+    box.appendChild(el('span', { class: 'note-empty', text: s ? '还没有小纸条' : '放一首歌吧' }));
     return;
   }
   list.forEach(function(n){

@@ -155,16 +155,16 @@ function blindRevealEl(){
   else h4.textContent = '这一轮，你们把心动藏得有点深';
   head.appendChild(h4);
   var pTxt;
-  if(matched.length === 0) pTxt = '没对上的心愿已经悄悄收好了，一点都不尴尬。再开一轮，说不定下一张就撞个满怀。';
-  else if(matched.length === total) pTxt = '每一张都是两个人都点了「想」的，挑几张塞进刮刮乐，慢慢兑现吧。';
-  else pTxt = '只留下两个人都点了「想」的；没对上的已经悄悄藏起来，谁也不会知道。';
+  if(matched.length === 0) pTxt = '再开一轮试试';
+  else if(matched.length === total) pTxt = '都是两个人都点了「想」的';
+  else pTxt = '只留下都点了「想」的';
   head.appendChild(el('p', { text: pTxt }));
   wrap.appendChild(head);
 
   if(!matched.length){
     var none = el('div', { class: 'blind-none' });
     none.appendChild(el('b', { text: '没关系，这才是盲选呀' }));
-    none.appendChild(el('span', { text: '下一轮凭第一感觉再点一次，总会有一张是你们都想要的。' }));
+    none.appendChild(el('span', { text: '再开一轮试试' }));
     wrap.appendChild(none);
   } else {
     var grid = el('div', { class: 'blind-matches' });
@@ -231,7 +231,7 @@ function blindWaitEl(kind, text){
   box.appendChild(ico);
   box.appendChild(el('h4', { text: kind === 'reveal' ? '正在揭晓' : '等一等对方' }));
   box.appendChild(el('p', { text: text }));
-  if(kind !== 'reveal') box.appendChild(el('small', { text: '不用刷新：这边会自己同步，另一头选完就出现在你眼前。' }));
+  if(kind !== 'reveal') box.appendChild(el('small', { text: '' }));
   return box;
 }
 function renderBlind(force){
@@ -261,7 +261,7 @@ function renderBlind(force){
       return;
     }
     if(blind.phase === 'handoff' && mySlot === 'a'){
-      root.appendChild(blindWaitEl('wait', '你选好啦，8 张心愿都藏得好好的。等 ' + nick('b') + ' 盲选完，就会一起揭晓共同心动。'));
+      root.appendChild(blindWaitEl('wait', '已选好，等 ' + nick('b') + ' 盲选'));
       return;
     }
     if(blind.phase === 'b' && mySlot === 'a'){
@@ -269,7 +269,7 @@ function renderBlind(force){
       return;
     }
     if(blind.phase === 'b' && mySlot === 'b' && blindCount(blind.picksB) >= total){
-      root.appendChild(blindWaitEl('reveal', '8 张都选好啦，正在揭晓你们两个人都点了「想」的心愿…'));
+      root.appendChild(blindWaitEl('reveal', '正在揭晓…'));
       return;
     }
   }
@@ -292,8 +292,8 @@ function renderBlind(force){
     var ico = el('div', { class: 'bh-ico' }); ico.appendChild(icon('lock')); hand.appendChild(ico);
     hand.appendChild(el('h4', { text: cloud ? '轮到你盲选啦' : '请交给对方盲选' }));
     hand.appendChild(el('p', { text: cloud
-      ? (whoA + ' 已经悄悄选完啦，8 张心愿都藏得好好的，一点都没露出来。现在轮到你（' + whoB + '）凭第一感觉点「想 / 跳过」。')
-      : (whoA + ' 已经悄悄选完啦，8 张心愿都藏得好好的，一点都没露出来。现在把屏幕交给 ' + whoB + '，轮到 ' + whoB + ' 凭第一感觉点「想 / 跳过」。') }));
+      ? ('轮到 ' + whoB + ' 盲选')
+      : ('把屏幕交给 ' + whoB) }));
     var startBtn = el('button', { type: 'button', class: 'btn', id: 'blindStartB', text: '我是 ' + whoB + '，开始盲选' });
     startBtn.addEventListener('click', function(){
       if(!blind || blind.phase !== 'handoff') return;
@@ -303,7 +303,7 @@ function renderBlind(force){
       if(S.syncSend) S.syncSend('blind', { phase: blind.phase, round: blind.round });
     });
     hand.appendChild(startBtn);
-    hand.appendChild(el('small', { text: '两个人都选完，才会揭晓你们都点了「想」的心愿。' }));
+    hand.appendChild(el('small', { text: '等 TA 选完' }));
     root.appendChild(hand);
     return;
   }
@@ -314,7 +314,7 @@ function renderBlind(force){
       /* 云端模式：不本地抢跑 reveal（另一头还没合进来），推给服务器由它合并后回传匹配结果 */
       blindPushCloud();
       clear(root);
-      root.appendChild(blindWaitEl('reveal', '8 张都选好啦，正在揭晓你们两个人都点了「想」的心愿…'));
+      root.appendChild(blindWaitEl('reveal', '正在揭晓…'));
       return;
     }
     blind.phase = (slot === 'a') ? 'handoff' : 'reveal';

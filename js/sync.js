@@ -286,7 +286,7 @@ function giftPreview(g){
     foil.appendChild(el('p', { class: 'gift-foil-text', text: d.text }));
     if(d.sign) foil.appendChild(el('span', { class: 'gift-foil-sign', text: '—— ' + d.sign }));
     card.appendChild(foil);
-    card.appendChild(el('p', { class: 'gift-meta', text: '收下后它会变成一张全新的金箔卡，等你亲手刮开。' }));
+    card.appendChild(el('p', { class: 'gift-meta', text: '' }));
   } else if(g.kind === 'lantern'){
     var lwrap = el('div', { class: 'gift-lantern' });
     var lic = el('span', { class: 'gift-lantern-ico sw-' + d.color });
@@ -294,14 +294,14 @@ function giftPreview(g){
     lwrap.appendChild(lic);
     lwrap.appendChild(el('p', { class: 'gift-body', text: d.text }));
     card.appendChild(lwrap);
-    card.appendChild(el('p', { class: 'gift-meta', text: '收下后这盏灯会飘进你今晚的夜空里。' }));
+    card.appendChild(el('p', { class: 'gift-meta', text: '' }));
   } else if(g.kind === 'watch'){
     var wbox = el('div', { class:'gift-watch' });
     wbox.appendChild(el('span', { class:'gift-watch-site', text: d.site || '播放页' }));
     wbox.appendChild(el('h4', { text: d.title || '今晚共看 · 直达片页' }));
     wbox.appendChild(el('p', { class:'gift-watch-url', text: d.url.replace(/^https?:\/\//i, '') }));
     card.appendChild(wbox);
-    card.appendChild(el('p', { class:'gift-meta', text: '收下后会在你的草坪幕布上贴出同一张今晚共看卡片，点一下「去打开这部片」就用你自己登录好的会员去播。' }));
+    card.appendChild(el('p', { class:'gift-meta', text: '' }));
   } else if(g.kind === 'playlist'){
     var pl = el('div', { class:'gift-playlist' });
     d.items.forEach(function(it, idx){
@@ -317,12 +317,12 @@ function giftPreview(g){
         thumb,
         el('span', { class:'gift-pl-tx' }, [
           el('b', { text: it.t }),
-          el('small', { text: (it.a || '未知歌手') + (it.s === 'itunes' ? ' · iTunes 30s 试听' : ' · mhub 整首') })
+          el('small', { text: (it.a || '未知歌手') + (it.s === 'itunes' ? ' · iTunes 30s 试听' : (it.s === 'om' ? ' · QQ音乐' : ' · mhub 整首')) })
         ])
       ]));
     });
     card.appendChild(pl);
-    card.appendChild(el('p', { class:'gift-meta', text: '收下后这几首歌会排着队进你的今晚队列，一首都不丢。' }));
+    card.appendChild(el('p', { class:'gift-meta', text: '' }));
   } else {
     var tk = el('div', { class: 'gift-ticket' });
     tk.appendChild(el('h4', { text: d.title }));
@@ -333,7 +333,7 @@ function giftPreview(g){
     tk.appendChild(tags);
     if(d.note) tk.appendChild(el('p', { class: 'gift-ticket-note', text: '“' + d.note + '”' }));
     card.appendChild(tk);
-    card.appendChild(el('p', { class: 'gift-meta', text: '收下后会夹进你的想看片单里。' }));
+    card.appendChild(el('p', { class: 'gift-meta', text: '' }));
   }
   return card;
 }
@@ -447,7 +447,7 @@ function openGiftSheet(g){
     acts.appendChild(noBtn);
     acts.appendChild(yesBtn);
     root.appendChild(acts);
-    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:8px;text-align:center;line-height:1.55', text: '收下后只存在你的浏览器里，不会上传到任何地方。' }));
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:8px;text-align:center;line-height:1.55', text: '收下后只存在本机' }));
   }, { kind: 'gift' });
 }
 
@@ -478,8 +478,8 @@ function shareGift(kind, data){
 }
 
 var SHARE_TIP = {
-  watch: 'TA 点开收下后，幕布上会贴出同一张今晚共看卡片，点一下就能打开同一部片。',
-  playlist: 'TA 点开收下后，这几首线上歌曲会排进她的今晚队列（本地音频带不进信封）。'
+  watch: '',
+  playlist: ''
 };
 function openShareSheet(kind, link, peek){
   openSheet(function(root){
@@ -490,7 +490,7 @@ function openShareSheet(kind, link, peek){
         el('span', { text: peek })
       ]));
     }
-    root.appendChild(el('p', { class: 'soft tiny share-note', style: 'margin-bottom:10px', text: '这是一只不用服务器的信封：链接本身就装着这份心意，TA 在手机或电脑上打开，就能收到。' + (SHARE_TIP[kind] ? (' ' + SHARE_TIP[kind]) : '') }));
+    root.appendChild(el('p', { class: 'soft tiny share-note', style: 'margin-bottom:10px', text: '' }));
     var row = el('div', { class: 'share-link-row' });
     var inp = el('input', { type: 'text', id: 'giftLinkInput', readonly: 'readonly', 'aria-label': '信封链接' });
     inp.value = link;
@@ -505,7 +505,7 @@ function openShareSheet(kind, link, peek){
     row.appendChild(inp);
     row.appendChild(cp);
     root.appendChild(row);
-    root.appendChild(el('p', { class: 'soft tiny share-note', text: '小提醒：链接很长是正常的，它把整封信都装进去了；发的时候别被聊天软件截断哦。' }));
+    root.appendChild(el('p', { class: 'soft tiny share-note', text: '链接很长是正常的' }));
   }, { kind: 'share' });
 }
 
@@ -694,7 +694,7 @@ var RTC_TIMEOUT_MS = 5000;      /* 贴完最后一段暗号后，5 秒内没连�
 var RTC_GATHER_WAIT = 2200;     /* 等 ICE 候选最多 2.2 秒，绝不卡住页面 */
 var RTC_MAX_TOKEN = 40000;
 var RTC_MAX_JSON = 96 * 1024;
-var RTC_FAIL_TEXT = '当前网络连不上实时通道，可以先用『信封链接』互发哦';
+var RTC_FAIL_TEXT = '连不上实时通道，可先用信封链接';
 
 function rtcSupported(){ return typeof RTCPeerConnection !== 'undefined'; }
 function rtcClearTimer(){ if(rtc.timer){ clearTimeout(rtc.timer); rtc.timer = 0; } }
@@ -736,7 +736,7 @@ function wireDataChannel(dc){
     if(rtc.connected){
       rtc.connected = false;
       syncUI();
-      toast('和 TA 的实时通道断开了，可以重新对一次暗号');
+      toast('实时通道断开了');
     }
   };
   dc.onmessage = function(ev){
@@ -769,8 +769,8 @@ function rtcOnConnected(){
   syncUI();
   var w = $('#syncWork'); if(w) w.hidden = false;
   var hang = $('#btnSyncHangup'); if(hang) hang.hidden = false;
-  setSyncNote('已经和 TA 连上实时通道啦，关掉这个弹层也会继续保持同频。', 'good');
-  toast('和 TA 同频连上啦 · 现在隔着远也实时同步', 'good');
+  setSyncNote('已连上 TA · 实时同频中', 'good');
+  toast('和 TA 同频连上啦', 'good');
 }
 function syncShowWork(stage, token){
   var w = $('#syncWork'); if(w) w.hidden = false;
@@ -790,7 +790,7 @@ function syncShowWork(stage, token){
     if(outRow) outRow.hidden = true;
     if(inBox) inBox.hidden = false;
     if(s1) s1.innerHTML = '<b>第 1 步</b> · 把 TA 发来的暗号贴在这里';
-    if(s2) s2.textContent = '贴好后点下面的按钮，生成回信暗号。';
+    if(s2) s2.textContent = '贴好后点「生成回信暗号」';
     if(go){ go.textContent = '生成回信暗号'; go.hidden = false; }
     if(hang) hang.hidden = true;
     var tin2 = $('#syncIn'); if(tin2){ tin2.value = ''; try { tin2.focus(); } catch(e){} }
@@ -818,7 +818,7 @@ function setSyncNote(txt, cls){
 }
 
 async function rtcMakeOffer(){
-  if(!rtcSupported()){ setSyncNote('这台设备的浏览器不支持跨设备同频，可以先用「信封链接」互发哦', 'warn'); return; }
+  if(!rtcSupported()){ setSyncNote('浏览器不支持跨设备同频', 'warn'); return; }
   rtcClose(true);
   setSyncNote('正在生成暗号，请稍等几秒…');
   var pc = rtcNewPc();
@@ -833,18 +833,18 @@ async function rtcMakeOffer(){
     if(rtc.pc !== pc) return;
     rtc.stage = 'offer-wait-answer';
     syncShowWork('offer-wait-answer', token);
-    setSyncNote('把上面的暗号发给 TA；TA 回你一段暗号后，贴到下面点「完成连接」。');
+    setSyncNote('把暗号发给 TA，回信贴到下面');
   } catch(e){
     if(rtc.pc === pc) rtcClose(true);
     setSyncNote('暗号没能生成，再试一次吧', 'warn');
   }
 }
 function rtcJoinWithOffer(){
-  if(!rtcSupported()){ setSyncNote('这台设备的浏览器不支持跨设备同频，可以先用「信封链接」互发哦', 'warn'); return; }
+  if(!rtcSupported()){ setSyncNote('浏览器不支持跨设备同频', 'warn'); return; }
   rtcClose(true);
   rtc.stage = 'join-ask-offer';
   syncShowWork('join-ask-offer');
-  setSyncNote('把 TA 发来的那一段暗号贴进去，再点「生成回信暗号」。');
+  setSyncNote('贴上 TA 的暗号，生成回信');
 }
 async function rtcHandlePaste(){
   if(rtc.stage === 'offer-wait-answer'){
@@ -855,11 +855,11 @@ async function rtcHandlePaste(){
     var obj = null;
     try { obj = await unpackToken(code, RTC_MAX_JSON, RTC_MAX_TOKEN); } catch(e){ obj = null; }
     if(!obj || obj.v !== 1 || obj.k !== 'rtc-answer' || typeof obj.sdp !== 'string' || obj.sdp.length < 20 || obj.sdp.length > 60000){
-      setSyncNote('这段暗号好像不完整，或者不是回信暗号，检查一下再贴一次吧', 'warn');
+      setSyncNote('暗号不完整，贴完整一点', 'warn');
       return;
     }
     var pc = rtc.pc;
-    if(!pc){ setSyncNote('暗号过期了，点「生成暗号」重新来一次吧', 'warn'); return; }
+    if(!pc){ setSyncNote('暗号过期了，重新生成', 'warn'); return; }
     try { await pc.setRemoteDescription({ type: 'answer', sdp: obj.sdp }); }
     catch(e){ setSyncNote('这段暗号没能对上，再检查一下有没有贴错', 'warn'); return; }
     if(rtc.pc !== pc) return;
@@ -877,7 +877,7 @@ async function rtcHandlePaste(){
     var obj2 = null;
     try { obj2 = await unpackToken(code2, RTC_MAX_JSON, RTC_MAX_TOKEN); } catch(e){ obj2 = null; }
     if(!obj2 || obj2.v !== 1 || obj2.k !== 'rtc-offer' || typeof obj2.sdp !== 'string' || obj2.sdp.length < 20 || obj2.sdp.length > 60000){
-      setSyncNote('这段暗号好像不完整，或者不是发起暗号，检查一下再贴一次吧', 'warn');
+      setSyncNote('暗号不完整，贴完整一点', 'warn');
       return;
     }
     setSyncNote('正在生成回信暗号，请稍等几秒…');
@@ -894,7 +894,7 @@ async function rtcHandlePaste(){
       if(rtc.pc !== pc2) return;
       rtc.stage = 'join-answer-ready';
       syncShowWork('join-answer-ready', token);
-      setSyncNote('把上面的回信暗号发回给 TA；TA 贴上后就会自动连上。', '');
+      setSyncNote('把回信暗号发回给 TA', '');
       rtcStartTimer(60000);
     } catch(e){
       if(rtc.pc === pc2) rtcClose(true);
@@ -1015,23 +1015,23 @@ function importBackupText(text){
   try { obj = JSON.parse(String(text || '')); } catch(e){ obj = null; }
   var res = validateBackup(obj);
   if(!res.ok){
-    toast('这份备份好像不是小院的回忆，没有动你的小院', 'warn');
+    toast('这不是小院的备份', 'warn');
     return Promise.resolve(false);
   }
   return applyBackup(res.data).then(function(){
     toast('整个小院的回忆都搬回来啦', 'good');
     var note = $('#backupNote');
-    if(note) note.textContent = '已经恢复好啦：门牌、慢信、刮刮乐、孔明灯、片单和票根都回来了。';
+    if(note) note.textContent = '已经恢复好啦';
     return true;
   }, function(){
-    toast('备份恢复时遇到一点问题，小院还在', 'warn');
+    toast('恢复遇到一点问题', 'warn');
     return false;
   });
 }
 
 function importBackupFile(file){
   if(!file) return;
-  try { if(file.size > BACKUP_MAX){ toast('这份备份有点太大了，不太像小院的回忆', 'warn'); return; } } catch(e){}
+  try { if(file.size > BACKUP_MAX){ toast('备份太大啦', 'warn'); return; } } catch(e){}
   var reader = new FileReader();
   reader.onerror = function(){ toast('备份文件没能读出来，再试一次吧', 'warn'); };
   reader.onload = function(){ importBackupText(String(reader.result || '')); };
@@ -1046,7 +1046,7 @@ function syncStatusInfo(){
     return {
       code: 'cloud', on: true, live: false, pill: '云端自动同步',
       block: '已连小院云端 · 双端自动同步',
-      hint: '两边的封蜡慢信、刮刮乐、孔明灯、窗台小花、拍立得、盲选心动卡、今晚共看、留声机队列、歌词小纸条和纸飞机都会自动同步，不用再发信封链接。',
+      hint: '双端自动同步',
       aria: '已连小院云端 · 双端自动同步'
     };
   }
@@ -1054,7 +1054,7 @@ function syncStatusInfo(){
     return {
       code: 'rtc', on: true, live: true, pill: '同频中',
       block: '双人同频中 · 已和 TA 连上',
-      hint: '换天气、弹幕、反应气泡、3·2·1 开播、纸飞机、孔明灯和盲选都会实时出现在 TA 那边。',
+      hint: '实时同步中',
       aria: '双人同频：已和 TA 连上'
     };
   }
@@ -1067,14 +1067,14 @@ function syncStatusInfo(){
     return {
       code: 'bc', on: true, live: peerN > 0, pill: '同频中',
       block: peerN ? '同机同频 · TA 就在这台设备的另一个页面里' : '同机同频 · 等 TA 打开小院',
-      hint: peerN ? '现在换天气、发弹幕、放纸飞机、放孔明灯……另一个页面会立刻跟上。' : '在同一台设备再开一个页面打开小院，就会自动实时同步；隔着远也能用下面的「同频暗号」连。',
+      hint: peerN ? '同机已连上' : '再开一个页面即可同频',
       aria: '双人同频：' + (peerN ? '同机已连上' : '同机等待中')
     };
   }
   return {
     code: 'off', on: false, live: false, pill: '同频',
     block: '未同频',
-    hint: '打开后，同一台设备的两个页面、或对好暗号的两台设备会实时同步。',
+    hint: '',
     aria: '双人同频：未连接'
   };
 }
@@ -1119,12 +1119,10 @@ function buildSyncBlock(){
   toggle.addEventListener('click', function(){ setSyncEnabled(!syncOn); });
   acts.appendChild(toggle);
   sec.appendChild(acts);
-  sec.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:8px;line-height:1.6', text: '同频打开后：院子的天气时辰、放映厅弹幕和反应气泡、3·2·1 同步开播、纸飞机、孔明灯、盲选心动卡都会实时出现在 TA 那边。' }));
-
+  
   var code = el('div', { class: 'sync-code' });
   code.appendChild(el('div', { class: 'sync-code-title' }, [icon('send', 'sm'), el('span', { text: '跨设备 · 同频暗号（可选）' })]));
-  code.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:8px;line-height:1.6', text: '隔着远也能实时同频：一人生成暗号发给对方，对方回一段暗号，再贴回来就连上了。不经过任何第三方服务器。' }));
-  var cActs = el('div', { class: 'sync-acts' });
+    var cActs = el('div', { class: 'sync-acts' });
   var btnOffer = el('button', { type: 'button', class: 'btn small ghost', id: 'btnSyncOffer', text: '生成暗号' });
   btnOffer.addEventListener('click', function(){ rtcMakeOffer(); });
   var btnJoin = el('button', { type: 'button', class: 'btn small ghost', id: 'btnSyncJoin', text: '我有 TA 的暗号' });
@@ -1173,8 +1171,7 @@ function buildBackupBlock(){
     el('span', { class: 'set-block-ico' }, icon('mail', 'sm')),
     el('h4', { text: '小院回忆备份' })
   ]));
-  sec.appendChild(el('p', { class: 'soft tiny set-block-sub', text: '换手机、清浏览器之前，把整座小院打包带走：门牌、慢信、刮刮乐、孔明灯、片单、票根、拍立得和窗台小花都在一个 .json 里。' }));
-  var row = el('div', { class: 'sync-acts' });
+    var row = el('div', { class: 'sync-acts' });
   var exp = el('button', { type: 'button', class: 'btn small', id: 'btnBackupExport', text: '导出小院回忆' });
   exp.addEventListener('click', exportBackup);
   var imp = el('button', { type: 'button', class: 'btn small ghost', id: 'btnBackupImport', text: '导入备份' });
@@ -1189,7 +1186,7 @@ function buildBackupBlock(){
   row.appendChild(imp);
   row.appendChild(fileIn);
   sec.appendChild(row);
-  sec.appendChild(el('p', { class: 'soft tiny', id: 'backupNote', style: 'margin-top:8px;line-height:1.6', text: '导入只会读小院自己的备份文件；其他 .json 会被温和拒绝，不会动到你现在的小院。' }));
+  sec.appendChild(el('p', { class: 'soft tiny', id: 'backupNote', style: 'margin-top:8px;line-height:1.6', text: '' }));
   return sec;
 }
 
@@ -1204,7 +1201,7 @@ function buildSettingsExtras(root){
     else setSyncNote('跨设备同频还在进行中…', '');
   } else if(rtc.connected){
     var w = $('#syncWork'); if(w) w.hidden = false;
-    setSyncNote('已经和 TA 连上实时通道啦，关掉这个弹层也会继续保持同频。', 'good');
+    setSyncNote('已连上 TA · 实时同频中', 'good');
   }
 }
 

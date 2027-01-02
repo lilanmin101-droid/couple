@@ -31,7 +31,7 @@ function addForfeit(title, gameName){
 function renderForfeitCount(){
   var arr = loadForfeits();
   var b = $('#forfeitCount'); if(b) b.textContent = String(arr.length);
-  var hb = $('#forfeitHintCount'); if(hb) hb.textContent = arr.length ? ('票根夹里已经攒了 ' + arr.length + ' 张') : '还没有票根，赢了游戏或随手开一张';
+  var hb = $('#forfeitHintCount'); if(hb) hb.textContent = arr.length ? ('票根夹里已经攒了 ' + arr.length + ' 张') : '还没有票根';
 }
 function fmtForfeitTime(t){
   var d = new Date(t);
@@ -61,7 +61,7 @@ function openForfeitSheet(opts){
 function renderForfeitSheet(root, opts){
   clear(root);
   root.appendChild(sheetHeader('赢家惩罚票根'));
-  root.appendChild(el('p', { class:'soft', text: (opts && opts.note) ? opts.note : '小院里的小小仪式：抽一张票根，盖章生效，收进票根夹。' }));
+  root.appendChild(el('p', { class:'soft', text: (opts && opts.note) ? opts.note : '抽一张票根' }));
   var preview = el('div', { class:'fx-preview' }, forfeitTicketEl({ title: forfeitPick || '抽一张或写一张惩罚', game: (opts && opts.game) || '', t: Date.now() }, false));
   root.appendChild(preview);
   var grid = el('div', { class:'fx-presets' });
@@ -102,7 +102,7 @@ function renderForfeitList(){
   var box = $('#forfeitList'); if(!box) return;
   clear(box);
   var arr = loadForfeits().slice().reverse();
-  if(!arr.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有票根，赢了游戏或随手开一张吧' })); return; }
+  if(!arr.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有票根' })); return; }
   arr.forEach(function(it){ box.appendChild(forfeitTicketEl(it, true)); });
 }
 function promptForfeit(gameName){
@@ -110,7 +110,7 @@ function promptForfeit(gameName){
   S.forfeitPrompting = true;
   setTimeout(function(){ S.forfeitPrompting = false; }, 1800);
   toast('赢啦！来开一张「赢家惩罚票根」吧', 'good');
-  setTimeout(function(){ openForfeitSheet({ fromGame: true, game: gameName, note: '刚才的' + gameName + '结束啦！赢了的人抽一张小惩罚，顺手存进票根夹。' }); }, 620);
+  setTimeout(function(){ openForfeitSheet({ fromGame: true, game: gameName, note: '刚才的' + gameName + '赢了的人抽一张小惩罚' }); }, 620);
 }
 function setupForfeit(){
   var n = $('#btnForfeitNew'); if(n) n.addEventListener('click', function(){ openForfeitSheet({}); });
@@ -191,11 +191,11 @@ function artMemory(){
   return '<svg viewBox="0 0 64 64" class="g-art" aria-hidden="true"><defs><linearGradient id="gArtMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4eb"/><stop offset="1" stop-color="#f7b6c6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#gArtMem)"/><g transform="rotate(9 41 32)"><rect x="29" y="13" width="25" height="34" rx="7" fill="#fffaf3" stroke="#d8a5b3" stroke-width="1.6"/><g fill="#f6c453"><circle cx="37" cy="27" r="2.5"/><circle cx="45" cy="27" r="2.5"/><circle cx="41" cy="23.5" r="2.5"/><path d="M41 30 c-5 0 -8 4 -8 7 c0 2 2 3.4 4 3.4 c1.5 0 2.5 -.6 4 -.6 s2.5 .6 4 .6 c2 0 4 -1.4 4 -3.4 c0 -3 -3 -7 -8 -7 z"/></g></g><g transform="rotate(-9 24 33)"><rect x="11" y="15" width="25" height="34" rx="7" fill="#f27f9d" stroke="#fff" stroke-width="1.6"/><path d="M23.5 37 c-3.6 -5 -10 -1.5 -10 3 c0 4.3 10 8.4 10 8.4 s10 -4.1 10 -8.4 c0 -4.5 -6.4 -8 -10 -3 z" fill="#fff" opacity=".93"/></g></svg>';
 }
 var GAMES = [
-  { id:'gomoku', name:'经典五子棋', tag:'联机 / 人机', desc:'15×15 暖木棋盘，五子连珠', art: artGomoku },
-  { id:'miner', name:'黄金矿工 · 爪爪抢分赛', tag:'60 秒抢分', desc:'甩出猫爪钩子，挖金块和钻石', art: artMiner },
-  { id:'pictionary', name:'你画我猜', tag:'双人互动', desc:'抽一个词画出来，让 TA 猜', art: artPictionary },
-  { id:'memory', name:'闪电记忆翻牌', tag:'手速挑战', desc:'翻出成对小图案，越连越快', art: artMemory },
-  { id:'blind', name:'盲选心动卡', tag:'只留共同心动', desc:'各自私密点想/跳过，只揭晓都想的', art: artBlind }
+  { id:'gomoku', name:'经典五子棋', tag:'联机 / 人机', desc:'五子连珠', art: artGomoku },
+  { id:'miner', name:'黄金矿工 · 爪爪抢分赛', tag:'60 秒抢分', desc:'挖金块和钻石', art: artMiner },
+  { id:'pictionary', name:'你画我猜', tag:'双人互动', desc:'画给 TA 猜', art: artPictionary },
+  { id:'memory', name:'闪电记忆翻牌', tag:'手速挑战', desc:'翻出成对图案', art: artMemory },
+  { id:'blind', name:'盲选心动卡', tag:'只留共同心动', desc:'只揭晓都想的', art: artBlind }
 ];
 function setupArcade(){
   var grid = $('#gameGrid');
@@ -610,7 +610,7 @@ function buildMiner(body){
     el('div', { class:'lb-title' }, [icon('crown'), '抢分榜 · 小院共享']),
     lbBox,
     el('div', { class:'row', style:'margin-top:10px' }, mn.startBtn),
-    el('p', { class:'soft tiny', style:'margin-top:8px', text:'点一下画布或按空格键，猫爪钩子就会甩出去。大金块、钻石最值钱，石头很沉，神秘袋里可能藏着惊喜。60 秒，冲！' })
+    el('p', { class:'soft tiny', style:'margin-top:8px', text:'点画布或按空格 · 60 秒' })
   ]);
   body.appendChild(el('div', { class:'miner-layout' }, [ wrap, side ]));
   mn.ctx = mn.canvas.getContext('2d');
@@ -635,7 +635,7 @@ function renderMinerBoard(){
   if(!box) return;
   clear(box);
   var rows = (S.data.scores && S.data.scores.miner) || [];
-  if(!rows.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有人上榜，来抢第一个高分吧' })); return; }
+  if(!rows.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有人上榜' })); return; }
   rows.slice(0, 6).forEach(function(r, i){
     var kids = [];
     if(i === 0) kids.push(el('span', { class:'crown' }, icon('crown')));
@@ -1010,8 +1010,7 @@ function renderPictionary(){
     var startBtn = el('button', { type:'button', class:'btn', text:'抽一个词开始画' });
     startBtn.addEventListener('click', startPictionary);
     box.appendChild(startBtn);
-    box.appendChild(el('p', { class:'soft tiny', style:'text-align:center', text:'在另一台设备（或另一个标签页）打开小院，TA 就能看到你的画并来猜词。' }));
-    return;
+        return;
   }
   var iAmDrawer = (meta.drawer === S.me);
   if(meta.status === 'drawing' || meta.status === 'ready'){
@@ -1022,7 +1021,7 @@ function renderPictionary(){
           return;
         }
         box.appendChild(el('div', { class:'pic-word' }, [ el('small', { text:'你的词' }), el('span', { text: meta.word }) ]));
-        box.appendChild(el('div', { class:'pic-status soft tiny', text:'别让 TA 看见这个词 · 画完点「送给 TA 猜」' }));
+        box.appendChild(el('div', { class:'pic-status soft tiny', text:'别让 TA 看见 · 画完送出' }));
         mountPicCanvas(box, meta);
       } else {
         box.appendChild(el('div', { class:'pic-status', text:'画已经送到草坪啦，等 ' + nick(otherSlot(S.me)) + ' 来猜～' }));
@@ -1166,7 +1165,7 @@ function mountPicCanvas(box, meta){
     var dataUrl = '';
     try { dataUrl = cv.toDataURL('image/jpeg', 0.62); } catch(err){ dataUrl = ''; }
     if(!dataUrl){ toast('画布出了点小问题，再试一次', 'warn'); sendBtn.disabled = false; return; }
-    if(dataUrl.length > 185000){ toast('画得太满啦，点「清空」重新画一张再送出去', 'warn'); sendBtn.disabled = false; return; }
+    if(dataUrl.length > 185000){ toast('画得太满啦，清空重画', 'warn'); sendBtn.disabled = false; return; }
     apiPost('api/pictionary/draw', { id: meta.id, image: dataUrl }).then(function(){
       toast('画已经挂在草坪上啦，等 TA 来猜', 'good');
       return refreshPic().then(function(){ return refresh(); });
@@ -1187,7 +1186,7 @@ function buildMemory(body){
   var side = el('div', null, [
     el('div', { class:'lb-title' }, [icon('crown'), '记忆翻牌榜 · 最快用时']),
     mem.lbEl,
-    el('p', { class:'soft tiny', style:'margin-top:8px', text:'翻出两两相同的图案。连续配对能攒连击，用时越短成绩越好。' })
+    el('p', { class:'soft tiny', style:'margin-top:8px', text:'翻出成对图案' })
   ]);
   body.appendChild(el('div', { class:'miner-layout' }, [ wrap, side ]));
   startMemoryRound();
@@ -1302,7 +1301,7 @@ function renderMemoryBoard(){
   if(!box) return;
   clear(box);
   var rows = (S.data.scores && S.data.scores.memory) || [];
-  if(!rows.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有人翻完，来做第一个纪录吧' })); return; }
+  if(!rows.length){ box.appendChild(el('div', { class:'empty-note', text:'还没有人翻完' })); return; }
   rows.slice(0, 6).forEach(function(r, i){
     var kids = [];
     if(i === 0) kids.push(el('span', { class:'crown' }, icon('crown')));

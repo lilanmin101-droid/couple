@@ -413,21 +413,18 @@ function moonSvg(frac, opt){
 }
 var moonPillSig = '';
 function renderMoon(){
-  var strip = $('#moonStrip'), pill = $('#moonPill');
-  if(!strip || !pill) return;
+  var pill = $('#moonPill');
+  if(!pill) return;
   var night = (S.scene === 'night');
-  /* 月相槽位永远占同一行固定高度：白天也显示（换成浅色纸笺样式），
-     这样昼夜切换时下面所有卡片一像素都不跳，也不会出现空荡的占位带。 */
-  var wasDay = strip.classList.contains('is-day');
-  if((!night) !== wasDay) strip.classList.toggle('is-day', !night);
+  var isDay = pill.classList.contains('is-day');
+  if((!night) !== isDay) pill.classList.toggle('is-day', !night);
   var m = moonInfo();
   var pct = Math.round(m.illum * 100);
   var sig = (night ? 'n|' : 'd|') + m.name + '|' + pct + '|' + Math.floor(m.frac * 200);
   if(sig === moonPillSig) return; /* 内容没变就不重建节点 */
   moonPillSig = sig;
   pill.innerHTML = '<span class="moon-mini">' + moonSvg(m.frac) + '</span>' +
-    '<span class="moon-tx"><b>' + m.name + '</b><span class="moon-pct">亮 ' + pct + '%</span></span>' +
-    '<span class="moon-go">同一轮月亮 ›</span>';
+    '<b>' + m.name + '</b><span class="moon-pct">' + pct + '%</span>';
   pill.setAttribute('aria-label', '今晚是' + m.name + '，亮 ' + pct + '%，点开看看');
 }
 function fmtMonthDay(d){ return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
@@ -446,7 +443,6 @@ function openMoonSheet(){
       el('div', { class: 'moon-fact' }, [el('small', { text: '下一次满月' }), el('b', { text: fmtWhen(m.nextFull) })]),
       el('div', { class: 'moon-fact' }, [el('small', { text: '下一次新月' }), el('b', { text: fmtWhen(m.nextNew) })])
     ]));
-    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:10px', text: '月相按真实的朔望周期（29.530588853 天）在这台设备上算出来，和你抬头看到的夜空同步。' }));
   }, { kind: 'moon' });
 }
 
@@ -488,7 +484,6 @@ function openSettingsSheet(){
       el('span', { class: 'set-block-ico' }, icon('home', 'sm')),
       el('h4', { text: '改门牌与称呼' })
     ]));
-    b1.appendChild(el('p', { class: 'soft tiny set-block-sub', text: '小院的名字和两个人的昵称随时都能改，改完就挂在新门牌上。' }));
     var form = el('form', { class: 'settings-form', autocomplete: 'off' });
     function field(txt, inp){ return el('label', { class: 'f' }, [txt, inp]); }
     var yardIn = el('input', { type: 'text', maxlength: '12', placeholder: '猫狗的四季小院' });

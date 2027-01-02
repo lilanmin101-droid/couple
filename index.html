@@ -58,41 +58,35 @@
 </defs></svg>
 
 <div id="app">
-  <!-- ====================== 小院（Hero） ====================== -->
+  <!-- ====================== 小院 ====================== -->
   <section class="view" id="view-yard">
     <div class="stage-wrap" id="stageWrap">
       <div class="stage-fit" id="stageFit">
         <div class="stage" id="stage" data-mode="noon" data-art="day">
-          <!-- 双图常驻叠层：永不被销毁/换 src；底层白天图恒定 opacity:1 兜底，只让夜景层 0↔1 淡入 -->
+          <!-- 双图常驻叠层：只让夜景层 0↔1 淡入 -->
           <div class="art-layer" id="artDay">
-            <img id="artDayImg" src="assets/yard-day-art.webp" alt="水彩手绘的小院晴日：草坪上的露天幕布、木信箱、露台上的小猫小狗、留声机和满罐彩色心情珠子" draggable="false" decoding="sync" fetchpriority="high">
+            <img id="artDayImg" src="assets/yard-day-art.webp" alt="水彩手绘的小院晴日" draggable="false" decoding="async" fetchpriority="high">
           </div>
           <div class="art-layer" id="artNight">
-            <img id="artNightImg" src="assets/yard-night-art.webp" alt="水彩手绘的小院夜晚：星空、串灯和月光下依偎的小猫小狗、留声机、玻璃罐、信箱与露天幕布" draggable="false" decoding="sync">
+            <img id="artNightImg" src="assets/yard-night-art.webp" alt="水彩手绘的小院夜晚" draggable="false" decoding="async">
           </div>
 
-          <!-- 唯一一套热点 DOM：切昼夜只淡出→瞬时换坐标→淡入，绝无新旧双份重影 -->
+          <!-- 画里的东西都能点：只有极轻的小圆点，不再堆白药丸 -->
           <div class="spots" id="spots" aria-label="小院里的东西">
             <button type="button" class="spot-screen" data-go="screening" aria-label="露天放映">
               <span class="proj-glow" aria-hidden="true"></span>
-              <span class="proj-cap"><i class="live-dot" aria-hidden="true"></i><span class="proj-text">露天放映</span></span>
             </button>
             <button type="button" class="spot-dot spot-vinyl" data-go="music" aria-label="留声机">
-              <span class="spot-label">留声机</span>
               <span class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></span>
             </button>
             <button type="button" class="spot-dot spot-jar" data-open="jar" aria-label="情绪罐">
               <b class="jar-count" aria-hidden="true">0</b>
               <span class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✦</i></span>
-              <span class="spot-label">情绪罐</span>
             </button>
             <button type="button" class="spot-dot spot-mail" data-go="mailbox" aria-label="每日一问">
               <i class="unread-dot" aria-hidden="true"></i>
-              <span class="spot-label">每日一问</span>
             </button>
-            <button type="button" class="spot-dot spot-pets" data-open="pets" aria-label="陪陪你">
-              <span class="spot-label">陪陪你</span>
-            </button>
+            <button type="button" class="spot-dot spot-pets" data-open="pets" aria-label="陪陪你"></button>
           </div>
 
           <canvas id="fxCanvas" aria-hidden="true"></canvas>
@@ -110,22 +104,17 @@
               </span>
               <span class="brand-hint" aria-hidden="true"><svg class="ic"><use href="#ic-gear"></use></svg></span>
             </button>
-            <div class="scene-switch" id="sceneSwitch" role="group" aria-label="切换小院气氛">
-              <button type="button" data-scene="dawn" aria-label="晨曦" title="晨曦"><svg class="ic"><use href="#ic-sunrise"></use></svg></button>
-              <button type="button" data-scene="noon" aria-label="晴日" title="晴日"><svg class="ic"><use href="#ic-sun"></use></svg></button>
-              <button type="button" data-scene="sunset" aria-label="晚霞" title="晚霞"><svg class="ic"><use href="#ic-sunset"></use></svg></button>
-              <button type="button" data-scene="night" aria-label="星空夜灯" title="星空夜灯"><svg class="ic"><use href="#ic-moon"></use></svg></button>
-              <button type="button" data-scene="rain" aria-label="细雨" title="细雨"><svg class="ic"><use href="#ic-rain"></use></svg></button>
+            <div class="scene-dock" id="sceneDock">
+              <button type="button" class="scene-toggle" id="sceneToggle" aria-label="切换小院气氛" aria-expanded="false" aria-controls="sceneSwitch"><svg class="ic" aria-hidden="true"><use id="sceneNowIcon" href="#ic-sunset"></use></svg></button>
+              <div class="scene-switch" id="sceneSwitch" role="group" aria-label="切换小院气氛">
+                <button type="button" data-scene="dawn" aria-label="晨曦" title="晨曦"><svg class="ic"><use href="#ic-sunrise"></use></svg></button>
+                <button type="button" data-scene="noon" aria-label="晴日" title="晴日"><svg class="ic"><use href="#ic-sun"></use></svg></button>
+                <button type="button" data-scene="sunset" aria-label="晚霞" title="晚霞"><svg class="ic"><use href="#ic-sunset"></use></svg></button>
+                <button type="button" data-scene="night" aria-label="星空夜灯" title="星空夜灯"><svg class="ic"><use href="#ic-moon"></use></svg></button>
+                <button type="button" data-scene="rain" aria-label="细雨" title="细雨"><svg class="ic"><use href="#ic-rain"></use></svg></button>
+              </div>
             </div>
           </div>
-
-          <button type="button" class="lantern-btn" id="lanternBtn" aria-label="放一盏孔明灯，写下今晚的心愿">
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lantern"></use></svg><span>放盏灯</span><b class="lantern-count" id="lanternCount" aria-hidden="true"></b>
-          </button>
-          <button type="button" class="plane-btn" id="planeBtn" aria-label="折纸飞机，送一句悄悄话">
-            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plane"></use></svg><span>纸飞机</span>
-          </button>
-          <button type="button" class="sync-pill" id="syncPill" aria-label="双人同频：未连接" aria-pressed="false"><i class="sync-dot" aria-hidden="true"></i><span id="syncPillText">同频</span></button>
 
           <div class="pet-bubble" id="petBubble"></div>
           <div id="fx"></div>
@@ -134,35 +123,42 @@
       </div>
     </div>
 
-    <div class="mode-caption" id="modeCaption"><i></i><span>晴日正好，风也轻轻的 · 点一点院子里的东西</span></div>
-    <div class="moon-strip is-day" id="moonStrip" aria-label="月相">
-      <button type="button" class="moon-pill" id="moonPill" aria-label="看看今晚的月亮"></button>
+    <!-- 插画下方：一条极轻的快捷工具栏（不再压住画面） -->
+    <div class="yard-tools" id="yardTools" role="group" aria-label="小院快捷操作">
+      <button type="button" class="yt-btn" id="lanternBtn" aria-label="放一盏孔明灯，写下今晚的心愿">
+        <svg class="ic" aria-hidden="true"><use href="#ic-lantern"></use></svg><span>放盏灯</span><b class="lantern-count" id="lanternCount" aria-hidden="true"></b>
+      </button>
+      <button type="button" class="yt-btn" id="planeBtn" aria-label="折纸飞机，送一句悄悄话">
+        <svg class="ic" aria-hidden="true"><use href="#ic-plane"></use></svg><span>纸飞机</span>
+      </button>
+      <button type="button" class="sync-pill" id="syncPill" aria-label="双人同频：未连接" aria-pressed="false"><i class="sync-dot" aria-hidden="true"></i><span id="syncPillText">同频</span></button>
     </div>
 
-    <div class="hero-ribbon" id="heroFoot" aria-label="小院近况">
-      <span class="rb-item" id="chipTogether"><span class="rb-k"><svg class="ic"><use href="#ic-heart"></use></svg>在一起</span><span class="rb-v">去手账设纪念日</span></span>
-      <span class="rb-item" id="chipMeet"><span class="rb-k"><svg class="ic"><use href="#ic-clock"></use></svg>下次见面</span><span class="rb-v">去手账填写</span></span>
-      <span class="rb-item" id="chipPaws"><span class="rb-k"><svg class="ic"><use href="#ic-paw"></use></svg>小爪爪</span><span class="rb-v"><b>0</b> 颗</span></span>
+    <!-- 一条合并信息条：月相 + 在一起 / 下次见面 / 小爪爪 -->
+    <div class="yard-info" id="yardInfo" aria-label="小院近况">
+      <button type="button" class="moon-pill is-day" id="moonPill" aria-label="看看今晚的月亮"></button>
+      <div class="hero-ribbon" id="heroFoot">
+        <span class="rb-item" id="chipTogether"><svg class="ic" aria-hidden="true"><use href="#ic-heart"></use></svg><span class="rb-k">在一起</span><b class="rb-v" id="chipTogetherVal">未设置</b></span>
+        <span class="rb-item" id="chipMeet"><svg class="ic" aria-hidden="true"><use href="#ic-clock"></use></svg><span class="rb-k">见面</span><b class="rb-v" id="chipMeetVal">未设置</b></span>
+        <span class="rb-item" id="chipPaws"><svg class="ic" aria-hidden="true"><use href="#ic-paw"></use></svg><span class="rb-k">小爪爪</span><b class="rb-v"><b id="chipPawsVal">0</b> 颗</b></span>
+      </div>
     </div>
 
     <div class="yard-board">
       <article class="postcard pc-q">
-        <div class="pc-tape"></div>
-        <h3><svg class="ic sm"><use href="#ic-mail"></use></svg>今日默契问答</h3>
+        <h3><svg class="ic sm" aria-hidden="true"><use href="#ic-mail"></use></svg>今日默契问答</h3>
         <p class="q-preview" id="yardQText"></p>
-        <div class="row" id="yardQState"></div>
+        <p class="pc-state" id="yardQState"></p>
         <button type="button" class="btn small" data-go="mailbox">去手账看看</button>
       </article>
       <article class="postcard pc-mood">
-        <div class="pc-tape"></div>
-        <h3><svg class="ic sm"><use href="#ic-star"></use></svg>情绪玻璃罐</h3>
+        <h3><svg class="ic sm" aria-hidden="true"><use href="#ic-star"></use></svg>情绪玻璃罐</h3>
         <div class="mood-mini" id="yardMoodMini"></div>
-        <p class="soft" id="yardMoodLine"></p>
+        <p class="pc-state" id="yardMoodLine"></p>
         <button type="button" class="btn small" data-open="jar">投一颗心情</button>
       </article>
       <article class="postcard pc-night">
-        <div class="pc-tape"></div>
-        <h3><svg class="ic sm"><use href="#ic-film"></use></svg>今晚放映</h3>
+        <h3><svg class="ic sm" aria-hidden="true"><use href="#ic-film"></use></svg>今晚放映</h3>
         <div id="yardTonight" class="yard-tonight"></div>
         <button type="button" class="btn small" data-go="screening">去草坪幕布</button>
       </article>
@@ -197,20 +193,17 @@
       </article>
     </div>
   </section>
-
   <!-- ====================== 放映 ====================== -->
   <section class="view" id="view-screening" hidden>
     <header class="view-head has-act">
       <div>
         <h2>草坪幕布 · 票根放映厅</h2>
-        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；贴一条播放页链接，B站、YouTube 直接在幕布里放，其他网站就变成一张「今晚共看」卡片。</p>
       </div>
       <button type="button" class="lights-btn" id="btnLights" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg><span id="btnLightsLabel">关灯看片</span></button>
     </header>
     <section class="src-bar" aria-label="常用片源">
       <div class="src-bar-head">
         <b><svg class="ic sm" aria-hidden="true"><use href="#ic-link"></use></svg>常用片源</b>
-        <span class="soft tiny">点卡片直接用新标签打开（用你浏览器里登录好的会员播）；把播放页链接贴到下面，就会变成一张「今晚共看」卡片</span>
       </div>
       <div class="src-pills" id="cinemaSources"></div>
     </section>
@@ -230,12 +223,11 @@
       </div>
       <div class="screen-play-bar">
         <form class="embed-form" id="embedForm" autocomplete="off">
-          <input type="text" id="embedInput" maxlength="400" placeholder="贴朋友网站的播放链接 / B站 / YouTube…" aria-label="播放页链接">
+          <input type="text" id="embedInput" maxlength="400" placeholder="贴播放链接 / B站 / YouTube" aria-label="播放页链接">
           <button type="submit" class="btn small">放进今晚共看</button>
         </form>
         <div class="embed-local-row">
           <button type="button" class="btn tiny ghost" id="embedFileBtn"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>放本地视频</button>
-          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链直接在幕布里播；其他网站变成「今晚共看」卡片，弹幕和反应气泡照常飘</span>
           <input type="file" id="embedFile" class="local-file" accept="video/mp4,video/webm,.mp4,.webm,video/*" aria-label="选择本地视频" tabindex="-1">
         </div>
       </div>
@@ -259,7 +251,6 @@
           <button type="button" class="btn" id="btnSync321">3 · 2 · 1 同步开播</button>
           <button type="button" class="btn ghost" id="btnSyncNow">现在开播</button>
         </div>
-        <p class="soft tiny" style="margin-top:8px">按下后两边会看到同一个倒计时，数到 0 就一起点下播放键。</p>
       </article>
     </div>
     <article class="card" style="margin-top:14px">
@@ -302,7 +293,6 @@
   <section class="view" id="view-music" hidden>
     <header class="view-head">
       <h2>树下留声机</h2>
-      <p>搜一首你们都喜欢的歌，一起听完整版；Apple Music、网易云、B站、YouTube 一个搜索框一起翻，也能放自己的本地音频。连不上曲库时，会自己换成 iTunes 30 秒试听。</p>
     </header>
     <div class="grid2 music-main">
       <article class="card vinyl-card">
@@ -341,11 +331,10 @@
         <div class="note-box" id="noteBox">
           <div class="note-box-head">
             <b><svg class="ic" aria-hidden="true"><use href="#ic-note"></use></svg>此刻小纸条</b>
-            <span>播放时自动取当前时间，也可以自己改</span>
           </div>
           <form class="note-form" id="noteForm" autocomplete="off">
             <input type="text" class="nt-time" id="noteTime" maxlength="6" inputmode="numeric" placeholder="0:00" aria-label="歌曲时间 分:秒">
-            <input type="text" class="nt-text" id="noteText" maxlength="40" placeholder="比如：副歌一响就想到你" aria-label="此刻想说的话">
+            <input type="text" class="nt-text" id="noteText" maxlength="40" placeholder="想说的话" aria-label="此刻想说的话">
             <button type="submit" class="btn small">钉上</button>
           </form>
           <div class="note-chips" id="songNotes"></div>
@@ -358,10 +347,9 @@
             <h3><svg class="ic"><use href="#ic-search"></use></svg>搜歌 · 一起听</h3>
             <button type="button" class="src-config-btn" id="btnMusicServer" aria-label="音源设置"><svg class="ic sm" aria-hidden="true"><use href="#ic-gear"></use></svg><span>音源</span></button>
           </div>
-          <p class="soft tiny sc-sub">默认四个平台一起翻、直接听整首；也可以点下面切到单个平台。连不上会自动换成 iTunes 30 秒试听，不冷场。</p>
           <div class="plat-bar" id="musicPlatformBar" role="group" aria-label="选择搜索平台"></div>
           <form class="sc-form" id="musicSearchForm" autocomplete="off" role="search">
-            <input type="search" id="musicSearchInput" maxlength="60" placeholder="搜歌名、歌手，比如：晴天 周杰伦" aria-label="搜索歌曲或歌手">
+            <input type="search" id="musicSearchInput" maxlength="60" placeholder="搜歌名或歌手" aria-label="搜索歌曲或歌手">
             <button type="submit" class="btn small" id="musicSearchBtn">搜歌</button>
           </form>
           <div class="sc-meta" id="musicSearchMeta" hidden></div>
@@ -384,7 +372,6 @@
               <button type="button" class="btn tiny ghost" id="btnQueueClear">清空</button>
             </div>
           </div>
-          <p class="soft tiny q-sub">队列会记在这台设备上，刷新也不丢；本地音频存在浏览器里，单曲不超过 25MB。</p>
           <input type="file" id="localAudioFile" class="local-file" accept=".mp3,.m4a,.wav,.flac,.ogg,audio/*" multiple aria-label="选择本地音频文件" tabindex="-1">
           <div class="queue-list" id="queueList"></div>
         </article>
@@ -392,7 +379,6 @@
     </div>
     <article class="card" style="margin-top:14px">
       <h3><svg class="ic"><use href="#ic-rain"></use></svg>白噪音混音台</h3>
-      <p class="soft tiny">全部由浏览器离线合成 · 随手混出今晚的气氛</p>
       <div id="mixer"></div>
       <div class="row" style="margin-top:8px"><button class="btn small ghost" id="mixerStop" type="button">全部静音</button></div>
     </article>
@@ -407,7 +393,7 @@
             <span class="core"><b id="breathPhase">准备好了吗</b><span id="breathSec">4 · 4 · 4</span></span>
           </div>
           <span class="breath-steps" id="breathSteps"><i data-bp="0">吸气 4s</i><i data-bp="1">屏住 4s</i><i data-bp="2">呼气 4s</i></span>
-          <div class="breath-line" id="breathLine">跟着光圈慢慢吸气、屏住、呼气，把肩膀放下来。</div>
+          <div class="breath-line" id="breathLine">吸气 4s · 屏住 4s · 呼气 4s</div>
           <button type="button" class="btn small" id="breathBtn">开始深呼吸</button>
         </div>
         <div class="timer-box">
@@ -424,7 +410,7 @@
             <button type="button" data-min="30" aria-pressed="false">30 分钟</button>
             <button type="button" data-min="60" aria-pressed="false">60 分钟</button>
           </div>
-          <p class="timer-note" id="sleepNote">选一个时间，到点后雨声和音乐都会慢慢淡出、停下来。</p>
+          <p class="timer-note" id="sleepNote">到点自动淡出</p>
         </div>
       </div>
     </article>
@@ -446,7 +432,6 @@
   <section class="view" id="view-arcade" hidden>
     <header class="view-head">
       <h2>庭院游戏屋</h2>
-      <p>四款经典小游戏，再加一张只留共同心动的「盲选心动卡」；赢的人要抽一张「赢家惩罚票根」。</p>
     </header>
     <div class="card rank-card" id="rankCard">
       <div class="rank-badge" id="rankBadge"></div>
@@ -486,7 +471,6 @@
   <section class="view" id="view-mailbox" hidden>
     <header class="view-head">
       <h2>小院手账</h2>
-      <p>慢信、刮刮乐、拍立得和每日默契，收进五个轻巧的小胶囊里，一次只翻一类。</p>
     </header>
     <!-- 手账分类胶囊（减负）：默认只渲染/挂载当前激活分类 -->
     <div class="j-tabs" id="journalTabs" role="tablist" aria-label="手账分类">
@@ -522,8 +506,7 @@
     <article class="card wax-section" id="waxSection" data-jtab="letters">
       <div class="wax-head">
         <div>
-          <h3><svg class="ic" aria-hidden="true"><use href="#ic-mail"></use></svg>封蜡慢信 · 当你……时再拆开</h3>
-          <p class="soft tiny">写给某一个时刻的 TA：不急着现在读，等那一刻来了，再拆开蜡封。</p>
+          <h3><svg class="ic" aria-hidden="true"><use href="#ic-mail"></use></svg>封蜡慢信</h3>
         </div>
         <button type="button" class="btn small" id="btnNewLetter">写一封慢信</button>
       </div>
@@ -533,7 +516,6 @@
       <div class="v3-head">
         <div>
           <h3><svg class="ic" aria-hidden="true"><use href="#ic-star"></use></svg>刮刮乐 · 约会心愿卡</h3>
-          <p class="v3-sub">金箔下面藏着一件想一起做的小事。按住慢慢刮开，刮到一半多，剩下的金箔会自己散开。</p>
         </div>
         <div class="v3-head-acts">
           <button type="button" class="btn ghost small" id="scratchDrawBtn">再抽一张</button>
@@ -551,11 +533,11 @@
           <div class="scratch-sign" id="scratchSign"></div>
         </div>
         <canvas class="scratch-canvas" id="scratchCanvas" aria-label="刮刮乐金箔层，按住拖动刮开"></canvas>
-        <div class="scratch-hint" id="scratchHint"><svg class="ic" aria-hidden="true"><use href="#ic-star"></use></svg>用手指或鼠标刮开金箔</div>
+        <div class="scratch-hint" id="scratchHint"><svg class="ic" aria-hidden="true"><use href="#ic-star"></use></svg>刮开金箔</div>
         <div class="scratch-sparks" id="scratchSparks" aria-hidden="true"></div>
         <div class="scratch-empty" id="scratchEmpty" hidden>
           <b>金箔卡都刮完啦</b>
-          <span>点右上角「偷偷塞一张」，把你们自己的心愿封进金箔里吧。</span>
+          <span>点「偷偷塞一张」写下自己的心愿</span>
         </div>
       </div>
       <div class="scratch-drawn">
@@ -570,7 +552,6 @@
       <div class="v3-head">
         <div>
           <h3><svg class="ic" aria-hidden="true"><use href="#ic-film"></use></svg>拍立得回忆墙</h3>
-          <p class="v3-sub">把你们的照片贴成一墙回忆：压一条和纸胶带，写一句那天的小标题，随手放大还能存成 PNG。</p>
         </div>
         <div class="v3-head-acts">
           <button type="button" class="btn ghost small" id="polaDemoBtn">加一张暖光示例</button>
@@ -579,7 +560,6 @@
       </div>
       <input type="file" id="polaFile" class="pola-file" accept="image/*" aria-label="选择一张照片做成拍立得" tabindex="-1">
       <div class="pola-wall" id="polaWall"></div>
-      <p class="v3-note" id="polaNote">照片只存在这台设备上（会自动压到 120KB 以内），放心贴。</p>
     </article>
     <article class="card" id="historyCard" data-jtab="qa" style="margin-top:14px">
       <h3><svg class="ic"><use href="#ic-clock"></use></svg>往期默契</h3>

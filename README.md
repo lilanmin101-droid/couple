@@ -219,3 +219,26 @@ v9 把剩下所有原本只存在 `localStorage` 的核心情侣功能全部接�
 - `api_test.py`：白名单外 key 404、畸形 JSON 400、结构错误 400、>256KB / >2.5MB / >4MB 413、同值 PUT 幂等、`blind_picks` 隐私（未揭晓看不到对方、揭晓只回配对、旧 round 忽略）等。
 - `dual_device.py`：独立 Context A/B 对真实 Flask + SQLite 的双端全项实测（慢信/孔明灯/共看/队列/小纸条/纸飞机/小花/拍立得/刮刮乐/盲选/413/12 秒自动轮询/0 报错）。
 - `local_mode_check.py`：`/couple/` 静态路径零回归（仍走 `localStorage` 与本地模拟后端，不发 `/api/shared` 请求）。
+
+---
+
+## 🧹 v10 · 视觉大减法 + 删说明书废话 + 60fps 瘦身 + OpenMusic（QQ音乐）只读代理
+
+1. **小院首页把水彩画让出来**
+   - 画上不再压任何大胶囊：`放盏灯` / `纸飞机` / `云端自动同步（同频）` 移到插画下方，变成一条极轻的一行快捷工具栏；
+   - 右上角 5 个天气按钮收成 **1 颗半透明小天气图标**（显示当前天气），点开才展开 5 选 1 浮动小条，选完自动收起；
+   - 画上的白色药丸标签（`每日一问 / 留声机 / 情绪罐 / 陪陪你 / 放映片名`）全部去掉，只保留精致可点热区 + 小圆点微呼吸 + 必要小角标（情绪罐颗数、未读红点）；
+   - 去掉说明行与大图钉胶带：**月相 + 在一起 / 下次见面 / 小爪爪** 合并成一条信息条（少一个白框），卡片只留 标题 + 极简状态 + 1 个主操作。
+2. **删掉说明书废话（Show, don't tell）**
+   - 五个页面顶部的长副标题、卡片里的操作手册式说明、各处「点「xx」就会…」提示全部删掉或压到一句 4–10 字；必要的报错 / 降级提示保留。
+3. **60fps 瘦身**
+   - `css/views.css` 清理 148 条死规则与未被引用的 @keyframes；除 `#dock` 外全部去掉 `backdrop-filter`；移除 `box-shadow / filter / width / height` 过渡动画；多余 `will-change` 收掉；
+   - 切走视图时 Canvas 大气层 / 呼吸 rAF / 游戏循环立即休眠（`FX.setActive(false)`），只有 `yard` 视图在跑 rAF；
+   - 实测：切 5 个 tab + 切昼夜天气 + 滚动各页 Long Task (>50ms) = 0，小院 61fps，320/390/1280 无横向溢出。
+4. **OpenMusic（`qqovo.top`）只读音乐代理（`openmusic_proxy.py`）**
+   - `app.py` 新增 `/api/openmusic/health` 与 `/api/openmusic/<path>`：只放行只读音乐接口（`meting` 搜歌/直链/歌词/封面、`media-proxy`、`qishui-source`、`music/hot|suggestions|sources|quality-capabilities|song-link|lyrics/translate|toplist/netease|netease/playlists/meta|search|kugou/search|song|albums/search`），其余账号/房间/管理/写接口一律 `403`；
+   - 会话 Cookie 只从环境变量 **`OPENMUSIC_COOKIE`** 或服务器 `.env`（如 `/home/container/.env`、项目根 `.env`，Wispbyte 面板 Environment 页写入即可）读取；绝不写进代码/日志；不回传 `Set-Cookie`，丢弃浏览器带来的 Cookie；
+   - 未配置 Cookie 或上游 401/403 → 返回 `{ok:false, reason:"need_cookie"}`（HTTP 200），前端静默降级，**不弹窗、不报错**；
+   - 上游先试 `https://qqovo.top`，网络失败自动切 `https://music.qqovo.cn`；`type=url` 的 302 会转成 `{ok:true, url}` 直接交给播放器；音频/封面支持 `Range` 透传；
+   - 留声机（`js/music.js`）在真后端模式且 `/api/openmusic/health` 说 ready 时，平台胶囊多出一个 **QQ音乐** 选项：「全部」会把 QQ音乐 结果与四平台轮转混排；单曲播放走 `meting type=url`，歌词走 `type=lrc`；一旦 Cookie 过期/失效，QQ音乐 胶囊自动消失并回退到 mhub / iTunes 30 秒试听；队列（`music_queue` 云端同步）也支持 `openmusic` 曲目。
+   - 开启方式：在 Wispbyte 面板 **Configuration → Environment file（`/.env`）** 加一行 `OPENMUSIC_COOKIE=<你登录 OpenMusic 后浏览器请求头里的 Cookie 整串>`（或 Startup 变量），Restart 即可；拿 Cookie 的步骤见 `docs/openmusic-worker.md` 第 1 步。

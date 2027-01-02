@@ -99,13 +99,13 @@ function renderMailbox(){
         body.appendChild(el('div', { class:'ans-locked' }, [
           el('div', { class:'locked-lines' }, [ el('i'), el('i'), el('i') ]),
           el('b', { text: nick(other) + ' 的答案已经封好了' }),
-          el('span', { text: '等你们两个人都写下，两只信封才会一起翻开' })
+          el('span', { text: '等两人都写下' })
         ]));
       } else {
         body.appendChild(el('div', { class:'ans-locked' }, [
           el('div', { class:'locked-lines' }, [ el('i'), el('i'), el('i') ]),
           el('b', { text: '还差 ' + nick(other) + ' 的那一封' }),
-          el('span', { text: '等 TA 也写下答案，就会一起翻开，还会有一个默契揭晓的小动画' })
+          el('span', { text: '等 TA 写下就一起翻开' })
         ]));
       }
       var editBtn = el('button', { type:'button', class:'btn tiny ghost', text:'重新写这一封' });
@@ -140,9 +140,9 @@ function renderMailbox(){
   if(note){
     clear(note);
     var modeText = S.local
-      ? '你现在是「' + nick(S.me) + '」· 当前是本地体验模式，数据存在这台设备的浏览器里，不联网也能玩。'
-      : '你现在是「' + nick(S.me) + '」· 小院数据存在服务器上，两个人打开的是同一个院子。';
-    note.appendChild(document.createTextNode(modeText + ' 昵称和日期随时可以在这里改。'));
+      ? '我是「' + nick(S.me) + '」· 本地模式'
+      : '我是「' + nick(S.me) + '」· 云端同院';
+    note.appendChild(document.createTextNode(modeText));
     if(S.local){
       note.appendChild(document.createTextNode(' '));
       var sw = el('button', { type:'button', class:'btn tiny ghost', text:'切换到' + nick(other) + ' 视角' });
@@ -167,7 +167,7 @@ function renderHistory(){
   clear(box);
   var hist = S.data.history || [];
   if(!hist.length){
-    box.appendChild(el('div', { class:'empty-note', text:'还没有往期默契，今天写下第一封吧。' }));
+    box.appendChild(el('div', { class:'empty-note', text:'还没有往期默契' }));
     return;
   }
   hist.forEach(function(h){
@@ -272,7 +272,7 @@ function renderSealed(){
   clear(box);
   var list = loadSealed();
   if(!list.length){
-    box.appendChild(el('div', { class: 'empty-note', style: 'grid-column:1/-1', text: '还没有封蜡慢信。写一封吧：把想说的话封进蜡里，等那个时刻到了再拆开。' }));
+    box.appendChild(el('div', { class: 'empty-note', style: 'grid-column:1/-1', text: '还没有慢信' }));
     return;
   }
   list.slice().sort(function(a, b){ return (b.t || 0) - (a.t || 0); }).forEach(function(item){
@@ -281,7 +281,7 @@ function renderSealed(){
     env.innerHTML = '<span class="env-flap" aria-hidden="true"></span>' +
       '<span class="env-when">' + whenHtml(item.when, 'em') + '</span>' +
       '<span class="env-sub">封蜡慢信 · ' + escHtml(nick(item.by || 'a')) + ' 封好</span>' +
-      '<span class="env-peek">点开蜡封，拆开这封信</span>' +
+      '' +
       '<span class="env-seal" aria-hidden="true">' + waxSealSvg() + '</span>';
     var letter = el('div', { class: 'env-letter', 'aria-hidden': item.opened ? 'false' : 'true' });
     letter.innerHTML = '<div class="letter-paper">' +
@@ -320,7 +320,7 @@ function renderSealed(){
         env.setAttribute('aria-expanded', 'false');
         letter.setAttribute('aria-hidden', 'true');
         setOpenedFlag(false);
-        toast('重新封好蜡啦，等那个时刻再拆');
+        toast('重新封好了');
       } else if(act === 'delete'){
         openConfirm('把「' + item.when + '」这封慢信烧掉？', '蜡封和信纸都会从手账里消失，再也不能拆开了。', '烧掉', function(){
           var next = loadSealed().filter(function(x){ return x.id !== item.id; });
@@ -349,9 +349,9 @@ function openLetterComposer(){
   var customMode = false;
   openSheet(function(root){
     root.appendChild(sheetHeader('写一封封蜡慢信'));
-    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:10px', text: '选一个「当你……的时候」：TA 会先看到蜡封，等那一刻真的来临时再拆开。' }));
+    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-bottom:10px', text: '选一个拆信时刻' }));
     var chips = el('div', { class: 'wax-presets', role: 'group', 'aria-label': '拆信时刻' });
-    var customIn = el('input', { type: 'text', maxlength: '14', placeholder: '或者写一个自己的时刻，比如：下雨的傍晚' });
+    var customIn = el('input', { type: 'text', maxlength: '14', placeholder: '比如：下雨的傍晚' });
     customIn.style.display = 'none';
     function paintChips(){
       clear(chips);
@@ -370,12 +370,11 @@ function openLetterComposer(){
     root.appendChild(gap);
     root.appendChild(chips);
     root.appendChild(customIn);
-    var ta = el('textarea', { maxlength: '300', placeholder: '写下想说的话。不用很长，像在被窝里小声说的那一种。' });
+    var ta = el('textarea', { maxlength: '300', placeholder: '写点什么…' });
     var lab = el('label', { class: 'f', text: '信里写的话', style: 'margin-top:10px' });
     root.appendChild(lab);
     root.appendChild(ta);
-    root.appendChild(el('p', { class: 'soft tiny', style: 'margin-top:6px', text: '落款会是「' + nick(S.me) + '」，封好后会出现在手账的封蜡慢信里。' }));
-    var row = el('div', { class: 'row', style: 'margin-top:12px;justify-content:flex-end' }, [
+        var row = el('div', { class: 'row', style: 'margin-top:12px;justify-content:flex-end' }, [
       el('button', { type: 'button', class: 'btn ghost', text: '先不写了', onclick: closeSheet }),
       el('button', { type: 'button', class: 'btn', text: '滴蜡封好 · 交给时间' })
     ]);
@@ -690,9 +689,9 @@ function renderScratchDrawn(){
   clear(box);
   var list = (scratch.drawn || []).slice().sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
   var cnt = $('#scratchDrawnCount');
-  if(cnt) cnt.textContent = list.length ? ('共 ' + list.length + ' 张 · 慢慢兑现') : '还没有刮开的心愿';
+  if(cnt) cnt.textContent = list.length ? ('共 ' + list.length + ' 张') : '还没有刮开的心愿';
   if(!list.length){
-    box.appendChild(el('div', { class: 'empty-note', text: '还没有刮开的心愿卡。挑一张金箔，慢慢刮开它吧。' }));
+    box.appendChild(el('div', { class: 'empty-note', text: '还没有刮开的心愿' }));
     return;
   }
   list.forEach(function(item){
@@ -795,7 +794,7 @@ function openScratchAddSheet(){
   var pickedCat = SCRATCH_CATS[0];
   openSheet(function(root){
     root.appendChild(sheetHeader('偷偷塞一张心愿卡'));
-    root.appendChild(el('p', { class: 'v3-note', style: 'margin-bottom:10px', text: '写下一个想一起做的小心愿，封进金箔里；它会置顶在刮刮乐最上面，等着被亲手刮开。' }));
+    root.appendChild(el('p', { class: 'v3-note', style: 'margin-bottom:10px', text: '写一个小心愿' }));
     var chips = el('div', { class: 'v3-chip-row', role: 'group', 'aria-label': '心愿分类' });
     SCRATCH_CATS.forEach(function(c){
       var b = el('button', { type: 'button', class: 'v3-chip' + (c === pickedCat ? ' on' : ''), text: c });
@@ -806,10 +805,10 @@ function openScratchAddSheet(){
       chips.appendChild(b);
     });
     root.appendChild(chips);
-    var ta = el('textarea', { maxlength: '80', placeholder: '比如：下次见面，一起去吃街角那家糖水铺', 'aria-label': '心愿内容' });
+    var ta = el('textarea', { maxlength: '80', placeholder: '比如：一起去看海', 'aria-label': '心愿内容' });
     ta.style.marginTop = '8px';
     root.appendChild(ta);
-    var signIn = el('input', { type: 'text', maxlength: '12', placeholder: '落款（可选，比如：偷偷塞给你的人）', 'aria-label': '落款' });
+    var signIn = el('input', { type: 'text', maxlength: '12', placeholder: '落款（可选）', 'aria-label': '落款' });
     signIn.style.marginTop = '8px';
     root.appendChild(signIn);
     var row = el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px;gap:8px' });
@@ -1024,7 +1023,7 @@ function renderPolaroids(){
   polaSig = sig;
   clear(wall);
   if(!polaroids.list.length){
-    wall.appendChild(el('div', { class: 'empty-note', style: 'grid-column:1/-1', text: '回忆墙还空着。上传一张照片，或者先加一张暖光示例试试手感。' }));
+    wall.appendChild(el('div', { class: 'empty-note', style: 'grid-column:1/-1', text: '回忆墙还空着' }));
     return;
   }
   polaroids.list.forEach(function(p, i){

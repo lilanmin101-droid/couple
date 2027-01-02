@@ -762,7 +762,7 @@ def shared_clean(key, value):
             if not isinstance(it, dict):
                 continue
             source = it.get("source")
-            if source not in ("mhub", "itunes", "local"):
+            if source not in ("mhub", "itunes", "local", "openmusic"):
                 continue
             title = _s(it.get("title"), 80).strip()
             if not title:
@@ -787,9 +787,13 @@ def shared_clean(key, value):
                 continue
             if source == "local" and not tr["localId"]:
                 continue
+            if source == "openmusic":
+                if not re.match(r"^[A-Za-z0-9_-]{1,40}$", tr["trackId"]):
+                    continue
+                tr["platform"] = "openmusic"
             if not tr["uid"]:
                 tr["uid"] = "q" + format(now_ms(), "x") + str(len(items))
-            sig = tr["source"] + ":" + (tr["platform"] if source == "mhub" else "") + ":" + (tr["trackId"] or tr["localId"])
+            sig = tr["source"] + ":" + (tr["platform"] if source in ("mhub", "openmusic") else "") + ":" + (tr["trackId"] or tr["localId"])
             if sig in seen:
                 continue
             seen.add(sig)
@@ -1819,6 +1823,15 @@ def api_pictionary_img(pid):
     resp = Response(row["img"], mimetype=row["img_type"] or "image/jpeg")
     resp.headers["Cache-Control"] = "no-store, max-age=0"
     return resp
+
+
+
+# ============================================================================
+# v10 · OpenMusic (qqovo.top) 只读音乐代理（Cookie 只读环境变量 / .env）
+# ============================================================================
+from openmusic_proxy import register_openmusic  # noqa: E402
+
+register_openmusic(app)
 
 
 if __name__ == "__main__":

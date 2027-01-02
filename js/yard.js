@@ -56,13 +56,7 @@ var RIPPLE_SPOTS = {
   day: [[28,70],[35,66],[41,71],[33,78],[40,84],[47,90],[55,88],[72,88],[80,82],[24,80],[64,72],[88,84]],
   night: [[42,62],[46,66],[50,69],[54,65],[58,68],[20,85],[35,88],[52,90],[68,92],[78,74],[84,70],[30,80]]
 };
-var MODE_CAPTIONS = {
-  dawn: '晨曦把院子染成玫瑰色 · 点一点院子里的东西',
-  noon: '晴日正好，风也轻轻的 · 点一点院子里的东西',
-  sunset: '晚霞落在屋顶上，橘子色的风 · 点一点院子里的东西',
-  night: '星星和串灯都亮了 · 萤火虫在草里眨眼',
-  rain: '细雨落在石板路上，叮咚叮咚'
-};
+var SCENE_ICONS = { dawn: '#ic-sunrise', noon: '#ic-sun', sunset: '#ic-sunset', night: '#ic-moon', rain: '#ic-rain' };
 function artKey(){ return S.scene === 'night' ? 'night' : 'day'; }
 function stageEl(){ return $('#stage'); }
 
@@ -563,9 +557,11 @@ function applyScene(){
     }, 95);
   }
   if(spots && !spots.classList.contains('on')) spots.classList.add('on');
-  var capText = (S.rain ? MODE_CAPTIONS.rain : MODE_CAPTIONS[S.scene]) || MODE_CAPTIONS.noon;
-  var capSpan = $('#modeCaption span');
-  if(capSpan && capSpan.textContent !== capText) capSpan.textContent = capText;
+  var nowIc = $('#sceneNowIcon');
+  if(nowIc){
+    var wantIc = SCENE_ICONS[S.rain ? 'rain' : S.scene] || '#ic-sun';
+    if(nowIc.getAttribute('href') !== wantIc) nowIc.setAttribute('href', wantIc);
+  }
   layoutStage();
   FX.setScene(S.scene, S.rain, ak);
   try { renderMoon(); } catch(e){}
@@ -596,10 +592,28 @@ function setupScene(){
   S.scene = (ov === 'dawn' || ov === 'noon' || ov === 'sunset' || ov === 'night') ? ov : S.autoScene;
   S.rain = (rn === '1');
   var sw = $('#sceneSwitch');
+  var dock = $('#sceneDock'), tg = $('#sceneToggle');
+  function setSceneOpen(open){
+    if(!dock || !tg) return;
+    dock.classList.toggle('open', !!open);
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if(tg){
+    tg.addEventListener('click', function(e){
+      e.stopPropagation();
+      setSceneOpen(!dock.classList.contains('open'));
+    });
+  }
+  document.addEventListener('click', function(e){
+    if(!dock || !dock.classList.contains('open')) return;
+    if(e.target && e.target.closest && e.target.closest('#sceneDock')) return;
+    setSceneOpen(false);
+  });
   if(sw){
     sw.addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button') : null;
       if(!b) return;
+      setSceneOpen(false);
       var k = b.getAttribute('data-scene');
       if(k === 'rain'){
         S.rain = !S.rain;
@@ -768,7 +782,6 @@ function openPlaneSheet(){
   openSheet(function(root){
     clear(root);
     root.appendChild(sheetHeader('折纸飞机'));
-    root.appendChild(el('p', { class:'soft', text:'折一架小纸飞机，让它带着一句悄悄话飞过小院的天空。' }));
     var grid = el('div', { class:'plane-presets' });
     PLANE_LINES.forEach(function(line){
       var b = el('button', { type:'button', class:'plane-chip', text: line });
@@ -789,7 +802,7 @@ function openPlaneSheet(){
     form.appendChild(inp); form.appendChild(btn);
     root.appendChild(form);
     var sent = loadPlanes();
-    root.appendChild(el('p', { class:'soft tiny', style:'text-align:center;margin-top:12px', text: sent.length ? ('已经放飞过 ' + sent.length + ' 架纸飞机，最近一句：「' + sent[sent.length - 1].text + '」') : '还没有放过纸飞机，挑一句或写一句试试吧' }));
+    root.appendChild(el('p', { class:'soft tiny', style:'text-align:center;margin-top:12px', text: sent.length ? ('已经放飞过 ' + sent.length + ' 架纸飞机，最近一句：「' + sent[sent.length - 1].text + '」') : '还没有放过纸飞机' }));
   }, { kind: 'plane' });
 }
 function setupPlane(){
@@ -858,7 +871,6 @@ function openJarSheet(){
 function renderJarSheet(root){
   clear(root);
   root.appendChild(sheetHeader('玻璃情绪罐'));
-  root.appendChild(el('p', { class: 'soft', text: '挑一颗今天的心情，可以再附一句悄悄话。没有打卡压力，想来才来。' }));
   var wrap = el('div', { class: 'jar-sheet-visual' });
   wrap.innerHTML = jarSvgString(170, 226);
   root.appendChild(wrap);
@@ -928,35 +940,34 @@ function submitMood(note, btn){
    ============================================================ */
 function renderHeroChips(){
   var st = S.data.settings;
-  var cT = $('#chipTogether');
-  if(cT){
+  var vT = $('#chipTogetherVal');
+  if(vT){
     var anniv = parseDate(st.anniversary);
-    var txt = '去信箱设纪念日';
+    var txt = '—';
     if(anniv){
       var today = parseDate(S.data.day) || new Date();
       var days = daysBetween(anniv, today);
       txt = days >= 0 ? ('第 ' + (days + 1) + ' 天') : ('从 ' + (st.anniversary || '').slice(5) + ' 起');
     }
-    cT.lastElementChild.textContent = txt;
+    if(vT.textContent !== txt) vT.textContent = txt;
   }
-  var cM = $('#chipMeet');
-  if(cM){
+  var vM = $('#chipMeetVal');
+  if(vM){
     var meet = parseDate(st.meetDate);
-    var txt2 = '去信箱填写';
+    var txt2 = '—';
     if(meet){
       var today2 = parseDate(S.data.day) || new Date();
       var diff = daysBetween(today2, meet);
       if(diff > 0) txt2 = '还有 ' + diff + ' 天';
-      else if(diff === 0) txt2 = '就是今天！';
+      else if(diff === 0) txt2 = '就是今天';
       else txt2 = '见面快乐 ♥';
     }
-    cM.lastElementChild.textContent = txt2;
+    if(vM.textContent !== txt2) vM.textContent = txt2;
   }
-  var cP = $('#chipPaws');
-  if(cP){
+  var vP = $('#chipPawsVal');
+  if(vP){
     var totalPaws = (S.data.stats.a.paws || 0) + (S.data.stats.b.paws || 0);
-    var b = cP.querySelector('b');
-    if(b) b.textContent = totalPaws;
+    if(vP.textContent !== String(totalPaws)) vP.textContent = String(totalPaws);
   }
 }
 function renderYardBoard(){
@@ -965,18 +976,16 @@ function renderYardBoard(){
   if(qT) qT.textContent = d.question.text || '';
   var qs = $('#yardQState');
   if(qs){
-    clear(qs);
     var hasA = !!d.question.has.a, hasB = !!d.question.has.b;
-    if(d.question.revealed){
-      qs.appendChild(el('span', { class: 'pill accent', text: '已一起翻开 ♥' }));
-    } else if(hasA && hasB){
-      qs.appendChild(el('span', { class: 'pill accent', text: '都写好啦' }));
-    } else {
+    var qTxt;
+    if(d.question.revealed) qTxt = '已一起翻开 ♥';
+    else if(hasA && hasB) qTxt = '都写好啦 · 去翻开';
+    else {
       var mine = (S.me === 'a') ? hasA : hasB;
       var theirs = (S.me === 'a') ? hasB : hasA;
-      qs.appendChild(el('span', { class: 'pill' + (mine ? ' soft' : ''), text: mine ? '我已写下' : '我还没写' }));
-      qs.appendChild(el('span', { class: 'pill', text: theirs ? (nick(otherSlot(S.me)) + ' 已写好') : ('等 ' + nick(otherSlot(S.me)) + ' 写') }));
+      qTxt = (mine ? '我已写下' : '我还没写') + ' · ' + (theirs ? (nick(otherSlot(S.me)) + '已写好') : ('等' + nick(otherSlot(S.me))));
     }
+    if(qs.textContent !== qTxt) qs.textContent = qTxt;
   }
   var mm = $('#yardMoodMini');
   if(mm){
@@ -991,10 +1000,10 @@ function renderYardBoard(){
     });
     var myToday = d.moods.some(function(m){ return m.day === d.day && m.by === S.me; });
     var otherToday = d.moods.some(function(m){ return m.day === d.day && m.by !== S.me; });
-    var line = '今天罐子里还没有新心情，去投一颗吧';
-    if(myToday && otherToday) line = '今天你们都投了心情，罐子亮晶晶的';
-    else if(myToday) line = '你投过啦，罐子还等着 TA 的一颗';
-    else if(otherToday) line = 'TA 今天投了一颗，轮到你了';
+    var line = '还没投';
+    if(myToday && otherToday) line = '今天都投了';
+    else if(myToday) line = '等 TA 的一颗';
+    else if(otherToday) line = '轮到你了';
     var ml = $('#yardMoodLine');
     if(ml) ml.textContent = line + ' · 共 ' + d.moods.length + ' 颗';
   }
@@ -1009,10 +1018,8 @@ function renderYardBoard(){
       if(mv.genre) meta.push(mv.genre);
       if(mv.runtime) meta.push(mv.runtime + ' 分钟');
       yt.appendChild(el('span', { class: 'soft', text: meta.join(' · ') || '今晚就它了' }));
-      yt.appendChild(el('span', { class: 'soft tiny', text: '片单里还有 ' + Math.max(0, d.movies.watchlist.length - 1) + ' 部，可以在放映厅抽签' }));
     } else {
       yt.appendChild(el('b', { text: '今晚还没选片' }));
-      yt.appendChild(el('span', { class: 'soft', text: '去片单里挑一部，或者转一下抽片转盘' }));
     }
   }
 }
@@ -1351,7 +1358,7 @@ function renderPlant(){
   var bar = $('#plantBar'); if(bar) bar.style.transform = 'scaleX(' + (pct / 100) + ')';
   var wrap = $('#plantBarWrap'); if(wrap) wrap.setAttribute('aria-valuenow', String(pct));
   var lbl = $('#plantBarLabel');
-  if(lbl) lbl.textContent = (hi === undefined) ? '已经是满盆繁花啦，继续陪着它晒太阳吧' : ('再攒 ' + Math.max(0, hi - plantState.dew) + ' 露珠就长成「' + PLANT_STAGES[stage + 1].name + '」');
+  if(lbl) lbl.textContent = (hi === undefined) ? '满盆繁花啦' : ('再攒 ' + Math.max(0, hi - plantState.dew) + ' 露珠就长成「' + PLANT_STAGES[stage + 1].name + '」');
   var pc = $('#plantPct'); if(pc) pc.textContent = pct + '%';
   var btn = $('#plantWaterBtn');
   if(btn){
@@ -1360,7 +1367,7 @@ function renderPlant(){
       btn._done = done;
       btn.classList.toggle('done', done);
       btn.innerHTML = done
-        ? '<svg class="ic" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-check"></use></svg>今天喝饱啦 · <span>也可再陪它聊一句</span>'
+        ? '<svg class="ic" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-check"></use></svg>今天喝饱啦'
         : '浇一次水 <span>+10 露珠</span>';
     }
   }
@@ -1379,7 +1386,7 @@ function renderPlant(){
         dl.appendChild(row);
       });
       if(plantState.diary.length > 4){
-        dl.appendChild(el('div', { class: 'plant-diary-more', text: '更早的 ' + (plantState.diary.length - 4) + ' 条成长记录也好好收着' }));
+        dl.appendChild(el('div', { class: 'plant-diary-more', text: '更早还有 ' + (plantState.diary.length - 4) + ' 条' }));
       }
     }
   }
@@ -1510,8 +1517,7 @@ function openLanternSheet(){
   var pickedColor = 'warm';
   openSheet(function(root){
     root.appendChild(sheetHeader('放一盏孔明灯'));
-    root.appendChild(el('p', { class:'soft', text:'把今晚的心愿写在灯面上，点燃它，让它慢慢飘到夜空里。' }));
-    var ta = el('textarea', { maxlength: String(LANTERN_TEXT_MAX), placeholder:'比如：希望下次见面的时候，天上有一样的月亮', style:'min-height:92px;font-family:var(--font-display);font-size:15px;line-height:1.75;margin-top:10px' });
+    var ta = el('textarea', { maxlength: String(LANTERN_TEXT_MAX), placeholder:'比如：想和你一起看月亮', style:'min-height:92px;font-family:var(--font-display);font-size:15px;line-height:1.75;margin-top:10px' });
     root.appendChild(ta);
     var counter = el('div', { class:'lantern-counter', text:'0 / ' + LANTERN_TEXT_MAX });
     root.appendChild(counter);
@@ -1543,7 +1549,7 @@ function openLanternSheet(){
       if(!item) return;
       fireBtn.disabled = true;
       closeSheet();
-      toast('孔明灯升起来啦 · 心愿会飘得很好', 'good');
+      toast('孔明灯升起来啦', 'good');
     });
     root.appendChild(fireBtn);
     /* v6：点燃后顺便塞进信封，发给另一头的 TA 看 */
@@ -1554,11 +1560,11 @@ function openLanternSheet(){
       if(!item) return;
       shareAfter.disabled = true;
       closeSheet();
-      toast('孔明灯升起来啦 · 心愿会飘得很好', 'good');
+      toast('孔明灯升起来啦', 'good');
       if(S.shareGift) S.shareGift('lantern', { text: item.text, color: item.color });
     });
     root.appendChild(shareAfter);
-    root.appendChild(el('p', { class:'soft tiny', style:'margin-top:8px;text-align:center', text:'天空里最多同时亮着最近 8 盏；点一点小灯笼可以回看心愿。' }));
+    root.appendChild(el('p', { class:'soft tiny', style:'margin-top:8px;text-align:center', text:'点灯笼可回看心愿' }));
   }, { kind: 'lantern' });
 }
 function openLanternWish(l){
@@ -1579,7 +1585,7 @@ function openLanternWish(l){
     tag.appendChild(ico);
     tag.appendChild(el('div', { class:'lantern-tag-body' }, [txt, meta]));
     root.appendChild(tag);
-    root.appendChild(el('p', { class:'soft tiny', style:'text-align:center;margin-top:10px', text:'这盏灯还亮在今晚的夜空里，心愿被好好收着。' }));
+    root.appendChild(el('p', { class:'soft tiny', style:'text-align:center;margin-top:10px', text:'心愿被好好收着' }));
     var row = el('div', { class:'row', style:'margin-top:14px;justify-content:center' }, []);
     var closeB = el('button', { type:'button', class:'btn ghost', text:'收好', onclick: closeSheet });
     var delB = el('button', { type:'button', class:'btn', text:'收回这盏灯' });
@@ -1705,5 +1711,5 @@ function planeApplyCloud(val, meta){
 }
 
 export {
-  sceneFromHour, artKey, stageEl, applyScene, layoutStage, onStageResize, setupScene, sceneToPx, petPoke, syncStageMusic, renderSpotExtras, loadPlanes, savePlane, launchPlane, openPlaneSheet, setupPlane, beadPositions, renderJar, jarSvgString, openJarSheet, renderJarSheet, submitMood, renderHeroChips, renderYardBoard, plantStageOf, plantSanitize, plantLoad, plantDayNo, plantAddDiary, plLeafSvg, plBudSvg, plFlowerSvg, plDewSvg, plSparkSvg, plantSvg, updatePlantWeather, plantDropFx, plantStageUpFx, plantWhisper, plantWater, dewReward, renderPlant, lanternCleanText, lanternDayOf, lanternSanitizeItem, loadLanterns, saveLanterns, renderLanternCount, playLanternChime, launchLantern, openLanternSheet, openLanternWish, setupLantern, lanternsApplyCloud, plantApplyCloud, planeApplyCloud, ART, SPOTS, NIGHT_BULBS, RIPPLE_SPOTS, MODE_CAPTIONS, LANTERN_SLOTS, LANTERN_PALETTE, FX, PET_LINES, petBubbleTimer, PLANE_LINES, PLANE_KEY, jarPick, jarNoteDraft, PLANT_THRESHOLDS, PLANT_STAGES, PLANT_WHISPERS, plantState, plantStageShown, plantWhisperIdx, plantBubbleTimer, LANTERN_KEY, LANTERN_TEXT_MAX, LANTERN_STORE_MAX, lanternLaunchAt
+  sceneFromHour, artKey, stageEl, applyScene, layoutStage, onStageResize, setupScene, sceneToPx, petPoke, syncStageMusic, renderSpotExtras, loadPlanes, savePlane, launchPlane, openPlaneSheet, setupPlane, beadPositions, renderJar, jarSvgString, openJarSheet, renderJarSheet, submitMood, renderHeroChips, renderYardBoard, plantStageOf, plantSanitize, plantLoad, plantDayNo, plantAddDiary, plLeafSvg, plBudSvg, plFlowerSvg, plDewSvg, plSparkSvg, plantSvg, updatePlantWeather, plantDropFx, plantStageUpFx, plantWhisper, plantWater, dewReward, renderPlant, lanternCleanText, lanternDayOf, lanternSanitizeItem, loadLanterns, saveLanterns, renderLanternCount, playLanternChime, launchLantern, openLanternSheet, openLanternWish, setupLantern, lanternsApplyCloud, plantApplyCloud, planeApplyCloud, ART, SPOTS, NIGHT_BULBS, RIPPLE_SPOTS, LANTERN_SLOTS, LANTERN_PALETTE, FX, PET_LINES, petBubbleTimer, PLANE_LINES, PLANE_KEY, jarPick, jarNoteDraft, PLANT_THRESHOLDS, PLANT_STAGES, PLANT_WHISPERS, plantState, plantStageShown, plantWhisperIdx, plantBubbleTimer, LANTERN_KEY, LANTERN_TEXT_MAX, LANTERN_STORE_MAX, lanternLaunchAt
 };
