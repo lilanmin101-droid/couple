@@ -574,7 +574,8 @@ function layoutStage(){
   if(!avail) return;
   var a = ART[artKey()];
   var vh = window.innerHeight || 800;
-  var maxH = Math.min(vh * 0.64, 560);
+  /* v11：去画框后主画铺满画册宽度（宽屏像绘本封面），仍保证首屏能看到画下状态带 */
+  var maxH = Math.min(vh * 0.74, 760);
   var w = Math.min(avail, maxH * a.aspect);
   var h = w / a.aspect;
   w = Math.round(w); h = Math.round(h);

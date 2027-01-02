@@ -1,0 +1,791 @@
+/* ============================================================================
+   v11 · 去卡片化 · 绘本画册风（Storybook Editorial）
+   - 温润宣纸底 #faf4eb / 浅墨 #2f2124 / 灰棕 #7a6668 / 莓红 #b83c54 / 腮红 #f5e5e1
+   - 全站去掉「白底圆角阴影大卡片」：改成细墨线 + 衬线标题 + 直接落在纸上的排版
+   - 首页：顶部全幅出血水彩 → 柔雾 + 弧边融进纸底；细墨线状态带；信笺引用 / 腮红玻璃珠 / 撕边电影票根
+   - 只在 #dock 上保留轻量 backdrop-filter；不新增非合成属性动画
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   1) 画册纸底与设计变量
+   --------------------------------------------------------------------------- */
+html[data-scene],html[data-scene="dawn"],html[data-scene="noon"],html[data-scene="sunset"],html[data-scene="night"],html[data-scene="rain"]{
+  color-scheme:light;
+  --bg:#faf4eb; --surf:#fffdf8; --surf-2:#f5ede2; --surf-3:#eee1d3; --bd:rgba(88,52,56,.11);
+  --txt:#2f2124; --txt-2:#7a6668; --txt-3:#a39494;
+  --hero-plate:transparent; --hero-text:#3b2824; --hero-sub:rgba(59,40,36,.82);
+  --chip-bg:rgba(250,244,235,.9);
+  --dock-bg:rgba(250,244,235,.8); --dock-bd:rgba(88,52,56,.12);
+  --accent:#b83c54; --accent-ink:#fff9f5; --soft:#f5e5e1; --btn-lip:rgba(120,40,55,.22);
+  --shadow:0 8px 22px rgba(96,52,60,.07);
+  --pink:#c2788a; --gold:#c39a5e; --mint:#7f9f88; --skyc:#8aa9b8; --violet:#9d8cb8;
+  --radius:16px; --radius-s:12px; --ok:#5c8a72; --err:#b5454b;
+  --font-display:"Noto Serif SC","Songti SC","STSong","Kaiti SC",Georgia,serif;
+  --font-ui:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --line:rgba(88,52,56,.11);
+  --line-strong:rgba(88,52,56,.2);
+}
+html{background:#faf4eb}
+/* 关灯看片：整页深色，连 html 底也不漏出纸色边 */
+html[data-cinema="off"]{background:#24141c}
+body{
+  background:
+    radial-gradient(980px 460px at 88% -6%,#f8e9dc 0,rgba(248,233,220,0) 60%),
+    radial-gradient(820px 460px at -6% 102%,#f5ebdd 0,rgba(245,235,221,0) 58%),
+    #faf4eb;
+  color:var(--txt);
+  letter-spacing:.015em;
+}
+/* 极轻的宣纸纤维感：纯 CSS 两层小点，不占资源 */
+body::before{
+  background-image:
+    radial-gradient(rgba(126,88,76,.055) .7px,transparent .95px),
+    radial-gradient(rgba(255,255,255,.55) .7px,transparent .95px);
+  background-size:5px 5px,7px 7px;
+  background-position:0 0,2px 3px;
+  opacity:.7;
+}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:.04em}
+::selection{background:#eec9c4;color:#3a2028}
+#app{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.view{padding:0 clamp(18px,5vw,34px)}
+.view-head{margin:22px 0 12px}
+.view-head h2{font-size:clamp(22px,4.4vw,31px);font-weight:600;letter-spacing:.055em;color:var(--txt);line-height:1.25}
+.view-head p{color:var(--txt-2)}
+.view-head.has-act{margin-bottom:10px}
+
+/* ---------------------------------------------------------------------------
+   2) 共享文具：按钮 / 输入 / 分段 / 胶囊 / 卡片 → 去卡片化
+   --------------------------------------------------------------------------- */
+.btn{
+  background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;
+  box-shadow:none;font-weight:600;letter-spacing:.1em;font-size:13.5px;
+  transition:transform .2s var(--spring),background-color .18s ease,color .18s ease,border-color .18s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97);box-shadow:none;transition-duration:.06s}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line-strong);box-shadow:none}
+.btn.ghost:hover{border-color:rgba(184,60,84,.45);color:var(--accent)}
+.btn.ghost:active{box-shadow:none}
+.btn.tiny.ghost,.btn.small.ghost{box-shadow:none}
+.btn.pink{background:#c4707f;color:#fff;box-shadow:none}
+.btn.dark{background:var(--txt);color:#fbf3e8;box-shadow:none}
+.btn.small{min-height:38px;padding:0 16px;font-size:12.5px}
+.btn.tiny{min-height:32px;padding:0 12px;font-size:12px;box-shadow:none}
+.icon-btn{background:transparent;border:1px solid var(--line-strong);color:var(--txt);box-shadow:none}
+.icon-btn:active{box-shadow:none}
+label.f{color:var(--txt-2);letter-spacing:.06em;font-weight:600}
+input[type=text],input[type=date],input[type=number],input[type=url],input[type=search],textarea,select{
+  background:#fffdf8;border:1px solid rgba(88,52,56,.18);border-radius:12px;color:var(--txt);
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,60,84,.13)}
+input::placeholder,textarea::placeholder{color:#a99a99}
+.seg{background:transparent;border:1px solid var(--line-strong);padding:3px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pill{background:transparent;border:1px solid var(--line-strong);color:var(--txt-2);letter-spacing:.06em}
+.pill.accent{background:var(--accent);color:#fff;border-color:transparent}
+.pill.soft{background:var(--soft);border-color:transparent;color:var(--txt)}
+.empty-note{background:transparent;border:1px dashed var(--line-strong);color:var(--txt-2)}
+.divider{background:var(--line)}
+
+/* 去卡片化：所有 .card 只剩一条细墨线与呼吸留白 */
+.card{
+  background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;
+  box-shadow:none;padding:20px 0 8px;
+}
+.card>h3{font-size:18px;font-weight:600;letter-spacing:.07em;margin-bottom:12px;color:var(--txt)}
+.card>h3 .ic{color:var(--accent)}
+.grid2{gap:8px 28px;margin-top:10px}
+.grid1{gap:8px}
+
+/* 留声机 / 放映厅的深莓红按钮沿用统一妆面（覆盖旧 v5 渐变） */
+#view-music .btn:not(.ghost):not(.pink),#view-screening .btn:not(.ghost):not(.pink){background:var(--accent);box-shadow:none}
+#view-screening .btn.pink{background:#c4707f}
+#view-music .btn.ghost:hover,#view-screening .btn.ghost:hover{color:var(--accent)}
+
+/* ---------------------------------------------------------------------------
+   3) 首页 · 小院：全幅出血水彩 + 柔雾弧边融进纸底
+   --------------------------------------------------------------------------- */
+#view-yard{padding-left:0;padding-right:0}
+.stage-wrap{display:flex;justify-content:center;width:100%;padding:0 !important}
+.stage-fit{width:100%;display:flex;justify-content:center}
+.stage{
+  border-radius:0 !important;box-shadow:none !important;margin:0 auto;
+  background:#f4e6d8;
+}
+@media(min-width:900px){
+  .stage-wrap{padding:0 !important}
+  .stage{border-radius:0 !important;box-shadow:none !important}
+}
+/* 画底柔雾：底部渐隐进宣纸 */
+.stage::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:44%;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,rgba(250,244,235,0) 0%,rgba(250,244,235,.12) 30%,rgba(250,244,235,.42) 58%,rgba(250,244,235,.8) 82%,#faf4eb 100%);
+}
+/* 自然弧边：一弯纸页轻轻托住画面下缘，无缝融进纸底 */
+.stage::after{
+  content:"";position:absolute;left:-6%;right:-6%;bottom:-1px;height:44px;z-index:4;pointer-events:none;
+  background:#faf4eb;border-radius:50% 50% 0 0/100% 100% 0 0;
+}
+
+/* 左上角院名：透明微光衬线字直接落在画的留白角 */
+.brand{
+  background:radial-gradient(130% 150% at 0% 0%,rgba(255,250,240,.66) 0%,rgba(255,250,240,.28) 42%,rgba(255,250,240,0) 78%) !important;
+  border:none !important;box-shadow:none !important;border-radius:0 !important;
+  padding:2px 18px 14px 2px !important;margin:-4px 0 0 -2px;
+  align-items:flex-start !important;gap:6px !important;
+}
+.brand h1{
+  font-family:var(--font-display);font-size:clamp(19px,5.1vw,29px);font-weight:700;
+  letter-spacing:.09em;line-height:1.22;color:#3b2620;
+  text-shadow:0 0 18px rgba(255,251,242,.96),0 0 6px rgba(255,251,242,.92),0 1px 0 rgba(255,253,246,.85);
+}
+.brand p{
+  margin-top:4px;font-size:10px;letter-spacing:.24em;color:rgba(59,38,32,.78);
+  text-shadow:0 0 10px rgba(255,251,242,.95),0 0 3px rgba(255,251,242,.9);
+}
+.brand .brand-hint{width:20px;height:20px;margin-top:5px;background:rgba(255,251,242,.42);color:#4a2f2a;border:1px solid rgba(90,55,45,.18);box-shadow:none}
+.brand .brand-hint .ic{width:11px;height:11px;stroke-width:2.1}
+.brand:hover .brand-hint{background:rgba(255,251,242,.75)}
+/* 夜景画：深色夜空里的暖白微光字 */
+#stage[data-art="night"] .brand{background:radial-gradient(130% 150% at 0% 0%,rgba(16,18,46,.58) 0%,rgba(16,18,46,.24) 44%,rgba(16,18,46,0) 80%) !important}
+#stage[data-art="night"] .brand h1{color:#fff6e4;text-shadow:0 1px 2px rgba(8,10,34,.7),0 0 20px rgba(8,10,34,.7),0 0 44px rgba(255,214,150,.28)}
+#stage[data-art="night"] .brand p{color:rgba(255,244,224,.86);text-shadow:0 1px 6px rgba(8,10,34,.8)}
+#stage[data-art="night"] .brand .brand-hint{background:rgba(20,22,54,.5);color:#ffe9c4;border-color:rgba(255,220,170,.35)}
+
+/* 右上角一颗半透明天气图标 */
+.stage-top{left:16px;right:14px;top:calc(14px + env(safe-area-inset-top))}
+@media(min-width:900px){.stage-top{left:22px;right:20px;top:18px}}
+.scene-toggle{
+  width:32px;height:32px;background:rgba(255,251,242,.42);border:1px solid rgba(90,55,45,.16);
+  box-shadow:0 2px 10px rgba(70,40,40,.12);color:#4a2f2a;
+}
+.scene-toggle:hover{background:rgba(255,251,242,.72)}
+.scene-toggle .ic{width:16px;height:16px}
+#stage[data-art="night"] .scene-toggle{background:rgba(20,22,54,.46);border-color:rgba(255,222,176,.36);color:#ffe9c4;box-shadow:0 2px 12px rgba(8,10,34,.35)}
+#stage[data-art="night"] .scene-toggle:hover{background:rgba(30,32,70,.7)}
+.scene-dock .scene-switch{background:#fffaf2;border:1px solid var(--line-strong);box-shadow:0 10px 24px rgba(70,40,40,.16)}
+.scene-dock .scene-switch button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#stage[data-art="night"] .scene-dock .scene-switch{background:#222850;border-color:rgba(255,214,160,.36)}
+
+/* 画下第一条：细墨线分割的轻盈状态带（零白框） */
+.yard-tools{
+  justify-content:center;gap:18px;margin:2px clamp(18px,5vw,34px) 0;
+  padding:12px 0 11px;border-bottom:1px solid var(--line);flex-wrap:nowrap;
+}
+.yard-tools>*{position:relative}
+.yt-btn{
+  height:30px;padding:0 2px;border-radius:0;font-family:var(--font-ui);font-size:11.5px;font-weight:600;
+  letter-spacing:.16em;color:var(--txt-2);gap:5px;
+}
+.yt-btn .ic{width:14px;height:14px;color:var(--accent);stroke-width:1.8}
+.yt-btn:hover{background:transparent;color:var(--accent)}
+.yard-tools .sync-pill{
+  position:relative;height:30px;padding:0 2px;border:none;border-radius:0;font-size:11.5px;font-weight:600;
+  letter-spacing:.16em;color:var(--txt-2);gap:6px;
+}
+.yard-tools .sync-pill:hover{background:transparent;color:var(--txt)}
+.yard-tools .sync-pill.cloud{color:#3c7b5e}
+.yard-tools .yt-btn+.yt-btn::before,.yard-tools .sync-pill::before{
+  content:"·";position:absolute;left:-11px;top:50%;transform:translateY(-52%);
+  color:var(--txt-3);font-size:13px;font-weight:700;pointer-events:none;
+}
+.yt-btn .lantern-count{min-width:15px;height:15px;background:var(--accent);font-size:9.5px}
+
+/* 画下第二条：残月 · 在一起 · 见面 · 小爪爪（无框） */
+.yard-info{
+  display:flex;align-items:center;gap:4px;margin:0 clamp(18px,5vw,34px) 0;
+  padding:8px 0 9px;border-radius:0;background:transparent;border:none;border-bottom:1px solid var(--line);
+  box-shadow:none;min-width:0;
+}
+.yard-info .moon-pill{background:transparent;padding:2px 2px 2px 0;gap:5px;color:var(--txt-2);box-shadow:none}
+.yard-info .moon-pill .moon-mini{width:17px;height:17px;filter:none}
+.yard-info .moon-pill b{font-family:var(--font-display);font-size:12.5px;letter-spacing:.1em;color:var(--txt);font-weight:600}
+.yard-info .moon-pill .moon-pct{font-family:var(--font-num);font-size:11px;color:var(--accent);font-weight:700}
+.yard-info .moon-pill:hover{background:transparent}
+.yard-info .hero-ribbon{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:0;margin:0;padding:0;background:transparent;border:none;border-radius:0;box-shadow:none;min-width:0}
+.yard-info .rb-item{flex-direction:row;align-items:center;gap:3px;padding:0 7px;min-width:0}
+.yard-info .rb-item+.rb-item::before{display:none}
+.yard-info .rb-item+.rb-item{border-left:1px solid var(--line)}
+.yard-info .rb-item .ic{width:11px;height:11px;color:var(--accent);stroke-width:1.9}
+.yard-info .rb-k{font-size:9.5px;letter-spacing:.1em;color:var(--txt-3);font-weight:600}
+.yard-info .rb-v{font-size:11px;font-weight:600;color:var(--txt)}
+.yard-info .rb-v b{font-size:12px;color:var(--accent);font-family:var(--font-num)}
+
+/* ---------------------------------------------------------------------------
+   4) 首页 · 绘本杂志排版（信笺引用 / 腮红玻璃珠 / 撕边电影票根）
+   --------------------------------------------------------------------------- */
+.yard-board{
+  display:grid;grid-template-columns:1fr;gap:26px;
+  margin:24px clamp(18px,5vw,34px) 0;
+}
+@media(min-width:760px){
+  .yard-board{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:30px;row-gap:34px;margin-top:34px}
+  .pc-q{grid-column:1 / span 7}
+  .pc-mood{grid-column:8 / span 5}
+  .pc-night{grid-column:4 / span 8}
+}
+
+/* 所有 postcard 一律脱下盒子 */
+.postcard{
+  position:relative;display:flex;flex-direction:column;gap:8px;
+  background:none;border:none;border-radius:0;box-shadow:none;padding:0;
+  min-height:0;transform:none;
+}
+.postcard:hover{transform:none}
+.postcard h3{
+  display:flex;align-items:center;gap:7px;margin:0;
+  font-family:var(--font-ui);font-size:10.5px;font-weight:700;letter-spacing:.26em;
+  color:var(--accent);line-height:1.4;
+}
+.postcard h3 .ic{width:13px;height:13px;stroke-width:2;color:var(--accent)}
+.pc-state{font-size:11.5px;color:var(--txt-2);line-height:1.55;letter-spacing:.06em;margin:0}
+
+/* 今日默契问答：宣纸上的信笺引用区（左侧 2px 莓红竖线，零盒子） */
+.pc-q{border-left:2px solid var(--accent);padding:3px 0 3px 18px;gap:9px}
+.pc-q .q-preview{
+  font-family:var(--font-display);font-size:clamp(20px,5.6vw,25px);font-weight:600;
+  line-height:1.56;letter-spacing:.04em;color:var(--txt);margin:2px 0 0;
+}
+.pc-q .pc-state{color:var(--txt-2)}
+.pc-q .btn{
+  align-self:flex-start;margin-top:6px;min-height:36px;padding:0 17px;
+  background:transparent;color:var(--accent);border:1px solid rgba(184,60,84,.45);
+  border-radius:999px;box-shadow:none;font-size:12px;font-weight:600;letter-spacing:.14em;
+}
+.pc-q .btn::after{content:"→";margin-left:5px;font-size:12px}
+.pc-q .btn:hover{background:rgba(184,60,84,.06)}
+
+/* 情绪玻璃罐：开放式双列，彩色玻璃珠直接浮在淡腮红柔雾上 */
+.pc-mood{
+  display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;row-gap:4px;
+  padding:20px 20px 16px;border-radius:26px;
+  background:radial-gradient(128% 150% at 6% 0%,#f9e5e0 0%,rgba(247,232,227,.72) 42%,rgba(250,244,235,0) 88%);
+}
+.pc-mood h3{grid-column:1 / -1}
+.pc-mood .mood-mini{
+  grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  min-height:28px;max-width:132px;padding:2px 0;
+}
+.pc-mood .mood-mini i{
+  width:19px;height:19px;border-radius:50%;border:1px solid rgba(120,66,60,.2);
+  box-shadow:inset 0 -2px 4px rgba(120,40,40,.14),inset 0 2px 2px rgba(255,255,255,.55),0 3px 6px rgba(150,80,80,.16);
+}
+.pc-mood .pc-state{grid-column:2;grid-row:2;align-self:center}
+.pc-mood .btn{
+  grid-column:1 / -1;grid-row:3;justify-self:start;margin-top:4px;min-height:30px;padding:0;
+  background:transparent;border:none;box-shadow:none;color:var(--accent);
+  font-size:12px;font-weight:600;letter-spacing:.14em;
+}
+.pc-mood .btn::before{content:"＋";margin-right:4px;font-weight:700}
+.pc-mood .btn:hover{color:#962c42}
+
+/* 今晚放映：带左右半圆撕孔凹口的实体电影票根 */
+.pc-night{
+  justify-content:center;gap:3px;min-height:126px;
+  padding:18px 86px 18px 24px;
+  border-radius:12px;
+  background:
+    radial-gradient(circle at 0 50%,#faf4eb 0 9px,rgba(250,244,235,0) 9.6px),
+    radial-gradient(circle at 100% 50%,#faf4eb 0 9px,rgba(250,244,235,0) 9.6px),
+    linear-gradient(180deg,#fffaf2 0%,#fcf1e6 100%);
+  box-shadow:0 1px 0 rgba(88,52,56,.16),0 0 0 1px rgba(88,52,56,.12),0 10px 24px rgba(120,70,60,.09);
+}
+.pc-night::before{
+  content:"";position:absolute;right:21px;top:50%;width:0;height:0;margin-top:-9px;
+  border-left:15px solid var(--accent);border-top:9px solid transparent;border-bottom:9px solid transparent;
+  opacity:.86;pointer-events:none;
+}
+.pc-night::after{
+  content:"";position:absolute;right:62px;top:9px;bottom:9px;border-right:1.5px dashed rgba(184,60,84,.38);
+  pointer-events:none;
+}
+.pc-night h3{margin-bottom:2px}
+.pc-night .yard-tonight{gap:3px}
+.pc-night .yard-tonight b{
+  font-family:var(--font-display);font-size:clamp(22px,5.9vw,27px);font-weight:700;
+  letter-spacing:.06em;color:#8e2a41;line-height:1.26;
+}
+.pc-night .yard-tonight .soft{font-size:11.5px;letter-spacing:.12em;color:var(--txt-2)}
+.pc-night .btn{
+  align-self:flex-start;margin-top:6px;min-height:26px;padding:0;background:transparent;border:none;
+  box-shadow:none;color:var(--txt);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+}
+.pc-night .btn::after{content:"→";margin-left:5px;color:var(--accent)}
+.pc-night .btn:hover{color:var(--accent)}
+
+/* 窗台小花：细墨线上直接摊开，不再套白卡 */
+.plant-wrap{margin:28px clamp(18px,5vw,34px) 0}
+.plant-card{
+  background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;
+  box-shadow:none;padding:20px 0 10px;overflow:visible;
+}
+.plant-card::after{display:none}
+.plant-head{margin-bottom:12px}
+.plant-head h3{font-size:18px;letter-spacing:.07em;gap:8px}
+.plant-head h3 .ic{color:var(--accent)}
+.plant-stage-pill{background:var(--soft);border:none;color:#8f2a41;letter-spacing:.12em;padding:2px 10px}
+.plant-dew{background:transparent;border:1px solid var(--line-strong);color:var(--txt-2);letter-spacing:.06em}
+.plant-dew b{color:var(--accent)}
+.plant-art{
+  border-radius:20px;box-shadow:none;border:1px solid rgba(88,52,56,.08);
+  background:radial-gradient(120% 110% at 30% 16%,#fdf3e6 0%,#f8e5da 52%,#f1dbd1 100%);
+}
+.plant-line{font-size:14px;color:var(--txt)}
+.plant-bubble{background:#fffaf3;border:1px solid var(--line-strong);color:var(--txt-2)}
+.plant-bar{height:6px;background:#efe0d5;box-shadow:none}
+.plant-bar i{background:linear-gradient(90deg,#e2a294,#cf6d82);box-shadow:none}
+.plant-bar-lbl b{color:var(--accent)}
+.plant-water-btn{background:transparent;border:1px solid rgba(184,60,84,.45);color:var(--accent);box-shadow:none}
+.plant-water-btn:hover{background:rgba(184,60,84,.05)}
+.plant-water-btn.done{background:transparent;border-color:var(--line-strong);color:var(--txt-2);box-shadow:none}
+.plant-diary{border-top:1px solid var(--line)}
+.plant-diary-k{letter-spacing:.16em;color:var(--txt-3)}
+.plant-diary-k::before{background:var(--accent)}
+.plant-diary-item{color:var(--txt-2)}
+.plant-diary-item b{color:var(--accent)}
+
+/* ---------------------------------------------------------------------------
+   5) 放映 · 票根放映厅
+   --------------------------------------------------------------------------- */
+#view-screening .src-bar{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;
+  box-shadow:none;padding:2px 0 14px;margin:0 0 16px;
+}
+.src-bar-head{margin-bottom:9px}
+.src-bar-head b{font-family:var(--font-display);font-size:14.5px;letter-spacing:.08em;color:var(--txt)}
+.src-bar-head b .ic{color:var(--accent)}
+.src-pills{gap:8px}
+.src-pill{
+  background:transparent;border:1px solid var(--line-strong);border-radius:12px;box-shadow:none;
+  min-height:42px;padding:4px 13px 4px 5px;
+}
+.src-pill:hover{border-color:rgba(184,60,84,.5);transform:translateY(-1px)}
+.src-ico{width:30px;height:30px;border-radius:50%;background:var(--soft);color:#8f2a41;font-family:var(--font-display)}
+.src-tx b{font-weight:600;letter-spacing:.04em}
+.src-tx small{color:var(--txt-3);letter-spacing:.04em}
+.src-add{border:1px dashed rgba(184,60,84,.42);border-radius:12px;color:var(--accent);min-height:42px;letter-spacing:.08em}
+.src-del{background:var(--bg);border:1px solid var(--line-strong);color:var(--txt-2);box-shadow:none}
+
+/* 柔雾幕布框 */
+.screen-cloth{
+  border-radius:18px;border:1px solid rgba(88,52,56,.16);
+  box-shadow:0 0 0 9px rgba(245,229,225,.55),0 0 0 10px rgba(88,52,56,.06),0 18px 34px rgba(96,52,60,.16),inset 0 0 70px rgba(22,8,18,.45);
+}
+.screen-badge{background:rgba(40,22,34,.5);color:#ffeede;letter-spacing:.06em;font-weight:600}
+.react-row{gap:7px;margin:12px -18px 0;padding:2px 18px 4px;scroll-padding-inline:18px}
+.react-btn{
+  background:transparent;border:1px solid var(--line-strong);box-shadow:none;border-radius:999px;
+  color:var(--txt-2);font-weight:600;letter-spacing:.1em;min-height:38px;padding:0 14px;font-size:12px;
+}
+.react-btn:active{background:var(--soft);box-shadow:none}
+.dm-form{margin-top:8px}
+.dm-form .btn{min-height:44px}
+.burst-bar{margin-top:7px}
+.burst-btn{
+  background:transparent;border:1px solid var(--line-strong);box-shadow:none;border-radius:14px;
+  font-weight:600;letter-spacing:.06em;min-height:42px;
+}
+.burst-btn:active,.burst-btn.tap{background:var(--soft);box-shadow:none}
+#view-screening .grid2{margin-top:16px}
+#view-screening .view-head{margin-top:20px;margin-bottom:10px}
+@media(max-width:480px){
+  #view-screening .view-head h2{font-size:18px;letter-spacing:.02em}
+}
+
+/* 今晚的电影票：更大一号的撕边票根 */
+.ticket{
+  border:none;border-radius:12px;padding:17px 18px;
+  background:
+    radial-gradient(circle at 0 50%,#faf4eb 0 8px,rgba(250,244,235,0) 8.6px),
+    radial-gradient(circle at 100% 50%,#faf4eb 0 8px,rgba(250,244,235,0) 8.6px),
+    linear-gradient(180deg,#fffaf2 0%,#fcf1e6 100%);
+  box-shadow:0 0 0 1px rgba(88,52,56,.12),0 10px 24px rgba(120,70,60,.08);
+}
+.ticket-main h4{font-family:var(--font-display);font-size:clamp(21px,5vw,27px);letter-spacing:.05em;color:#8e2a41}
+.ticket-stub{border-left:1.5px dashed rgba(184,60,84,.4);color:var(--txt-2);letter-spacing:.1em}
+.ticket-stub .ic{color:var(--accent)}
+.ticket-stub b{color:var(--txt)}
+.ticket-note{color:var(--txt-2)}
+.ticket-tags .pill{background:var(--soft);border:none;color:#8f2a41}
+
+.watch-item{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;
+  padding:11px 2px;
+}
+.watch-item.tonight{border-bottom-color:rgba(184,60,84,.4);box-shadow:inset 2px 0 0 var(--accent);padding-left:12px}
+.watch-ico{background:var(--soft);color:var(--accent);border-radius:50%;width:40px;height:40px}
+.watch-main b{font-family:var(--font-display);font-size:15.5px;letter-spacing:.04em}
+
+.stub{
+  background:linear-gradient(180deg,#fffaf2,#fbf0e5);border:1px solid rgba(88,52,56,.14);
+  border-radius:10px;box-shadow:0 6px 16px rgba(120,70,60,.07);
+}
+.stub::before{background:repeating-linear-gradient(180deg,var(--accent) 0 6px,transparent 6px 12px);opacity:.28}
+.stub.double{border-color:rgba(194,120,138,.6);box-shadow:0 0 0 1px rgba(194,120,138,.25),0 6px 16px rgba(120,70,60,.08)}
+.stub-seal{background:var(--accent);box-shadow:none}
+.sync-clock{font-family:var(--font-display);letter-spacing:.03em}
+.wheel-hub{background:#fffaf2;border:1px solid var(--line-strong)}
+
+/* ---------------------------------------------------------------------------
+   6) 留声 · 黑胶与柔雾封套、歌词直排纸底
+   --------------------------------------------------------------------------- */
+.music-main{margin-top:8px}
+.vinyl-card{padding-top:26px !important;gap:14px;overflow:visible}
+/* 柔雾唱片封套：一片淡腮红雾面方套垫在唱片后面呼吸 */
+.vinyl-card::before{
+  content:"";position:absolute;left:50%;top:26px;width:min(272px,72vw);aspect-ratio:1;
+  transform:translateX(-50%) rotate(-2.2deg);border-radius:14px;pointer-events:none;
+  background:linear-gradient(158deg,rgba(246,229,224,.92) 0%,rgba(248,236,228,.62) 46%,rgba(250,244,235,.22) 78%);
+  box-shadow:0 18px 36px rgba(120,70,80,.12),inset 0 0 0 1px rgba(255,255,255,.5);
+}
+.vinyl-card>*{position:relative;z-index:1}
+.vinyl-stage::before{
+  background:radial-gradient(circle at 50% 46%,var(--cover-a) 0%,var(--cover-b) 40%,rgba(250,244,235,0) 74%);
+  filter:blur(8px);
+}
+.now-playing b{font-size:20px;letter-spacing:.07em}
+.now-playing .np-artist{font-size:13px;color:var(--txt-2);letter-spacing:.06em}
+.player-bar{gap:12px}
+.pbt{background:transparent;border:1px solid var(--line-strong);box-shadow:none;color:var(--txt)}
+.pbt.main{background:var(--accent);border:none;box-shadow:none;color:#fff}
+.pbt.main .ic{fill:currentColor}
+.mode-btn{background:transparent;border:1px solid var(--line-strong);box-shadow:none;border-radius:999px;letter-spacing:.08em;font-weight:600}
+
+/* 滚动歌词：直接排在宣纸上（Apple Music 式干净排版 + 上下柔淡遮罩） */
+.lyrics-panel{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.lyrics-head{margin-bottom:2px}
+.lyrics-head b{font-family:var(--font-display);font-size:14px;letter-spacing:.1em}
+.lyrics-head span{font-size:11px;color:var(--txt-3);letter-spacing:.06em}
+.lyrics-box{background:transparent;border:none;border-radius:0;max-height:204px;min-height:120px}
+.lyrics-scroll{max-height:202px;min-height:118px;padding:14px 6px}
+.lyr-line{
+  font-family:var(--font-display);font-size:14px;line-height:1.7;color:#8b7779;
+  letter-spacing:.04em;border-radius:8px;padding:5px 8px;
+}
+.lyr-line:hover{background:rgba(184,60,84,.05)}
+.lyr-line.on{color:var(--accent);font-size:17px;font-weight:700;background:transparent;letter-spacing:.06em}
+.lyr-empty{color:var(--txt-2);font-family:var(--font-display);font-size:13px;letter-spacing:.08em}
+
+.note-box{border-top:1px solid var(--line);margin-top:10px;padding-top:14px}
+.note-box-head b{font-family:var(--font-display);letter-spacing:.08em}
+.note-chip{background:#fffaf2;border:1px solid rgba(88,52,56,.14);box-shadow:none;border-radius:12px 12px 12px 4px}
+.note-chip .nts{background:var(--soft);color:#8f2a41}
+
+/* 平台切换：一条细墨线上的标签 */
+.plat-bar{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;
+  box-shadow:none;padding:0 0 4px;margin-bottom:12px;gap:20px;
+}
+.plat-pill{padding:5px 2px;min-height:34px;border-radius:0;color:var(--txt-2);letter-spacing:.12em;font-weight:600}
+.plat-pill:hover{background:transparent;color:var(--txt)}
+.plat-pill.on{background:transparent;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.plat-pill.on:hover{background:transparent;color:var(--accent)}
+
+/* 搜索结果 / 今晚队列 / 留言墙：纸上的列表行，不再一行一个盒子 */
+.search-results{gap:0}
+.tr-item{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;
+  padding:10px 2px;gap:12px;
+}
+.tr-item.playing{background:rgba(245,229,225,.4);border-bottom-color:rgba(184,60,84,.4);box-shadow:none}
+.tr-cover{width:42px;height:42px;border-radius:8px;background:var(--soft);color:#8f2a41}
+.tr-title{font-family:var(--font-display);font-size:14.5px;letter-spacing:.03em}
+.tr-artist{color:var(--txt-2)}
+.tr-add{background:transparent;border:1px solid var(--line-strong);box-shadow:none;color:var(--accent)}
+.tr-play{background:transparent !important;color:var(--accent) !important;border:1px solid rgba(184,60,84,.45);box-shadow:none;border-radius:999px;font-weight:600;letter-spacing:.08em}
+.tr-play:hover{background:rgba(184,60,84,.06) !important}
+.tr-item.playing .tr-play,.q-item.playing .q-insert{background:var(--accent) !important;color:#fff !important;border-color:transparent}
+.reco-block{border-top:1px solid var(--line)}
+.reco-head b{font-family:var(--font-display);letter-spacing:.08em}
+
+.queue-list{gap:0}
+.q-item{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;
+  padding:10px 2px;gap:12px;
+}
+.q-item.playing{background:rgba(245,229,225,.4);border-bottom-color:rgba(184,60,84,.4);box-shadow:none}
+.q-cover{width:40px;height:40px;border-radius:8px;background:var(--soft);color:#8f2a41}
+.q-title{font-family:var(--font-display);font-size:14px;letter-spacing:.03em}
+.q-artist{color:var(--txt-2)}
+.q-head h3 small{background:transparent;border:none;padding:0;color:var(--accent);letter-spacing:.08em}
+.q-btn{background:transparent;border:1px solid var(--line-strong);box-shadow:none;border-radius:10px}
+.q-btn.q-insert{background:transparent;color:var(--accent);border-color:rgba(184,60,84,.45)}
+
+.song{
+  background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px;
+}
+.song.playing{box-shadow:none;border-bottom-color:rgba(184,60,84,.4);background:rgba(245,229,225,.35)}
+.song-main b{font-family:var(--font-display);letter-spacing:.03em}
+.song-note{background:#fffaf2;border-left:2px solid var(--accent);border-radius:0 8px 8px 0}
+
+.mixer-row{border-bottom:1px solid var(--line)}
+.mix-toggle{background:transparent;border:1px solid var(--line-strong);border-radius:50%;color:var(--txt-2)}
+.mix-toggle.on{background:var(--accent);border-color:transparent;color:#fff}
+
+/* 助眠小屋：腮红雾面呼吸区 + 细线定时 */
+.breath-box{
+  background:radial-gradient(115% 100% at 50% 0%,#f9e8e1 0%,rgba(247,230,224,.6) 56%,rgba(250,244,235,0) 96%);
+  border:none;border-radius:22px;
+}
+.timer-box{background:transparent;border:1px solid var(--line);border-radius:16px}
+.timer-k{letter-spacing:.14em;color:var(--txt-3)}
+.timer-clock{font-family:var(--font-display)}
+.breath-steps i{background:transparent;border:1px solid var(--line-strong);letter-spacing:.06em}
+.breath-steps i.on{background:var(--accent);border-color:transparent}
+
+/* ---------------------------------------------------------------------------
+   7) 游戏 · 01–05 色彩海报小砖块（莫兰迪水彩底，错落网格）
+   --------------------------------------------------------------------------- */
+.rank-card{border-top:none;padding:2px 0 14px;gap:16px;background:transparent}
+.rank-badge{width:64px;height:64px;filter:none}
+.rank-name{font-size:23px;letter-spacing:.07em}
+.rank-name small{letter-spacing:.14em;color:var(--txt-3);font-weight:600}
+.rank-bar{background:#efe0d5;border:none;border-radius:999px;height:6px;margin:10px 0 8px}
+.rank-bar i{background:linear-gradient(90deg,#d99a8c,var(--accent));box-shadow:none}
+.rank-meta{color:var(--txt-2);letter-spacing:.04em}
+.rank-meta b{color:var(--txt);font-size:14px}
+.partner-paws{border-left:1px solid var(--line);color:var(--txt-2);letter-spacing:.03em}
+.forfeit-bar{
+  background:transparent;border:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  border-radius:0;box-shadow:none;padding:14px 0;margin-top:2px;
+}
+.forfeit-bar-main b{font-family:var(--font-display);letter-spacing:.08em}
+.forfeit-bar .btn{border-radius:999px}
+
+.game-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  margin-top:20px;align-items:start;padding-bottom:18px;
+}
+.game-card{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  gap:2px;min-height:168px;padding:46px 14px 14px;border-radius:14px;border:none;
+  box-shadow:none;overflow:hidden;text-align:left;
+  transition:transform .24s var(--spring);
+  background:radial-gradient(130% 120% at 16% 10%,#f1ead9 0%,#e3e8d6 55%,#d6dfc8 100%);
+}
+.game-grid .game-card:nth-child(1)::before{content:"01"}
+.game-grid .game-card:nth-child(2)::before{content:"02"}
+.game-grid .game-card:nth-child(3)::before{content:"03"}
+.game-grid .game-card:nth-child(4)::before{content:"04"}
+.game-grid .game-card:nth-child(5)::before{content:"05"}
+.game-card::before{
+  position:absolute;left:14px;top:10px;z-index:2;
+  font-family:var(--font-display);font-size:24px;font-weight:600;letter-spacing:.02em;
+  color:rgba(47,33,36,.34);line-height:1;
+}
+.game-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(96,52,60,.12)}
+.game-card:active{transform:translateY(1px) scale(.98);box-shadow:none;transition-duration:.06s}
+.game-card .g-art{
+  position:absolute;right:-6px;top:24px;width:76px;height:76px;border-radius:0;box-shadow:none;
+  margin:0;transform:rotate(7deg);opacity:.96;filter:drop-shadow(0 6px 10px rgba(80,50,40,.14));
+  pointer-events:none;
+}
+.game-card .g-tag{
+  position:static;align-self:flex-start;margin:0 0 1px;padding:0;border-radius:0;background:none;
+  font-size:9.5px;font-weight:700;letter-spacing:.2em;color:rgba(47,33,36,.55);
+}
+.game-card b{
+  font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.32;
+  letter-spacing:.05em;color:#2f2124;padding:0;position:relative;z-index:1;
+}
+.game-card .g-desc{font-size:11px;color:rgba(47,33,36,.6);line-height:1.45;letter-spacing:.04em;position:relative;z-index:1}
+
+/* 莫兰迪水彩底色：五张各一格 */
+.game-card.g-gomoku{background:radial-gradient(130% 120% at 14% 8%,#eff2e4 0%,#dde7d2 56%,#cad9be 100%)}
+.game-card.g-miner{background:radial-gradient(130% 120% at 14% 8%,#fbefd8 0%,#f3dfba 56%,#e8cb9a 100%)}
+.game-card.g-pictionary{background:radial-gradient(130% 120% at 14% 8%,#eef3f3 0%,#d7e5e7 56%,#c2d6da 100%)}
+.game-card.g-memory{background:radial-gradient(130% 120% at 14% 8%,#fbeceb 0%,#f0d6d6 56%,#e3bfc2 100%)}
+.game-card.g-blind{background:radial-gradient(130% 120% at 14% 8%,#f1edf5 0%,#e0d7ea 56%,#cdc1dd 100%)}
+.game-card.g-gomoku::before{color:rgba(58,78,50,.5)}
+.game-card.g-miner::before{color:rgba(110,76,36,.5)}
+.game-card.g-pictionary::before{color:rgba(46,82,92,.5)}
+.game-card.g-memory::before{color:rgba(112,54,62,.5)}
+.game-card.g-blind::before{color:rgba(76,58,102,.5)}
+
+/* 错落：手机两列高低错开，桌面五张一排上下起伏 */
+@media(max-width:859px){
+  .game-grid{grid-template-columns:1fr 1fr}
+  .game-card:nth-child(1),.game-card:nth-child(4){min-height:182px}
+  .game-card:nth-child(2),.game-card:nth-child(3),.game-card:nth-child(5){min-height:156px}
+  .game-card:nth-child(even){transform:translateY(16px)}
+  .game-card:nth-child(even):hover{transform:translateY(13px)}
+  .game-card:nth-child(even):active{transform:translateY(17px) scale(.98)}
+  .game-card:nth-child(5){grid-column:1 / -1;min-height:126px;padding-top:40px}
+  .game-card:nth-child(5) .g-art{top:16px;width:74px;height:74px}
+}
+@media(min-width:860px){
+  .game-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding-bottom:24px}
+  .game-grid .game-card{padding:44px 14px 15px;min-height:186px;border-radius:14px}
+  .game-grid .game-card .g-art{width:84px;height:84px;right:-8px;top:34px;border-radius:0}
+  .game-grid .game-card b{font-size:15.5px}
+  .game-grid .game-card .g-desc{font-size:11px}
+  .game-grid .game-card .g-tag{font-size:9px;padding:0;right:auto;top:auto}
+  .game-grid .game-card:nth-child(1),.game-grid .game-card:nth-child(3),.game-grid .game-card:nth-child(5){min-height:206px}
+  .game-grid .game-card:nth-child(2),.game-grid .game-card:nth-child(4){min-height:178px;transform:translateY(22px)}
+  .game-grid .game-card:nth-child(2):hover,.game-grid .game-card:nth-child(4):hover{transform:translateY(19px)}
+  .game-grid .game-card:nth-child(2):active,.game-grid .game-card:nth-child(4):active{transform:translateY(23px) scale(.98)}
+}
+.game-stage{margin-top:6px}
+.stage-box{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:16px 0 4px}
+.stage-head h3{font-size:21px;letter-spacing:.06em}
+/* 盲选心动卡：同样脱下白盒子，直接写在纸上 */
+.blind-card{background:transparent;border:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:16px 2px}
+.blind-opt{background:#fffaf3;border:1px solid var(--line-strong);border-radius:12px;box-shadow:none}
+.blind-handoff{background:radial-gradient(120% 130% at 50% 0%,#f9e8e1 0%,rgba(247,230,224,.64) 58%,rgba(250,244,235,0) 100%);border:1px dashed var(--line-strong);border-radius:20px}
+.blind-handoff .bh-ico{background:var(--accent);box-shadow:none}
+.blind-reveal-head{background:radial-gradient(120% 120% at 50% 0%,#f9e8e1 0%,rgba(247,230,224,.5) 60%,rgba(250,244,235,0) 100%);border:none}
+.blind-match{background:#fffaf3;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.blind-none{background:transparent;border:1px dashed var(--line-strong);border-radius:14px}
+
+/* ---------------------------------------------------------------------------
+   8) 手账 · 分类胶囊极简 + 封蜡慢信 / 金箔 / 拍立得直落纸底
+   --------------------------------------------------------------------------- */
+.j-tabs{
+  display:flex;gap:15px;flex-wrap:nowrap;overflow-x:auto;margin:2px 0 18px;padding:0;
+  border-radius:0;background:transparent;border:none;border-bottom:1px solid var(--line);box-shadow:none;
+  scrollbar-width:none;
+}
+.j-tab{
+  flex:0 0 auto;min-height:40px;padding:0 0 11px;border-radius:0;gap:4px;
+  font-family:var(--font-display);font-size:13.5px;font-weight:600;letter-spacing:.05em;color:var(--txt-2);
+}
+@media(min-width:420px){.j-tabs{gap:22px}.j-tab{font-size:14.5px;letter-spacing:.1em}}
+.j-tab.on{background:transparent;color:var(--accent);box-shadow:none}
+.j-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.j-tab .jt-badge{background:var(--soft);color:#8f2a41;font-family:var(--font-num)}
+.j-tab.on .jt-badge{background:var(--soft);color:#8f2a41}
+.j-tab .j-dot{background:var(--accent);box-shadow:none}
+.j-tab.on .j-dot{box-shadow:none}
+
+.mail-grid{gap:10px 30px}
+.letter{background:transparent;border-top:1px solid var(--line);padding:20px 0 8px}
+.letter::before{display:none}
+.letter-day{font-family:var(--font-num);font-size:11px;letter-spacing:.14em;color:var(--txt-3)}
+.letter h3{font-family:var(--font-display);font-size:clamp(20px,4.6vw,25px);line-height:1.5;letter-spacing:.04em;margin:8px 0 16px}
+.ans-box{background:#fffaf3;border:1px solid rgba(88,52,56,.14);border-radius:12px}
+.ans-box.mine{border-left:3px solid var(--accent)}
+.ans-box.theirs{border-left:3px solid var(--pink)}
+.ans-who{letter-spacing:.08em;color:var(--txt-2)}
+.ans-text{font-family:var(--font-display);font-weight:500;letter-spacing:.03em;color:var(--txt)}
+.ans-locked{background:transparent;border:1px dashed var(--line-strong)}
+.locked-lines i{background:#ead9cf}
+.sealed{color:var(--ok)}
+
+.wax-section,.scratch-section,.polaroid-section{margin-top:0}
+.wax-head,.v3-head{margin-bottom:8px}
+.wax-head h3,.v3-head h3{font-family:var(--font-display);font-size:18.5px;font-weight:600;letter-spacing:.07em}
+.wax-grid{gap:18px}
+/* 封蜡信封：奶油纸信封直接落在纸上 */
+.env{
+  background:linear-gradient(180deg,#fffaf2 0%,#f8e9d8 100%);border:1px solid rgba(88,52,56,.16);
+  border-radius:10px;box-shadow:0 10px 22px rgba(120,70,60,.08);
+  transition:transform .24s var(--spring),box-shadow .24s ease,border-color .24s ease;
+}
+.env:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(120,70,60,.12)}
+.env .env-flap{background:linear-gradient(180deg,#fffdf8 0%,#f9ecdc 100%);filter:drop-shadow(0 2px 2px rgba(150,100,80,.14))}
+.env-when{font-family:var(--font-display);letter-spacing:.05em;color:#4a2735}
+.env-when em{color:var(--accent)}
+.env-sub{color:var(--txt-2);letter-spacing:.06em}
+.env-peek{color:var(--accent);letter-spacing:.06em}
+.letter-paper{
+  border-radius:10px;border:1px solid rgba(88,52,56,.14);
+  background:radial-gradient(125% 90% at 8% 0%,#fffdf8 0%,#fdf5ea 55%,#f9ead9 100%);
+  box-shadow:0 10px 22px rgba(120,70,60,.09);
+}
+.paper-body{color:var(--txt)}
+.paper-when{color:var(--txt-2)}
+.paper-when b{color:var(--accent)}
+.wax-chip,.v3-chip{background:transparent;border:1px solid var(--line-strong);letter-spacing:.06em;font-weight:600}
+.wax-chip.on,.v3-chip.on{background:var(--accent);border-color:transparent;color:#fff;box-shadow:none}
+
+/* 刮刮乐：玫瑰金箔卡 */
+.scratch-stage{
+  border-radius:14px;border:1px solid rgba(88,52,56,.14);box-shadow:0 10px 22px rgba(120,70,60,.08);
+  background:radial-gradient(125% 140% at 10% 0%,#fff9f1 0%,#fbece2 54%,#f6dfd8 100%);
+}
+.scratch-wish{font-family:var(--font-display);letter-spacing:.04em;color:var(--txt)}
+.scratch-stamp{color:var(--accent);border-color:rgba(184,60,84,.5);background:rgba(255,244,240,.72)}
+.scratch-rec{background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 2px 12px 14px}
+.scratch-rec::before{background:linear-gradient(180deg,#e0b070,var(--accent))}
+.scratch-rec-date{color:var(--txt-3);letter-spacing:.08em}
+.scratch-rec-text{font-family:var(--font-display);color:var(--txt);letter-spacing:.03em}
+.v3-tag{background:var(--soft);border:none;color:#8f2a41;letter-spacing:.1em}
+.scratch-drawn-head b{font-family:var(--font-display);letter-spacing:.07em}
+.scratch-drawn{margin-top:18px}
+
+/* 拍立得：白边相纸 + 纸胶带，直接铺在画册纸上 */
+.polaroid{
+  background:linear-gradient(178deg,#fffefb 0%,#fdf8f1 100%);border:1px solid rgba(88,52,56,.12);
+  box-shadow:0 10px 22px rgba(120,70,60,.13),0 2px 5px rgba(120,70,60,.07);
+}
+.pola-title{font-family:var(--font-display);letter-spacing:.03em}
+.pola-date{color:var(--txt-2)}
+.polaroid-section .pola-wall{padding-top:18px}
+.pola-compose-preview .polaroid{box-shadow:0 10px 22px rgba(120,70,60,.13)}
+
+#historyCard{margin-top:0}
+.history-item{background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px}
+.history-item .hq{font-family:var(--font-display);letter-spacing:.04em;font-size:15.5px}
+.history-item .ha{color:var(--txt-2)}
+.history-item .ha b{color:var(--txt)}
+.settings-form .frow{gap:12px}
+.divider{margin:16px 0}
+
+/* ---------------------------------------------------------------------------
+   9) 底部导航：极薄磨砂胶囊条，选中=莓红细线图标 + 4px 小圆点 + 淡底晕
+   --------------------------------------------------------------------------- */
+.dock{
+  width:min(408px,calc(100% - 30px));gap:0;padding:4px 8px;border-radius:999px;
+  background:rgba(250,244,235,.8);border:1px solid rgba(88,52,56,.12);
+  box-shadow:0 10px 26px rgba(90,50,60,.13),inset 0 1px 0 rgba(255,255,255,.62);
+  backdrop-filter:blur(14px) !important;-webkit-backdrop-filter:blur(14px) !important;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+}
+.dock button{
+  position:relative;height:48px;border-radius:999px;gap:2px;
+  font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.16em;
+  color:var(--txt-2);background:transparent;box-shadow:none;
+  transition:color .2s ease,transform .24s var(--spring);
+}
+.dock button .ic{width:20px;height:20px;stroke-width:1.7}
+.dock button[aria-current="page"]{
+  background:radial-gradient(62% 74% at 50% 80%,rgba(184,60,84,.14) 0%,rgba(184,60,84,0) 100%);
+  color:var(--accent);box-shadow:none;
+}
+.dock button[aria-current="page"] .ic{stroke-width:2}
+.dock button[aria-current="page"]::after{
+  content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;
+  border-radius:50%;background:var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   10) 弹层 / toast 小修（保持手账纸与和纸胶带）
+   --------------------------------------------------------------------------- */
+.sheet-wrap{background:rgba(46,30,34,.46)}
+.sheet{background:linear-gradient(180deg,#fffdf9 0%,#fcf6ee 100%);border:1px solid rgba(88,52,56,.14);box-shadow:0 -14px 44px rgba(60,30,40,.24)}
+.sheet-head h3{letter-spacing:.06em}
+.toast{background:rgba(47,33,36,.93);border-color:rgba(255,235,225,.16)}
+.toast.good{background:rgba(92,138,114,.97)}
+.toast.warn{background:rgba(184,96,74,.97)}
+.set-block{background:#fffaf3;border:1px solid rgba(88,52,56,.12);border-radius:14px;box-shadow:none}
+.moon-fact{background:transparent;border:1px solid var(--line);border-radius:12px}
+
+/* 窄屏微调 */
+@media(max-width:359px){
+  .view{padding:0 14px}
+  .yard-tools,.yard-info,.yard-board,.plant-wrap{margin-left:14px;margin-right:14px}
+  .yard-info .rb-item{padding:0 4px}
+  .yard-info .rb-k{font-size:9px;letter-spacing:.06em}
+  .yard-info .rb-v{font-size:10.5px}
+  .pc-night{padding:16px 76px 16px 18px}
+  .pc-night::after{right:56px}
+  .pc-night::before{right:19px}
+  .pc-mood{padding:18px 16px 14px}
+  .game-card{padding:42px 12px 12px}
+  .game-card b{font-size:15.5px}
+  .dock{width:calc(100% - 20px);padding:4px 4px}
+  .dock button{font-size:9.5px;letter-spacing:.1em}
+  .j-tabs{gap:18px}
+  .j-tab{font-size:13.5px}
+}
