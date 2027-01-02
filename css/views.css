@@ -1572,3 +1572,50 @@ html[data-cinema="off"] .dock button{color:#D3B3AC}
 .rb-v b{color:#B5304B}
 .scratch-drawn-head span{color:var(--txt-2)}
 .j-tab.on .jt-badge{background:rgba(84,18,32,.36);color:#fff}
+
+/* ============================================================================
+   v6.1 · 放映厅「网页直嵌幕布」：常用片源幕布打开 · 任意 http(s) 网页 iframe · 全屏幕布
+   ============================================================================ */
+.src-main{position:relative;display:inline-flex;max-width:100%}
+.src-item{align-items:center;gap:5px}
+.src-embed{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:0 11px;border-radius:16px;border:1.5px solid #EBC9CD;background:linear-gradient(180deg,#FFF7F4,#FBEAE6);color:#8E2F47;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #EBD3CC;transition:transform .18s var(--spring),border-color .2s,background .2s}
+.src-embed .ic{width:13px;height:13px;stroke-width:2.2;color:#C24E64}
+.src-embed:hover{border-color:var(--accent);transform:translateY(-1px)}
+.src-embed:active{transform:translateY(1px) scale(.97)}
+.src-embed:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#view-screening.lights-off .src-embed{background:linear-gradient(180deg,#3B222C,#2D1821);border-color:#6A4350;color:#FFE7D4;box-shadow:0 2px 0 #1c0f15}
+#view-screening.lights-off .src-embed .ic{color:#F4B36C}
+
+/* 内嵌态：弹幕层与气泡层不拦鼠标，网页里的登录、点选、滚动都能直达 */
+.screen-cloth.has-embed .dm-layer{pointer-events:none}
+.screen-cloth.has-embed .burst-layer{pointer-events:none}
+.embed-tools{position:absolute;right:10px;top:10px;z-index:6;display:flex;align-items:center;gap:6px}
+.embed-tools[hidden]{display:none}
+.embed-tool,.embed-tools .embed-exit{position:static;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,235,225,.42);background:rgba(32,18,27,.82);color:#FFF3E3;font-size:11.5px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .16s var(--spring),background .2s,border-color .2s}
+.embed-tool:hover{background:rgba(52,30,42,.92);border-color:rgba(255,225,200,.7);color:#FFF8EE}
+.embed-tool:active,.embed-tools .embed-exit:active{transform:scale(.95)}
+.embed-tool[hidden],.embed-tools .embed-exit[hidden]{display:none}
+.embed-tool:focus-visible,.embed-tools .embed-exit:focus-visible{outline:2px solid #FFE0A6;outline-offset:2px}
+.embed-web-hint{margin:2px 2px 0;font-size:11.5px;line-height:1.5;color:#6F545A}
+.embed-web-hint[hidden]{display:none}
+#view-screening.lights-off .embed-web-hint{color:#E3C5B5}
+
+/* 全屏幕布：幕布铺满视口，5 键反应气泡浮在底部居中，弹幕照常从上面飘过 */
+html.screen-full, html.screen-full body{overflow:hidden !important}
+html.screen-full #view-screening{position:relative;z-index:75} /* 让全屏幕布/反应气泡整个放映厅叠在底部 dock(60) 之上 */
+#view-screening .screen-cloth.is-full{position:fixed;inset:0;z-index:70;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none;transform:none;background:#0c070b}
+#view-screening .screen-cloth.is-full .screen-badge{left:14px;top:14px}
+#view-screening .screen-cloth.is-full .embed-tools{right:14px;top:14px}
+#view-screening .burst-bar.full-float{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(360px,calc(100vw - 20px));margin:0;padding:6px;border-radius:22px;background:rgba(24,13,19,.7);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+
+@media(max-width:559px){
+  .embed-tools{display:grid;grid-template-columns:auto auto;gap:5px;justify-items:end}
+  #embedOpenTab{grid-column:1 / -1}
+  .embed-tool,.embed-tools .embed-exit{min-height:34px;padding:0 9px;font-size:11px}
+  .screen-cloth.has-embed .screen-badge{font-size:10.5px;padding:3px 8px;gap:4px}
+  .screen-cloth.has-embed .screen-badge .ic{width:12px;height:12px}
+}
+@media(max-width:359px){
+  .embed-tool,.embed-tools .embed-exit{font-size:10px;padding:0 7px}
+  .screen-cloth.has-embed .screen-badge{font-size:10px;padding:3px 7px}
+}

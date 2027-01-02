@@ -202,14 +202,14 @@
     <header class="view-head has-act">
       <div>
         <h2>草坪幕布 · 票根放映厅</h2>
-        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；也能把 B 站、YouTube 或本地视频直接放进幕布里。</p>
+        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；也能把 B 站、YouTube、本地视频，或朋友的观影站这类网页直接放进幕布里。</p>
       </div>
       <button type="button" class="lights-btn" id="btnLights" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg><span id="btnLightsLabel">关灯看片</span></button>
     </header>
     <section class="src-bar" aria-label="常用片源">
       <div class="src-bar-head">
         <b><svg class="ic sm" aria-hidden="true"><use href="#ic-link"></use></svg>常用片源</b>
-        <span class="soft tiny">新标签打开，小院的倒计时、气泡和票根还在原地等你</span>
+        <span class="soft tiny">点卡片新标签打开；带「幕布打开」的可直接放进幕布，小院的倒计时、气泡和票根还在原地等你</span>
       </div>
       <div class="src-pills" id="cinemaSources"></div>
     </section>
@@ -220,16 +220,21 @@
         <div class="dm-layer" id="dmLayer"></div>
         <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
         <div class="screen-empty" id="dmEmpty">发一条弹幕，让它在幕布上飘过去</div>
-        <button type="button" class="embed-exit" id="embedExit" hidden aria-label="退出内嵌回到弹幕幕布">退出内嵌 ✕</button>
+        <div class="embed-tools" id="embedTools" hidden>
+          <a class="embed-tool" id="embedOpenTab" href="#" target="_blank" rel="noopener noreferrer" hidden>新标签打开 ↗</a>
+          <button type="button" class="embed-tool" id="embedFull" aria-pressed="false">全屏幕布</button>
+          <button type="button" class="embed-exit" id="embedExit" hidden aria-label="退出内嵌回到弹幕幕布">退出内嵌 ✕</button>
+        </div>
       </div>
       <div class="screen-play-bar">
+        <p class="embed-web-hint" id="embedWebHint" hidden>若站内无法保持登录（如 Safari 拦跨站 Cookie），点右上「新标签打开」</p>
         <form class="embed-form" id="embedForm" autocomplete="off">
-          <input type="text" id="embedInput" maxlength="400" placeholder="贴 B站 / YouTube 链接或视频直链…" aria-label="幕布播放链接">
+          <input type="text" id="embedInput" maxlength="400" placeholder="贴 B站 / YouTube / 视频直链 / 网页…" aria-label="幕布播放链接">
           <button type="submit" class="btn small">在幕布上放</button>
         </form>
         <div class="embed-local-row">
           <button type="button" class="btn tiny ghost" id="embedFileBtn"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>放本地视频</button>
-          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链都行，弹幕和反应气泡照常飘在上面</span>
+          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链 · 任意 http(s) 网页都行，弹幕和反应气泡照常飘在上面</span>
           <input type="file" id="embedFile" class="local-file" accept="video/mp4,video/webm,.mp4,.webm,video/*" aria-label="选择本地视频" tabindex="-1">
         </div>
       </div>

@@ -395,6 +395,8 @@ function tickSync(){
   updateSyncClock();
 }
 function pauseScreening(){
+  /* v6.1：离开放映厅先把全屏幕布收回来，别让 fixed 幕布盖住别的场景 */
+  try { if(screenFull) exitScreenFull(true); } catch(e){}
   /* 离开放映厅：清掉飘完/飘到一半的弹幕、反应气泡与倒计时节点，绝不让它们在后臺继续动画烧 GPU */
   var layer = $('#dmLayer'); if(layer) clear(layer);
   var bl = $('#burstLayer'); if(bl) clear(bl);
@@ -594,10 +596,27 @@ function fireBurst(b){
    ============================================================ */
 var CINEMA_SRC_KEY = 'yard.cinemaSources.v1';
 var CINEMA_PRESET_SOURCES = [
-  { id:'godshan', name:'朋友的观影站', note:'自备登录', url:'https://www.godshan.cloud/', ico:'友' },
-  { id:'bilibili', name:'哔哩哔哩', note:'弹幕老地方', url:'https://www.bilibili.com/', ico:'B' },
-  { id:'youtube', name:'YouTube', note:'海外片源', url:'https://www.youtube.com/', ico:'▶' }
+  { id:'godshan', name:'朋友的观影站', note:'自备登录', url:'https://www.godshan.cloud/', ico:'友', embed:true },
+  { id:'bilibili', name:'哔哩哔哩', note:'弹幕老地方', url:'https://www.bilibili.com/', ico:'B', embed:false },
+  { id:'youtube', name:'YouTube', note:'海外片源', url:'https://www.youtube.com/', ico:'▶', embed:false }
 ];
+/* v6.1：这些站点会自动禁掉 iframe（X-Frame-Options / CSP frame-ancestors），不给「幕布打开」按钮，免得点进去一片白 */
+var EMBED_BLOCKED_HOSTS = [
+  'youtube.com', 'youtu.be', 'google.com', 'bilibili.com', 'b23.tv', 'bili2233.cn',
+  'baidu.com', 'weibo.com', 'zhihu.com', 'douyin.com', 'tiktok.com', 'x.com', 'twitter.com',
+  'facebook.com', 'instagram.com', 'github.com', 'taobao.com', 'jd.com', 'qq.com', '163.com',
+  'netflix.com', 'spotify.com', 'apple.com', 'microsoft.com', 'amazon.com'
+];
+function isLikelyFrameBlocked(host){
+  host = String(host || '').toLowerCase().replace(/^www\./, '');
+  if(!host) return false;
+  return EMBED_BLOCKED_HOSTS.some(function(h){ return host === h || host.slice(-(h.length + 1)) === ('.' + h); });
+}
+function sourceEmbeddable(s){
+  if(!s) return false;
+  if(s.custom) return !isLikelyFrameBlocked(cHostOf(s.url));
+  return !!s.embed;
+}
 var EMBED_VIDEO_MAX = 500 * 1024 * 1024;
 function cClean(v, max){
   if(v === null || v === undefined) return '';
@@ -628,7 +647,7 @@ function loadCustomSources(){
     var url = cSafeHttpUrl(x.url, 300);
     if(!url) return;
     var name = cClean(x.name, 12) || cHostOf(url) || '常用片源';
-    out.push({ id: cClean(x.id, 24) || ('c' + i), name: name, note: cClean(x.note, 16) || cHostOf(url), url: url, ico: name.slice(0, 1), custom: true });
+    out.push({ id: cClean(x.id, 24) || ('c' + i), name: name, note: cClean(x.note, 16) || cHostOf(url), url: url, ico: name.slice(0, 1), custom: true, embed: !isLikelyFrameBlocked(cHostOf(url)) });
   });
   return out;
 }
@@ -650,21 +669,40 @@ function renderSources(){
         el('small', { text: s.note || cHostOf(s.url) })
       ])
     ]);
+    /* 主卡片依旧是新标签打开；自定义片源的删除按钮叠在主卡片右上角 */
+    var main = el('span', { class:'src-main' }, [a]);
     if(s.custom){
-      var wrap = el('span', { class:'src-item' }, [a]);
       var del = el('button', { type:'button', class:'src-del', 'aria-label': '移除片源 ' + s.name, text:'×' });
       del.addEventListener('click', function(){ removeCustomSource(s.id); });
-      wrap.appendChild(del);
-      box.appendChild(wrap);
-    } else {
-      box.appendChild(a);
+      main.appendChild(del);
     }
+    var item = el('span', { class:'src-item' }, [main]);
+    /* v6.1：非明显禁嵌入的片源多一个小而清楚的「幕布打开」按钮，一点直接塞进草坪幕布 */
+    if(sourceEmbeddable(s)){
+      var em = el('button', { type:'button', class:'src-embed', title: '直接在草坪幕布里打开 ' + s.name, 'aria-label': '在幕布上打开 ' + s.name }, [
+        icon('film', 'sm'), el('span', { text:'幕布打开' })
+      ]);
+      em.addEventListener('click', function(){ openSourceInCloth(s); });
+      item.classList.add('has-embed');
+      item.appendChild(em);
+    }
+    box.appendChild(item);
   });
   var add = el('button', { type:'button', class:'src-add', id:'btnAddSource' }, [
     icon('plus', 'sm'), el('span', { text:'添加片源' })
   ]);
   add.addEventListener('click', openAddSourceSheet);
   box.appendChild(add);
+}
+function openSourceInCloth(s){
+  if(!s) return;
+  var url = cSafeHttpUrl(s.url, 400);
+  if(!url){ toast('这个片源的网址有点问题，点开新标签试试', 'warn'); return; }
+  enterEmbed({ type:'web', url: url, title: s.name || cHostOf(url) || '内嵌网页', key: url });
+  try {
+    var st = $('#dmStage');
+    if(st && st.scrollIntoView) st.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  } catch(e){}
 }
 function removeCustomSource(id){
   var target = null;
@@ -703,7 +741,7 @@ function openAddSourceSheet(){
       var name = cClean(nameIn.value, 12) || host || '常用片源';
       var dupe = customSources.some(function(x){ return x.url === url; });
       if(dupe){ toast('这个片源已经在常用里啦'); return; }
-      customSources.push({ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: name, note: host, url: url });
+      customSources.push({ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: name, note: host, url: url, custom: true, embed: !isLikelyFrameBlocked(host) });
       if(!saveCustomSources(customSources)) toast('没存下来，稍后再试试', 'warn');
       renderSources();
       closeSheet();
@@ -717,20 +755,33 @@ function openAddSourceSheet(){
 function ytEmbed(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&enablejsapi=1'; }
 function parseEmbedTarget(input){
   var raw = String(input || '').trim();
-  if(!raw || raw.length > 400) return { error:'链接太长或者空着，贴一条 B站 / YouTube / mp4 链接试试' };
+  if(!raw || raw.length > 400) return { error:'链接太长或者空着，贴一条 B站 / YouTube / 网页地址试试' };
   if(/[\u0000-\u001F\u007F]/.test(raw)) return { error:'链接里有些奇怪的字符，检查一下再贴' };
-  var bv = /(BV[0-9A-Za-z]{10})/.exec(raw);
-  if(bv) return { type:'bili', url:'https://player.bilibili.com/player.html?bvid=' + bv[1] + '&autoplay=0&danmaku=0&high_quality=1', title:'B站视频 ' + bv[1], key: bv[1] };
-  var avM = /(?:bilibili\.com\/video\/av(\d{1,12})|^av(\d{1,12})$)/i.exec(raw);
-  if(avM){
-    var aid = avM[1] || avM[2];
-    return { type:'bili', url:'https://player.bilibili.com/player.html?aid=' + aid + '&autoplay=0&danmaku=0', title:'B站视频 av' + aid, key: 'av' + aid };
+  if(/\s/.test(raw)) return { error:'链接里不能带空格，贴一条完整的 http(s) 网址试试' };
+  if(/^(javascript|data|vbscript|file|blob):/i.test(raw)) return { error:'只收 http:// 或 https:// 开头的网址，这种链接不安全，不能放进幕布' };
+  /* 1) 裸 BV 号 / 裸 av 号 */
+  var bareBv = /^(BV[0-9A-Za-z]{10})$/.exec(raw);
+  if(bareBv){
+    return { type:'bili', url:'https://player.bilibili.com/player.html?bvid=' + bareBv[1] + '&autoplay=0&danmaku=0&high_quality=1', title:'B站视频 ' + bareBv[1], key: bareBv[1] };
+  }
+  var bareAv = /^av(\d{1,12})$/i.exec(raw);
+  if(bareAv){
+    return { type:'bili', url:'https://player.bilibili.com/player.html?aid=' + bareAv[1] + '&autoplay=0&danmaku=0', title:'B站视频 av' + bareAv[1], key: 'av' + bareAv[1] };
   }
   var direct = cSafeHttpUrl(raw, 400);
   if(direct){
     try {
       var u = new URL(direct);
       var host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+      /* 2) B站链接：带 BV 号或 av 号走官方播放器 */
+      if(host === 'bilibili.com' || /\.bilibili\.com$/.test(host)){
+        var bv = /(BV[0-9A-Za-z]{10})/.exec(raw);
+        if(bv) return { type:'bili', url:'https://player.bilibili.com/player.html?bvid=' + bv[1] + '&autoplay=0&danmaku=0&high_quality=1', title:'B站视频 ' + bv[1], key: bv[1] };
+        var avM = /\/video\/av(\d{1,12})/i.exec(u.pathname);
+        if(avM) return { type:'bili', url:'https://player.bilibili.com/player.html?aid=' + avM[1] + '&autoplay=0&danmaku=0', title:'B站视频 av' + avM[1], key: 'av' + avM[1] };
+        return { error:'这条 B站链接里没找到 BV 号，复制视频页地址或直接贴 BV 号试试' };
+      }
+      /* 3) YouTube 链接 → 无 Cookie 播放器 */
       if(host === 'youtu.be'){
         var id1 = u.pathname.slice(1).split('/')[0];
         if(/^[A-Za-z0-9_-]{11}$/.test(id1)) return { type:'youtube', url: ytEmbed(id1), title:'YouTube 视频', key: id1 };
@@ -742,20 +793,26 @@ function parseEmbedTarget(input){
         if(mm) return { type:'youtube', url: ytEmbed(mm[1]), title:'YouTube 视频', key: mm[1] };
         return { error:'这个 YouTube 链接里没找到视频编号，点进视频页复制完整网址再贴过来' };
       }
+      /* 4) 视频直链 → <video> */
       if(/\.(mp4|webm)$/i.test(u.pathname)){
         var fname = u.pathname.split('/').filter(Boolean).pop() || '直链视频';
         return { type:'video', url: u.href, title: fname, key: u.href };
       }
       if(host === 'b23.tv' || host === 'bili2233.cn') return { error:'B站短链接没法直接在幕布内嵌，点进视频页复制带 BV 号的完整网址再贴过来' };
-      if(host === 'bilibili.com' || /\.bilibili\.com$/.test(host)) return { error:'这条 B站链接里没找到 BV 号，复制视频页地址或直接贴 BV 号试试' };
-      return { error:'暂时只认 B站 / YouTube / .mp4 .webm 直链；别的链接可以收进「常用片源」，在新标签里打开' };
+      /* 5) v6.1 新增：其余合法 http(s) 网址 → 网页直嵌幕布 */
+      if(!u.hostname || (u.hostname.indexOf('.') === -1 && u.hostname !== 'localhost')){
+        return { error:'这个网址看起来不太完整，检查一下域名再贴' };
+      }
+      return { type:'web', url: u.href, title: host || u.hostname, key: u.href };
     } catch(e){ return { error:'这条链接看起来不太对，再检查一下' }; }
   }
   if(/\.(mp4|webm)(\?.*)?$/i.test(raw)) return { error:'直链要以 http:// 或 https:// 开头' };
   if(/^b23\.tv\//i.test(raw)) return { error:'B站短链接没法直接在幕布内嵌，点进视频页复制带 BV 号的完整网址再贴过来' };
-  return { error:'没认出这条链接：可以贴 B站（带 BV 号）/ YouTube 网址，或者 .mp4 / .webm 直链' };
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(raw)) return { error:'网址要带上 http:// 或 https:// 开头，比如 https://' + raw };
+  return { error:'没认出这条链接：可以贴 B站（带 BV 号）/ YouTube 网址、.mp4 / .webm 直链，或者任意 http(s) 网页地址' };
 }
-var embedState = { active:false, type:'', url:'', objUrl:'', title:'' };
+var embedState = { active:false, type:'', url:'', objUrl:'', title:'', openUrl:'' };
+var screenFull = false;
 function setScreenBadge(txt){
   var b = $('#screenBadgeText');
   if(b) b.textContent = txt;
@@ -768,13 +825,42 @@ function clearEmbedHost(){
     clear(host);
   }
 }
+/* v6.1：全屏幕布（CSS 铺满视口，ESC 或再点退出；弹幕层与 5 键反应气泡依旧浮在上面） */
+function enterScreenFull(){
+  var cloth = $('#dmStage');
+  if(!cloth) return;
+  screenFull = true;
+  document.documentElement.classList.add('screen-full');
+  cloth.classList.add('is-full');
+  var fb = $('#embedFull');
+  if(fb){ fb.setAttribute('aria-pressed', 'true'); fb.textContent = '退出全屏'; }
+  var bar = $('#burstBar'); if(bar) bar.classList.add('full-float');
+}
+function exitScreenFull(silent){
+  if(!screenFull) return;
+  screenFull = false;
+  document.documentElement.classList.remove('screen-full');
+  var cloth = $('#dmStage'); if(cloth) cloth.classList.remove('is-full');
+  var fb = $('#embedFull');
+  if(fb){ fb.setAttribute('aria-pressed', 'false'); fb.textContent = '全屏幕布'; }
+  var bar = $('#burstBar'); if(bar) bar.classList.remove('full-float');
+  if(!silent) toast('回到小院幕布啦');
+}
+function toggleScreenFull(){
+  if(screenFull) exitScreenFull(false);
+  else enterScreenFull();
+}
 function exitEmbed(silent){
+  try { exitScreenFull(true); } catch(e){}
   clearEmbedHost();
   if(embedState.objUrl){ try { URL.revokeObjectURL(embedState.objUrl); } catch(e){} }
-  embedState = { active:false, type:'', url:'', objUrl:'', title:'' };
-  var cloth = $('#dmStage'); if(cloth) cloth.classList.remove('has-embed');
+  embedState = { active:false, type:'', url:'', objUrl:'', title:'', openUrl:'' };
+  var cloth = $('#dmStage'); if(cloth) cloth.classList.remove('has-embed', 'embed-web');
   var host = $('#screenEmbed'); if(host) host.hidden = true;
+  var tools = $('#embedTools'); if(tools) tools.hidden = true;
+  var ot = $('#embedOpenTab'); if(ot){ ot.hidden = true; ot.removeAttribute('href'); }
   var ex = $('#embedExit'); if(ex) ex.hidden = true;
+  var hint = $('#embedWebHint'); if(hint) hint.hidden = true;
   var empty = $('#dmEmpty'); if(empty) empty.style.display = '';
   setScreenBadge('草坪幕布 · 飘屏弹幕');
   if(!silent) toast('回到弹幕幕布啦');
@@ -783,9 +869,16 @@ function enterEmbed(desc){
   var host = $('#screenEmbed');
   if(!host || !desc || !desc.type) return;
   exitEmbed(true);
-  embedState = { active:true, type:desc.type, url:desc.url, objUrl:desc.objUrl || '', title:desc.title || '' };
+  var isWeb = desc.type === 'web';
+  var openUrl = '';
+  if(isWeb) openUrl = desc.url;
+  else if(desc.type === 'video' && /^https?:\/\//i.test(desc.url || '')) openUrl = desc.url;
+  embedState = { active:true, type:desc.type, url:desc.url, objUrl:desc.objUrl || '', title:desc.title || '', openUrl: openUrl };
   var cloth = $('#dmStage');
-  if(cloth) cloth.classList.add('has-embed');
+  if(cloth){
+    cloth.classList.add('has-embed');
+    cloth.classList.toggle('embed-web', isWeb);
+  }
   host.hidden = false;
   if(desc.type === 'bili' || desc.type === 'youtube'){
     var f = el('iframe', {
@@ -805,11 +898,28 @@ function enterEmbed(desc){
       var p = v.play();
       if(p && p.catch) p.catch(function(){});
     } catch(e){}
+  } else if(isWeb){
+    var wf = el('iframe', {
+      src: desc.url,
+      title: (desc.title ? desc.title + ' · ' : '') + '网页内嵌',
+      allow:'autoplay; fullscreen; picture-in-picture',
+      allowfullscreen: true,
+      referrerpolicy:'no-referrer-when-downgrade',
+      frameborder:'0', loading:'eager'
+    });
+    host.appendChild(wf);
   }
+  var tools = $('#embedTools'); if(tools) tools.hidden = false;
   var ex = $('#embedExit'); if(ex) ex.hidden = false;
+  var ot = $('#embedOpenTab');
+  if(ot){
+    if(openUrl){ ot.href = openUrl; ot.hidden = false; }
+    else { ot.removeAttribute('href'); ot.hidden = true; }
+  }
+  var hint = $('#embedWebHint'); if(hint) hint.hidden = !isWeb;
   var empty = $('#dmEmpty'); if(empty) empty.style.display = 'none';
-  setScreenBadge('幕布放映中 · 弹幕照常飘');
-  toast('幕布放起来啦，弹幕和反应气泡照常飘');
+  setScreenBadge(isWeb ? '网页内嵌 · 可直接操作' : '幕布放映中 · 弹幕照常飘');
+  toast(isWeb ? ('「' + (desc.title || '网页') + '」放进幕布啦，可以直接在里面操作') : '幕布放起来啦，弹幕和反应气泡照常飘');
 }
 function startEmbedFromInput(raw){
   var desc = parseEmbedTarget(raw);
@@ -843,6 +953,11 @@ function setupCinemaV5(){
   }
   var ex = $('#embedExit');
   if(ex) ex.addEventListener('click', function(){ exitEmbed(false); });
+  var full = $('#embedFull');
+  if(full) full.addEventListener('click', function(){ toggleScreenFull(); });
+  document.addEventListener('keydown', function(e){
+    if((e.key === 'Escape' || e.key === 'Esc') && screenFull){ exitScreenFull(false); }
+  });
   var fb = $('#embedFileBtn'), fi = $('#embedFile');
   if(fb && fi) fb.addEventListener('click', function(){ try { fi.click(); } catch(e){} });
   if(fi) fi.addEventListener('change', function(){
@@ -859,10 +974,14 @@ function setupCinemaV5(){
     customSources: function(){ return customSources; },
     renderSources: renderSources,
     handleLocalVideoPick: handleLocalVideoPick,
-    startEmbedFromInput: startEmbedFromInput
+    startEmbedFromInput: startEmbedFromInput,
+    openSourceInCloth: openSourceInCloth,
+    toggleScreenFull: toggleScreenFull,
+    isFull: function(){ return screenFull; },
+    sourceEmbeddable: sourceEmbeddable
   };
 }
 
 export {
-  setupScreening, emitDanmaku, spawnDanmaku, flushDanmaku, sendDanmaku, renderScreening, findTonightMovie, renderTonightTicket, renderWatchList, setTonight, removeMovie, openStubSheet, heartsEl, renderStubs, rateStub, setupCountFx, startSync, runCountdown, tickSync, pauseScreening, updateSyncClock, wheelItems, ptOnWheel, renderWheel, spinWheel, applyCinemaLights, toggleCinemaLights, setupBurstBar, fireBurst, stubPick, countFxEl, WHEEL_COLORS, CINEMA_LIGHTS_KEY, REACT_BURSTS, setupCinemaV2, CINEMA_SRC_KEY, CINEMA_PRESET_SOURCES, parseEmbedTarget, enterEmbed, exitEmbed, renderSources, setupCinemaV5
+  setupScreening, emitDanmaku, spawnDanmaku, flushDanmaku, sendDanmaku, renderScreening, findTonightMovie, renderTonightTicket, renderWatchList, setTonight, removeMovie, openStubSheet, heartsEl, renderStubs, rateStub, setupCountFx, startSync, runCountdown, tickSync, pauseScreening, updateSyncClock, wheelItems, ptOnWheel, renderWheel, spinWheel, applyCinemaLights, toggleCinemaLights, setupBurstBar, fireBurst, stubPick, countFxEl, WHEEL_COLORS, CINEMA_LIGHTS_KEY, REACT_BURSTS, setupCinemaV2, CINEMA_SRC_KEY, CINEMA_PRESET_SOURCES, parseEmbedTarget, enterEmbed, exitEmbed, renderSources, setupCinemaV5, openSourceInCloth, toggleScreenFull, enterScreenFull, exitScreenFull
 };
