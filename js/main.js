@@ -164,7 +164,7 @@ function boot(){
   }, 12000);
   /* 调试/自检句柄（只读状态与性能帧计数） */
   window.__yard = {
-    v: 6,
+    v: 7,
     FX: FX,
     state: S,
     setView: setView,

@@ -1405,6 +1405,8 @@ function renderQueue(){
   if(cnt) cnt.textContent = queue.items.length + ' 首';
   var clr = $('#btnQueueClear');
   if(clr) clr.disabled = !queue.items.length;
+  var qsh = $('#btnQueueShare');
+  if(qsh) qsh.disabled = !queue.items.length;
   if(!queue.items.length){
     box.appendChild(el('div', { class:'empty-note', text:'队列空空的。去上面搜一首歌，或者导入一首本地音频吧。' }));
     return;
@@ -1572,6 +1574,72 @@ function afterQueueChange(){
   renderSongs();
   renderSearchResults();
   renderReco();
+}
+
+/* ============================================================
+   v7 · 今晚歌单「送给 TA 听」（复用 v6 的 #gift= 信封链路）
+   只装线上可播的歌：mhub 整首（platform + trackId + query）与 iTunes 30s 试听；
+   本地音频（local）永不进信封，遇到就温柔跳过并告知。
+   ============================================================ */
+function sharePlaylistToTA(){
+  if(!S.shareGift){ toast('信封还没准备好，稍后再试一次', 'warn'); return; }
+  var list = [];
+  var skippedLocal = 0;
+  var n = queue.items.length;
+  var start = queue.cur >= 0 ? queue.cur : 0;
+  for(var step = 0; step < n && list.length < 8; step++){
+    var it = queue.items[(start + step) % n];
+    if(!it) continue;
+    if(it.source === 'mhub'){
+      if(!it.trackId) continue;
+      list.push({ t: it.title, a: it.artist || '', s: 'mhub', p: it.platform || 'applemusic', id: it.trackId, c: it.cover || '', q: mClean((it.title || '') + ' ' + (it.artist || ''), 120), d: it.duration || 0 });
+    } else if(it.source === 'itunes'){
+      if(!it.trackId || !it.previewUrl) continue;
+      list.push({ t: it.title, a: it.artist || '', s: 'itunes', p: 'itunes', id: it.trackId, c: it.cover || '', pv: it.previewUrl, d: it.duration || 0 });
+    } else {
+      skippedLocal++;
+    }
+  }
+  if(!list.length){
+    toast(skippedLocal ? '队列里只有本地音频，本地文件塞不进信封 · 先搜一首线上歌加进来吧' : '队列里还没有能送出去的线上歌曲', 'warn');
+    return;
+  }
+  if(skippedLocal) toast('本地音频带不进信封，已跳过 ' + skippedLocal + ' 首本地歌');
+  S.shareGift('playlist', { items: list });
+}
+/* 收到 TA 的今晚歌单：清洗后一首首排进今晚队列（不碰本地音频库） */
+function acceptSharedPlaylist(items){
+  if(!Array.isArray(items)) return 0;
+  var ok = 0;
+  var wasEmpty = !queue.items.length;
+  items.slice(0, 8).forEach(function(it){
+    if(!it || typeof it !== 'object') return;
+    var src = it.s === 'mhub' ? 'mhub' : (it.s === 'itunes' ? 'itunes' : '');
+    if(!src) return;
+    var track = sanitizeTrack({
+      source: src,
+      title: it.t,
+      artist: it.a || '未知歌手',
+      cover: it.c || '',
+      platform: it.p || (src === 'itunes' ? 'itunes' : 'applemusic'),
+      trackId: it.id,
+      previewUrl: src === 'itunes' ? (it.pv || '') : '',
+      duration: it.d || 0
+    });
+    if(!track) return;
+    var idx = queueAdd(track);
+    if(idx >= 0) ok++;
+  });
+  if(ok){
+    if(wasEmpty && queue.cur < 0){ queue.cur = 0; }
+    saveQueue();
+    renderQueue();
+    updateTransportUI();
+    nowKey = '';
+    renderNowPlaying();
+    renderSongs();
+  }
+  return ok;
 }
 
 /* ---- search / reco UI ---- */
@@ -1881,7 +1949,9 @@ function setupMusic(){
     togglePlay: togglePlay,
     cycleMode: cycleMode,
     playWallSong: playWallSong,
-    stepSong: stepSong
+    stepSong: stepSong,
+    sharePlaylistToTA: sharePlaylistToTA,
+    acceptSharedPlaylist: acceptSharedPlaylist
   };
 }
 function setupPlayer(){
@@ -1961,6 +2031,8 @@ function bindMusicV5(){
   if(fi) fi.addEventListener('change', function(){ importLocalFiles(fi.files); });
   var clr = $('#btnQueueClear');
   if(clr) clr.addEventListener('click', clearQueue);
+  var qsh = $('#btnQueueShare');
+  if(qsh) qsh.addEventListener('click', sharePlaylistToTA);
 }
 function playWallSong(s){
   if(!s) return;
@@ -2319,5 +2391,6 @@ function setupMusicSleep(){
 
 export {
   mixVol, buildBuffers, ensureAudio, startMix, applyMixGains, toggleMix, stopAllMix, updateMixToggles, setupMixer, currentSong, setupMusic, updateVinylVisual, renderNowPlaying, stepSong, renderSongs, likeSong, breathNow, breathEase, breathFrame, pauseBreath, resumeBreath, startBreath, stopBreath, fmtSleep, updateSleepUI, setSleepTimer, sleepAsleep, loadSongNotes, saveSongNotes, parseTs, fmtTs, syncNoteTimeField, renderSongNotes, submitSongNote, AudioCtor, actx, mixVols, MIX_MAX, MIX_DEFS, MIX_SUB_UNUSED, nowKey, breath, BREATH_PH, sleepT, SNOTE_KEY, noteTimeAuto, setupMusicSleep,
-  MUSIC_SERVER_KEY, DEFAULT_MUSIC_SERVER, PLAYLIST_KEY, LOCAL_AUDIO_DB, SRC_LABEL, searchTracks, fetchItunes, runSearch, loadReco, playTrackAt, playTrackNow, queueAdd, queueInsertNext, queueMove, queueRemoveAt, resolveTrackSource, parseLyricsPayload, importLocalFiles
+  MUSIC_SERVER_KEY, DEFAULT_MUSIC_SERVER, PLAYLIST_KEY, LOCAL_AUDIO_DB, SRC_LABEL, searchTracks, fetchItunes, runSearch, loadReco, playTrackAt, playTrackNow, queueAdd, queueInsertNext, queueMove, queueRemoveAt, resolveTrackSource, parseLyricsPayload, importLocalFiles,
+  sharePlaylistToTA, acceptSharedPlaylist
 };

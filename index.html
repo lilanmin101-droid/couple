@@ -54,6 +54,7 @@
   <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
   <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.6 9.4L12 5l4.4 4.4"/><path d="M4.4 19.6h15.2"/></symbol>
   <symbol id="ic-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4.2 4.2 0 0 0 5.9 0l2.7-2.7a4.2 4.2 0 0 0-5.9-5.9l-1.5 1.5"/><path d="M13.8 10.2a4.2 4.2 0 0 0-5.9 0l-2.7 2.7a4.2 4.2 0 0 0 5.9 5.9l1.5-1.5"/></symbol>
+  <symbol id="ic-edit" viewBox="0 0 24 24"><path d="M4.6 19.4l4.5-1L19 8.5a2.1 2.1 0 0 0-3-3L6.1 15.4z"/><path d="M14.5 7.1l2.4 2.4"/></symbol>
 </defs></svg>
 
 <div id="app">
@@ -202,14 +203,14 @@
     <header class="view-head has-act">
       <div>
         <h2>草坪幕布 · 票根放映厅</h2>
-        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；也能把 B 站、YouTube、本地视频，或朋友的观影站这类网页直接放进幕布里。</p>
+        <p>约好同一秒按下播放，让飘屏弹幕先替你们说说话；贴一条播放页链接，B站、YouTube 直接在幕布里放，其他网站就变成一张「今晚共看」卡片。</p>
       </div>
       <button type="button" class="lights-btn" id="btnLights" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-moon"></use></svg><span id="btnLightsLabel">关灯看片</span></button>
     </header>
     <section class="src-bar" aria-label="常用片源">
       <div class="src-bar-head">
         <b><svg class="ic sm" aria-hidden="true"><use href="#ic-link"></use></svg>常用片源</b>
-        <span class="soft tiny">点卡片新标签打开；带「幕布打开」的可直接放进幕布，小院的倒计时、气泡和票根还在原地等你</span>
+        <span class="soft tiny">点卡片直接用新标签打开（用你浏览器里登录好的会员播）；把播放页链接贴到下面，就会变成一张「今晚共看」卡片</span>
       </div>
       <div class="src-pills" id="cinemaSources"></div>
     </section>
@@ -217,24 +218,24 @@
       <div class="screen-cloth" id="dmStage">
         <span class="screen-badge"><svg class="ic"><use href="#ic-film"></use></svg><b id="screenBadgeText">草坪幕布 · 飘屏弹幕</b></span>
         <div class="screen-embed" id="screenEmbed" hidden></div>
+        <div class="watch-card" id="watchCard" hidden></div>
         <div class="dm-layer" id="dmLayer"></div>
         <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
         <div class="screen-empty" id="dmEmpty">发一条弹幕，让它在幕布上飘过去</div>
         <div class="embed-tools" id="embedTools" hidden>
           <a class="embed-tool" id="embedOpenTab" href="#" target="_blank" rel="noopener noreferrer" hidden>新标签打开 ↗</a>
           <button type="button" class="embed-tool" id="embedFull" aria-pressed="false">全屏幕布</button>
-          <button type="button" class="embed-exit" id="embedExit" hidden aria-label="退出内嵌回到弹幕幕布">退出内嵌 ✕</button>
+          <button type="button" class="embed-exit" id="embedExit" hidden aria-label="收起幕布回到弹幕">收起幕布 ✕</button>
         </div>
       </div>
       <div class="screen-play-bar">
-        <p class="embed-web-hint" id="embedWebHint" hidden>若站内无法保持登录（如 Safari 拦跨站 Cookie），点右上「新标签打开」</p>
         <form class="embed-form" id="embedForm" autocomplete="off">
-          <input type="text" id="embedInput" maxlength="400" placeholder="贴 B站 / YouTube / 视频直链 / 网页…" aria-label="幕布播放链接">
-          <button type="submit" class="btn small">在幕布上放</button>
+          <input type="text" id="embedInput" maxlength="400" placeholder="贴朋友网站的播放链接 / B站 / YouTube…" aria-label="播放页链接">
+          <button type="submit" class="btn small">放进今晚共看</button>
         </form>
         <div class="embed-local-row">
           <button type="button" class="btn tiny ghost" id="embedFileBtn"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>放本地视频</button>
-          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链 · 任意 http(s) 网页都行，弹幕和反应气泡照常飘在上面</span>
+          <span class="soft tiny">B站 · YouTube · mp4 / webm 直链直接在幕布里播；其他网站变成「今晚共看」卡片，弹幕和反应气泡照常飘</span>
           <input type="file" id="embedFile" class="local-file" accept="video/mp4,video/webm,.mp4,.webm,video/*" aria-label="选择本地视频" tabindex="-1">
         </div>
       </div>
@@ -378,6 +379,7 @@
             <h3><svg class="ic"><use href="#ic-note"></use></svg>今晚队列 <small id="queueCount">0 首</small></h3>
             <div class="q-head-acts">
               <button type="button" class="btn tiny ghost" id="btnImportAudio"><svg class="ic sm" aria-hidden="true"><use href="#ic-upload"></use></svg>导入本地音频</button>
+              <button type="button" class="btn tiny ghost q-send" id="btnQueueShare"><svg class="ic sm" aria-hidden="true"><use href="#ic-send"></use></svg>送给 TA 听</button>
               <button type="button" class="btn tiny ghost" id="btnQueueClear">清空</button>
             </div>
           </div>

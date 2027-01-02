@@ -25,7 +25,8 @@ import {
 } from './yard.js';
 import { blindLoad, renderBlind } from './games-blind.js';
 import { LB_reload, LB_applyLocalState } from './local.js';
-import { spawnDanmaku, fireBurst, REACT_BURSTS, runCountdown } from './cinema.js';
+import { spawnDanmaku, fireBurst, REACT_BURSTS, runCountdown, applyWatchFromSync } from './cinema.js';
+import { acceptSharedPlaylist } from './music.js';
 
 /* ============================================================
    0) 通用小工具
@@ -62,7 +63,22 @@ function legacyCopy(txt){
    ============================================================ */
 var GIFT_MAX_TOKEN = 12000;        /* 链接里 token 的字符上限（超长直接拒绝，不尝试解压） */
 var GIFT_MAX_JSON = 64 * 1024;     /* 解压后 JSON 字节上限，防压缩炸弹 */
-var GIFT_LABEL = { letter: '封蜡慢信', scratch: '刮刮乐心愿卡', lantern: '夜空孔明灯', movie: '今晚的电影票' };
+var GIFT_LABEL = { letter: '封蜡慢信', scratch: '刮刮乐心愿卡', lantern: '夜空孔明灯', movie: '今晚的电影票', watch: '今晚共看', playlist: '今晚歌单' };
+/* 信封里的链接只收干净的 http(s)：无空白/控制字符、带域名（localhost 也放行） */
+function giftHttpUrl(v, max){
+  if(!isStr(v)) return '';
+  var s = v.trim();
+  if(!s || s.length > (max || 400)) return '';
+  if(!/^https?:\/\//i.test(s)) return '';
+  if(/[\u0000-\u001F\u007F\s]/.test(s)) return '';
+  try {
+    var u = new URL(s);
+    if(u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    var h = String(u.hostname || '').toLowerCase();
+    if(!h || (h.indexOf('.') === -1 && h !== 'localhost')) return '';
+    return u.href;
+  } catch(e){ return ''; }
+}
 
 function bytesToB64u(u8){
   var s = '', CH = 0x8000;
@@ -169,6 +185,47 @@ function validateGift(o){
     var color = (d.color === 'peach' || d.color === 'moon') ? d.color : 'warm';
     return { kind: k, from: from, data: { text: lt, color: color, by: by } };
   }
+  if(k === 'watch'){
+    /* v7：今晚共看卡片（普通播放页，不做 iframe 硬嵌） */
+    var wurl = giftHttpUrl(d.url, 400);
+    if(!wurl) return null;
+    var wtitle = isStr(d.title) ? v3Clean(d.title, 40) : '';
+    var wsite = isStr(d.site) ? v3Clean(d.site, 16) : '';
+    return { kind: k, from: from, data: { url: wurl, title: wtitle, site: wsite, by: by } };
+  }
+  if(k === 'playlist'){
+    /* v7：今晚歌单（只装线上曲目：mhub 整首 / iTunes 试听，绝不装本地音频） */
+    if(!Array.isArray(d.items)) return null;
+    var items = [];
+    for(var pi = 0; pi < d.items.length && items.length < 8; pi++){
+      var it = d.items[pi];
+      if(!it || typeof it !== 'object' || Array.isArray(it)) continue;
+      if(!isStr(it.t)) continue;
+      var ttl = v3Clean(it.t, 80);
+      if(!ttl) continue;
+      var src = (it.s === 'mhub' || it.s === 'itunes') ? it.s : '';
+      if(!src) continue;
+      var tid = isStr(it.id) ? String(it.id).trim() : '';
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(tid)) continue;
+      var plat = isStr(it.p) ? String(it.p).trim() : '';
+      if(!/^[a-z0-9_-]{2,20}$/i.test(plat)) plat = (src === 'itunes' ? 'itunes' : 'applemusic');
+      var art = isStr(it.a) ? v3Clean(it.a, 60) : '';
+      var cov = isStr(it.c) ? giftHttpUrl(it.c, 400) : '';
+      var q = isStr(it.q) ? v3Clean(it.q, 120) : '';
+      var pv = '';
+      if(src === 'itunes'){
+        pv = isStr(it.pv) ? giftHttpUrl(it.pv, 500) : '';
+        if(!pv) continue;
+        plat = 'itunes';
+      }
+      var dur = parseInt(it.d, 10);
+      if(!isFinite(dur) || dur < 0) dur = 0;
+      if(dur > 3600) dur = 3600;
+      items.push({ t: ttl, s: src, p: plat, id: tid, a: art, c: cov, q: q, pv: pv, d: dur });
+    }
+    if(!items.length) return null;
+    return { kind: k, from: from, data: { items: items, by: by } };
+  }
   /* movie */
   if(!isStr(d.title)) return null;
   var title = v3Clean(d.title, 40);
@@ -213,7 +270,7 @@ function checkGiftHash(){
 function giftPreview(g){
   var d = g.data;
   var card = el('div', { class: 'gift-card gift-' + g.kind });
-  var kindIco = g.kind === 'movie' ? 'film' : (g.kind === 'lantern' ? 'lantern' : (g.kind === 'scratch' ? 'star' : 'mail'));
+  var kindIco = g.kind === 'movie' ? 'film' : (g.kind === 'lantern' ? 'lantern' : (g.kind === 'scratch' ? 'star' : (g.kind === 'watch' ? 'film' : (g.kind === 'playlist' ? 'note' : 'mail'))));
   card.appendChild(el('div', { class: 'gift-from' }, [
     el('span', { class: 'gift-kind' }, [icon(kindIco, 'sm'), GIFT_LABEL[g.kind]]),
     el('small', { text: (g.from || 'TA') + ' 寄来' })
@@ -237,6 +294,34 @@ function giftPreview(g){
     lwrap.appendChild(el('p', { class: 'gift-body', text: d.text }));
     card.appendChild(lwrap);
     card.appendChild(el('p', { class: 'gift-meta', text: '收下后这盏灯会飘进你今晚的夜空里。' }));
+  } else if(g.kind === 'watch'){
+    var wbox = el('div', { class:'gift-watch' });
+    wbox.appendChild(el('span', { class:'gift-watch-site', text: d.site || '播放页' }));
+    wbox.appendChild(el('h4', { text: d.title || '今晚共看 · 直达片页' }));
+    wbox.appendChild(el('p', { class:'gift-watch-url', text: d.url.replace(/^https?:\/\//i, '') }));
+    card.appendChild(wbox);
+    card.appendChild(el('p', { class:'gift-meta', text: '收下后会在你的草坪幕布上贴出同一张今晚共看卡片，点一下「去打开这部片」就用你自己登录好的会员去播。' }));
+  } else if(g.kind === 'playlist'){
+    var pl = el('div', { class:'gift-playlist' });
+    d.items.forEach(function(it, idx){
+      var thumb = null;
+      if(it.c){
+        thumb = el('img', { class:'gift-pl-cover', src: it.c, alt:'', loading:'lazy', decoding:'async' });
+        thumb.addEventListener('error', function(){ if(thumb.parentNode){ var fb = el('span', { class:'gift-pl-ic' }, icon('note','sm')); thumb.parentNode.replaceChild(fb, thumb); } });
+      } else {
+        thumb = el('span', { class:'gift-pl-ic' }, icon('note','sm'));
+      }
+      pl.appendChild(el('div', { class:'gift-pl-row' }, [
+        el('span', { class:'gift-pl-no', text: String(idx + 1) }),
+        thumb,
+        el('span', { class:'gift-pl-tx' }, [
+          el('b', { text: it.t }),
+          el('small', { text: (it.a || '未知歌手') + (it.s === 'itunes' ? ' · iTunes 30s 试听' : ' · mhub 整首') })
+        ])
+      ]));
+    });
+    card.appendChild(pl);
+    card.appendChild(el('p', { class:'gift-meta', text: '收下后这几首歌会排着队进你的今晚队列，一首都不丢。' }));
   } else {
     var tk = el('div', { class: 'gift-ticket' });
     tk.appendChild(el('h4', { text: d.title }));
@@ -284,6 +369,16 @@ function acceptGift(g){
         return refresh();
       });
     }
+    if(g.kind === 'watch'){
+      var wgot = applyWatchFromSync({ url: d.url, title: d.title, site: d.site });
+      if(!wgot) return Promise.reject(new Error('watch failed'));
+      return Promise.resolve('收下啦 · 今晚共看卡片已经贴在你的幕布上');
+    }
+    if(g.kind === 'playlist'){
+      var got = acceptSharedPlaylist(d.items);
+      if(!got) return Promise.reject(new Error('playlist failed'));
+      return Promise.resolve('收下啦 · ' + got + ' 首歌排进了你的今晚队列');
+    }
     return Promise.reject(new Error('unknown gift'));
   } catch(err){ return Promise.reject(err); }
 }
@@ -299,6 +394,18 @@ function goToGiftLanding(kind){
       }, 220);
     } else if(kind === 'movie'){
       if(S.setView) S.setView('screening');
+    } else if(kind === 'watch'){
+      if(S.setView) S.setView('screening');
+      setTimeout(function(){
+        var st = $('#dmStage');
+        if(st && st.scrollIntoView) st.scrollIntoView({ behavior:'smooth', block:'center' });
+      }, 220);
+    } else if(kind === 'playlist'){
+      if(S.setView) S.setView('music');
+      setTimeout(function(){
+        var qc = $('#queueCard');
+        if(qc && qc.scrollIntoView) qc.scrollIntoView({ behavior:'smooth', block:'center' });
+      }, 220);
     } else if(kind === 'lantern'){
       if(S.setView) S.setView('yard');
     }
@@ -326,10 +433,10 @@ function openGiftSheet(g){
     yesBtn.addEventListener('click', function(){
       if(yesBtn.disabled) return;
       yesBtn.disabled = true;
-      acceptGift(g).then(function(){
+      acceptGift(g).then(function(msg){
         closeSheet();
         clearGiftHash();
-        toast('收下啦，已经放进你的小院', 'good');
+        toast(msg || '收下啦，已经放进你的小院', 'good');
         goToGiftLanding(g.kind);
       }).catch(function(){
         yesBtn.disabled = false;
@@ -351,7 +458,14 @@ function shareGift(kind, data){
     var base = String(location.href || '').split('#')[0];
     return base + '#gift=' + token;
   }).then(function(link){
-    openShareSheet(kind, link);
+    var peek = '';
+    if(kind === 'playlist' && data && Array.isArray(data.items)){
+      peek = data.items.slice(0, 3).map(function(x){ return '《' + x.t + '》'; }).join(' ');
+      if(data.items.length > 3) peek += ' 等 ' + data.items.length + ' 首';
+    } else if(kind === 'watch' && data){
+      peek = (data.site ? data.site + ' · ' : '') + (data.title || '今晚共看 · 直达片页');
+    }
+    openShareSheet(kind, link, peek);
     copyText(link).then(function(ok){
       if(ok) toast('信封链接已经复制好啦，直接发给 TA 吧', 'good');
     });
@@ -362,10 +476,20 @@ function shareGift(kind, data){
   });
 }
 
-function openShareSheet(kind, link){
+var SHARE_TIP = {
+  watch: 'TA 点开收下后，幕布上会贴出同一张今晚共看卡片，点一下就能打开同一部片。',
+  playlist: 'TA 点开收下后，这几首线上歌曲会排进她的今晚队列（本地音频带不进信封）。'
+};
+function openShareSheet(kind, link, peek){
   openSheet(function(root){
     root.appendChild(sheetHeader('封好一份' + (GIFT_LABEL[kind] || '心意')));
-    root.appendChild(el('p', { class: 'soft tiny share-note', style: 'margin-bottom:10px', text: '这是一只不用服务器的信封：链接本身就装着这份心意，TA 在手机或电脑上打开，就能收到。' }));
+    if(peek){
+      root.appendChild(el('div', { class:'share-peek' }, [
+        icon(kind === 'playlist' ? 'note' : 'film', 'sm'),
+        el('span', { text: peek })
+      ]));
+    }
+    root.appendChild(el('p', { class: 'soft tiny share-note', style: 'margin-bottom:10px', text: '这是一只不用服务器的信封：链接本身就装着这份心意，TA 在手机或电脑上打开，就能收到。' + (SHARE_TIP[kind] ? (' ' + SHARE_TIP[kind]) : '') }));
     var row = el('div', { class: 'share-link-row' });
     var inp = el('input', { type: 'text', id: 'giftLinkInput', readonly: 'readonly', 'aria-label': '信封链接' });
     inp.value = link;
@@ -536,6 +660,14 @@ function handleRemote(raw, transport){
     try { renderLanternCount(); } catch(e){}
     try { playLanternChime(); } catch(e){}
     toast(nick(other) + ' 在夜空里放了一盏孔明灯', 'good');
+    return;
+  }
+  if(t === 'watch'){
+    /* v7 同频：TA 一贴播放页链接，你屏幕的幕布上也立刻贴出同一张「今晚共看」卡片 */
+    var wgot = null;
+    try { wgot = applyWatchFromSync({ url: raw.url, title: raw.title, site: raw.site }); } catch(e){ wgot = null; }
+    if(!wgot) return;
+    toast(nick(other) + (S.view === 'screening' ? ' 贴了一部今晚共看 · 点开就能一起看' : ' 贴了一部今晚共看，去放映厅看看'), 'good');
     return;
   }
   if(t === 'blind'){
