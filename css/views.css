@@ -1748,3 +1748,13 @@ input.wc-title-in::placeholder{color:#86636C;font-weight:600}
 @media(prefers-reduced-motion:reduce){
   .plat-pill{transition:none}
 }
+
+/* ============================================================
+   v9 · 云端自动同步状态（真后端模式下的柔和绿点）
+   ============================================================ */
+.sync-pill.cloud{border-color:rgba(95,185,138,.48);color:#2F6B50}
+.sync-pill.cloud .sync-dot{background:#5FB98A;box-shadow:0 0 0 3px rgba(95,185,138,.2),0 0 8px rgba(95,185,138,.45)}
+.sync-pill.cloud:hover{background:#FFFDFB}
+#stage[data-mode="night"] .sync-pill.cloud{border-color:rgba(123,211,164,.5);color:#CFF3DE}
+#stage[data-mode="night"] .sync-pill.cloud .sync-dot{background:#7BD3A4;box-shadow:0 0 0 3px rgba(123,211,164,.22),0 0 8px rgba(123,211,164,.5)}
+.sync-state.cloud .sync-dot,.sync-state.on.cloud .sync-dot{background:#5FB98A;box-shadow:0 0 0 3px rgba(95,185,138,.2)}

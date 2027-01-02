@@ -22,10 +22,17 @@ DB_PATH = os.path.join(DATA_DIR, "yard.db")
 TZ = timezone(timedelta(hours=8))
 
 app = Flask(__name__)
+# 全局请求体上限 4 MB：拍立得（≤2.5 MB）够用，同时挡住恶意大包把 512 MB 内存撑爆
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 try:
     app.json.ensure_ascii = False
 except Exception:  # older Flask
     app.config["JSON_AS_ASCII"] = False
+
+
+@app.errorhandler(413)
+def _too_large(_e):
+    return jsonify(ok=False, error="内容太大啦，小院装不下"), 413
 
 # ----------------------------------------------------------------------------
 # Static banks
@@ -176,7 +183,13 @@ CREATE TABLE IF NOT EXISTS song_likes(song_id INTEGER, slot TEXT, PRIMARY KEY(so
 CREATE TABLE IF NOT EXISTS gomoku(id INTEGER PRIMARY KEY CHECK(id=1), board TEXT, turn TEXT, status TEXT, winner TEXT, seq INTEGER, lastx INTEGER, lasty INTEGER, win TEXT);
 CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT, slot TEXT, score INTEGER, detail TEXT DEFAULT '', t INTEGER);
 CREATE TABLE IF NOT EXISTS pictionary(id INTEGER PRIMARY KEY AUTOINCREMENT, drawer TEXT, word TEXT, status TEXT, guess TEXT DEFAULT '', guesser TEXT DEFAULT '', tries INTEGER DEFAULT 0, t INTEGER, img_type TEXT DEFAULT '', img BLOB);
+CREATE TABLE IF NOT EXISTS shared_kv(k TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT DEFAULT '');
 """
+
+SHARED_SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS shared_kv("
+    "k TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT DEFAULT '')"
+)
 
 
 def ensure_db(conn):
@@ -186,12 +199,34 @@ def ensure_db(conn):
     except sqlite3.OperationalError:
         row = None
     if row:
+        # 老库升级（v8 → v9）：只补一次 shared_kv 表，之后每次请求只多一条 meta 查询
+        try:
+            up = conn.execute("SELECT v FROM meta WHERE k='v9_shared'").fetchone()
+        except sqlite3.OperationalError:
+            up = None
+        if not up:
+            conn.executescript(SHARED_SCHEMA)
+            try:
+                conn.execute("INSERT OR REPLACE INTO meta(k, v) VALUES('v9_shared', ?)", (str(now_ms()),))
+                conn.commit()
+            except Exception:
+                pass
         return
     conn.executescript(SCHEMA)
     row = conn.execute("SELECT v FROM meta WHERE k='seeded'").fetchone()
     if row:
+        try:
+            conn.execute("INSERT OR REPLACE INTO meta(k, v) VALUES('v9_shared', ?)", (str(now_ms()),))
+            conn.commit()
+        except Exception:
+            pass
         return
     seed(conn)
+    try:
+        conn.execute("INSERT OR REPLACE INTO meta(k, v) VALUES('v9_shared', ?)", (str(now_ms()),))
+        conn.commit()
+    except Exception:
+        pass
 
 
 def seed(conn):
@@ -516,6 +551,393 @@ def valid_date(s):
 
 
 # ----------------------------------------------------------------------------
+# v9 · shared_kv: whitelist-keyed shared blobs for the localStorage-only features
+#   letters / scratch_cards / lanterns / plant / polaroids / blind_picks /
+#   watch_card / music_queue / lyric_notes / paper_planes
+#   (kept out of /api/load so the lightweight snapshot stays fast)
+# ----------------------------------------------------------------------------
+SHARED_KEYS = (
+    "letters", "scratch_cards", "lanterns", "plant", "polaroids",
+    "blind_picks", "watch_card", "music_queue", "lyric_notes", "paper_planes",
+)
+SHARED_LIMITS = {k: 256 * 1024 for k in SHARED_KEYS}
+SHARED_LIMITS["polaroids"] = int(2.5 * 1024 * 1024)  # 2.5 MB ceiling — protects the 1 GB disk
+MAX_SHARED_BODY = SHARED_LIMITS["polaroids"] + 64 * 1024
+BLIND_COUNT = 8
+BLIND_PHASES = ("a", "handoff", "b", "reveal")
+SCRATCH_CATS = ("异地今晚", "下次见面", "专属兑换券", "自定义惊喜")
+
+
+class SharedError(ValueError):
+    def __init__(self, msg, code=400):
+        ValueError.__init__(self, msg)
+        self.msg = msg
+        self.code = code
+
+
+def _s(v, n):
+    return v[:n] if isinstance(v, str) else ""
+
+
+def _num(v, default=0):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return default
+    try:
+        f = float(v)
+    except Exception:
+        return default
+    if f != f or f in (float("inf"), float("-inf")):
+        return default
+    return v
+
+
+def _scratch_card(o):
+    if not isinstance(o, dict):
+        return None
+    text = o.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return None
+    cat = o.get("cat") if o.get("cat") in SCRATCH_CATS else "自定义惊喜"
+    return {
+        "id": _s(o.get("id"), 40) or ("sc" + format(now_ms(), "x")),
+        "text": text.strip()[:80],
+        "cat": cat,
+        "sign": _s(o.get("sign"), 12),
+        "preset": bool(o.get("preset")),
+        "by": o.get("by") if o.get("by") in ("a", "b") else "",
+        "createdAt": int(_num(o.get("createdAt"), now_ms())),
+        "revealed": bool(o.get("revealed")),
+    }
+
+
+def shared_clean(key, value):
+    """Validate + normalize one shared value. Raises SharedError(400/413)."""
+    if key == "letters":
+        if not isinstance(value, list):
+            raise SharedError("慢信数据格式不对")
+        out, seen = [], set()
+        for it in value[:40]:
+            if not isinstance(it, dict):
+                continue
+            body = it.get("body")
+            if not isinstance(body, str) or not body.strip():
+                continue
+            lid = _s(it.get("id"), 40) or ("s" + format(int(_num(it.get("t"), 0)), "x"))
+            if lid in seen:
+                continue
+            seen.add(lid)
+            out.append({
+                "id": lid,
+                "when": _s(it.get("when"), 16).strip() or "想我的时候",
+                "by": it.get("by") if it.get("by") in ("a", "b") else "a",
+                "t": int(_num(it.get("t"), 0)),
+                "body": body[:2000],
+                "opened": bool(it.get("opened")),
+            })
+        return out
+    if key == "scratch_cards":
+        if not isinstance(value, dict):
+            raise SharedError("刮刮乐数据格式不对")
+        cur = _scratch_card(value.get("current"))
+        seen = set()
+        if cur:
+            seen.add(cur["id"])
+        deck = []
+        if isinstance(value.get("deck"), list):
+            for c in value["deck"][:80]:
+                cc = _scratch_card(c)
+                if cc and cc["id"] not in seen:
+                    seen.add(cc["id"])
+                    cc["revealed"] = False
+                    deck.append(cc)
+        drawn = []
+        if isinstance(value.get("drawn"), list):
+            for d in value["drawn"][-80:]:
+                if not isinstance(d, dict):
+                    continue
+                txt = d.get("text")
+                if not isinstance(txt, str) or not txt.strip():
+                    continue
+                drawn.append({
+                    "id": _s(d.get("id"), 40) or ("dr" + format(now_ms(), "x")),
+                    "text": txt.strip()[:80],
+                    "cat": d.get("cat") if d.get("cat") in SCRATCH_CATS else "自定义惊喜",
+                    "sign": _s(d.get("sign"), 12),
+                    "at": int(_num(d.get("at"), now_ms())),
+                    "date": _s(d.get("date"), 10),
+                })
+        return {"v": 1, "deck": deck, "current": cur, "drawn": drawn}
+    if key == "lanterns":
+        if not isinstance(value, list):
+            raise SharedError("孔明灯数据格式不对")
+        out, seen = [], set()
+        for i, it in enumerate(value[-40:]):
+            if not isinstance(it, dict):
+                continue
+            text = it.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            t = int(_num(it.get("t"), now_ms()))
+            lid = _s(it.get("id"), 40)
+            if not re.match(r"^[A-Za-z0-9_-]{1,40}$", lid or ""):
+                lid = "l" + format(max(0, t), "x") + "_" + str(i)
+            if lid in seen:
+                continue
+            seen.add(lid)
+            out.append({
+                "id": lid,
+                "text": text.strip()[:60],
+                "color": it.get("color") if it.get("color") in ("warm", "peach", "moon") else "warm",
+                "t": t,
+            })
+        return out
+    if key == "plant":
+        if not isinstance(value, dict):
+            raise SharedError("窗台小花数据格式不对")
+        diary = []
+        if isinstance(value.get("diary"), list):
+            for d in value["diary"][-40:]:
+                if not isinstance(d, dict):
+                    continue
+                day, txt = d.get("day"), d.get("text")
+                if isinstance(day, str) and isinstance(txt, str) and day.strip() and txt.strip():
+                    diary.append({"day": day.strip()[:16], "text": txt.strip()[:60]})
+        return {
+            "v": 1,
+            "dew": max(0, min(99999, int(_num(value.get("dew"), 0)))),
+            "waterTotal": max(0, min(99999, int(_num(value.get("waterTotal"), 0)))),
+            "lastWaterDay": _s(value.get("lastWaterDay"), 10),
+            "created": _s(value.get("created"), 10),
+            "diary": diary,
+        }
+    if key == "polaroids":
+        if not isinstance(value, dict) or not isinstance(value.get("list"), list):
+            raise SharedError("拍立得数据格式不对")
+        out, seen = [], set()
+        for it in value["list"][:24]:
+            if not isinstance(it, dict):
+                continue
+            pid = _s(it.get("id"), 40) or ("po" + format(now_ms(), "x"))
+            if pid in seen:
+                continue
+            seen.add(pid)
+            raw_src = it.get("src") if isinstance(it.get("src"), str) else ""
+            src = raw_src if (len(raw_src) <= 200000 and re.match(r"^data:image/(jpeg|jpg|png|webp);base64,", raw_src)) else ""
+            demo = bool(it.get("demo"))
+            if not demo and not src:
+                continue
+            tone = it.get("tone") if it.get("tone") in (0, 1, 2) else 0
+            out.append({
+                "id": pid,
+                "title": _s(it.get("title"), 30) or "我们的今天",
+                "date": _s(it.get("date"), 10),
+                "at": int(_num(it.get("at"), now_ms())),
+                "demo": demo,
+                "tone": tone,
+                "src": src,
+            })
+        return {"v": 1, "list": out}
+    if key == "watch_card":
+        if value is None:
+            return None
+        if not isinstance(value, dict):
+            raise SharedError("今晚共看数据格式不对")
+        url = _s(value.get("url"), 400).strip()
+        if url and not re.match(r"^https?://", url, re.I):
+            raise SharedError("今晚共看的链接要以 http:// 或 https:// 开头")
+        if not url:
+            return None
+        return {
+            "url": url,
+            "host": _s(value.get("host"), 80),
+            "site": _s(value.get("site"), 16),
+            "title": _s(value.get("title"), 40),
+            "t": int(_num(value.get("t"), now_ms())),
+        }
+    if key == "music_queue":
+        if not isinstance(value, dict) or not isinstance(value.get("items"), list):
+            raise SharedError("今晚队列数据格式不对")
+        items, seen = [], set()
+        for it in value["items"][:80]:
+            if not isinstance(it, dict):
+                continue
+            source = it.get("source")
+            if source not in ("mhub", "itunes", "local"):
+                continue
+            title = _s(it.get("title"), 80).strip()
+            if not title:
+                continue
+            tr = {
+                "uid": _s(it.get("uid"), 60),
+                "source": source,
+                "title": title,
+                "artist": _s(it.get("artist"), 60) or "未知歌手",
+                "cover": _s(it.get("cover"), 400),
+                "platform": _s(it.get("platform"), 20).lower(),
+                "trackId": _s(it.get("trackId"), 40),
+                "previewUrl": _s(it.get("previewUrl"), 500),
+                "localId": _s(it.get("localId"), 60),
+                "wallId": it.get("wallId") if isinstance(it.get("wallId"), int) and not isinstance(it.get("wallId"), bool) else None,
+                "wallFallback": _s(it.get("wallFallback"), 500),
+                "duration": int(_num(it.get("duration"), 0)),
+            }
+            if source == "mhub" and not tr["trackId"]:
+                continue
+            if source == "itunes" and (not tr["trackId"] or not tr["previewUrl"]):
+                continue
+            if source == "local" and not tr["localId"]:
+                continue
+            if not tr["uid"]:
+                tr["uid"] = "q" + format(now_ms(), "x") + str(len(items))
+            sig = tr["source"] + ":" + (tr["platform"] if source == "mhub" else "") + ":" + (tr["trackId"] or tr["localId"])
+            if sig in seen:
+                continue
+            seen.add(sig)
+            items.append(tr)
+        try:
+            cur = int(_num(value.get("cur"), -1))
+        except Exception:
+            cur = -1
+        cur = max(0, min(len(items) - 1, cur)) if items else -1
+        mode = value.get("mode") if value.get("mode") in ("loop", "one", "shuffle") else "loop"
+        return {"v": 1, "items": items, "cur": cur, "mode": mode}
+    if key == "lyric_notes":
+        if not isinstance(value, list):
+            raise SharedError("小纸条数据格式不对")
+        out = []
+        for it in value[-60:]:
+            if not isinstance(it, dict):
+                continue
+            text = it.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            sid = it.get("songId")
+            out.append({
+                "id": _s(it.get("id"), 40) or ("n" + format(now_ms(), "x")),
+                "songId": sid if isinstance(sid, (int, str)) else "",
+                "songTitle": _s(it.get("songTitle"), 40),
+                "time": _s(it.get("time"), 8),
+                "sec": int(_num(it.get("sec"), 0)),
+                "text": text.strip()[:40],
+                "t": int(_num(it.get("t"), now_ms())),
+            })
+        return out
+    if key == "paper_planes":
+        if not isinstance(value, list):
+            raise SharedError("纸飞机数据格式不对")
+        out = []
+        for it in value[-30:]:
+            if not isinstance(it, dict):
+                continue
+            text = it.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            out.append({"text": text.strip()[:24], "t": int(_num(it.get("t"), now_ms()))})
+        return out
+    raise SharedError("小院里没有这一项", 404)
+
+
+# ---- blind_picks: per-slot private merge, never exposes the other side before reveal ----
+def _blind_clean_picks(o):
+    out = {}
+    if isinstance(o, dict):
+        for i in range(BLIND_COUNT):
+            v = o.get(str(i))
+            if v in ("want", "skip"):
+                out[str(i)] = v
+    return out
+
+
+def _blind_stored(raw):
+    if not isinstance(raw, dict):
+        raw = {}
+    try:
+        rnd = int(raw.get("round", 1))
+    except Exception:
+        rnd = 1
+    rnd = max(1, min(9999, rnd))
+    phase = raw.get("phase") if raw.get("phase") in BLIND_PHASES else "a"
+    return {
+        "v": 1,
+        "round": rnd,
+        "phase": phase,
+        "picksA": _blind_clean_picks(raw.get("picksA")),
+        "picksB": _blind_clean_picks(raw.get("picksB")),
+        "rewarded": bool(raw.get("rewarded")),
+    }
+
+
+def _blind_merge(stored_raw, incoming, slot):
+    st = _blind_stored(stored_raw)
+    try:
+        r = int(incoming.get("round"))
+    except Exception:
+        r = st["round"]
+    r = max(1, min(9999, r))
+    if r > st["round"]:
+        st = {"v": 1, "round": r, "phase": "a", "picksA": {}, "picksB": {}, "rewarded": False}
+    elif r < st["round"]:
+        return st  # stale push from an older round: ignore
+    side = incoming.get("slot")
+    side = side if side in ("a", "b") else slot
+    if isinstance(incoming.get("picks"), dict):
+        picks = _blind_clean_picks(incoming.get("picks"))
+        if side == "a":
+            st["picksA"] = picks
+        else:
+            st["picksB"] = picks
+    ca = len(st["picksA"]) >= BLIND_COUNT
+    cb = len(st["picksB"]) >= BLIND_COUNT
+    if ca and cb:
+        st["phase"] = "reveal"
+        st["rewarded"] = bool(st["rewarded"] or incoming.get("rewarded"))
+    elif st["picksB"] or incoming.get("phase") == "b":
+        st["phase"] = "b"
+    elif ca:
+        st["phase"] = "handoff"
+    else:
+        st["phase"] = "a"
+    return st
+
+
+def _blind_public(stored_raw, slot):
+    """What a given slot may see: own picks only, and only co-wanted matches at reveal."""
+    st = _blind_stored(stored_raw)
+    ca = len(st["picksA"]) >= BLIND_COUNT
+    cb = len(st["picksB"]) >= BLIND_COUNT
+    out = {
+        "v": 1, "round": st["round"], "phase": st["phase"],
+        "picksA": {}, "picksB": {}, "rewarded": False,
+    }
+    if ca and cb:
+        matched = {}
+        for i in range(BLIND_COUNT):
+            k = str(i)
+            if st["picksA"].get(k) == "want" and st["picksB"].get(k) == "want":
+                matched[k] = "want"
+        out["phase"] = "reveal"
+        out["picksA"] = dict(matched)
+        out["picksB"] = dict(matched)
+        out["rewarded"] = bool(st["rewarded"])
+        return out
+    if slot == "b":
+        out["picksB"] = dict(st["picksB"])
+        if st["phase"] == "handoff":
+            out["phase"] = "handoff"
+    else:
+        out["picksA"] = dict(st["picksA"])
+        if st["phase"] == "b":
+            out["phase"] = "b"
+        else:
+            out["phase"] = "handoff" if ca else "a"
+    return out
+
+
+def _shared_size(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+# ----------------------------------------------------------------------------
 # Routes: reads
 # ----------------------------------------------------------------------------
 
@@ -629,6 +1051,150 @@ def apple_preview(track):
 @app.get("/api/load")
 def api_load():
     return jsonify(snapshot())
+
+
+# ---- v9 · shared_kv endpoints (separate from /api/load so the snapshot stays light) ----
+def _shared_row_value(key, raw, slot):
+    try:
+        val = json.loads(raw)
+    except Exception:
+        return None
+    if key == "blind_picks":
+        return _blind_public(val, slot)
+    return val
+
+
+@app.get("/api/shared")
+def api_shared_all():
+    conn = db()
+    ensure_db(conn)
+    slot = slot_of(conn)
+    meta_only = request.args.get("meta") in ("1", "true", "yes")
+    skip = set(x for x in (request.args.get("skip") or "").split(",") if x)
+    rows = conn.execute("SELECT k, value, updated_at, updated_by FROM shared_kv ORDER BY k").fetchall()
+    items, meta = {}, {}
+    for r in rows:
+        k = r["k"]
+        if k not in SHARED_KEYS:
+            continue
+        m = {"updated_at": r["updated_at"], "updated_by": r["updated_by"] or ""}
+        meta[k] = m
+        if meta_only or k in skip:
+            continue
+        val = _shared_row_value(k, r["value"], slot)
+        if val is None and k != "watch_card":
+            continue
+        items[k] = {"value": val, "updated_at": r["updated_at"], "updated_by": r["updated_by"] or ""}
+    conn.commit()
+    conn.close()
+    if meta_only:
+        return jsonify(ok=True, meta=meta, slot=slot)
+    return jsonify(ok=True, items=items, meta=meta, slot=slot)
+
+
+@app.get("/api/shared/<key>")
+def api_shared_one(key):
+    if key not in SHARED_KEYS:
+        return fail("小院里没有这一项", 404)
+    conn = db()
+    ensure_db(conn)
+    slot = slot_of(conn)
+    row = conn.execute("SELECT k, value, updated_at, updated_by FROM shared_kv WHERE k=?", (key,)).fetchone()
+    conn.commit()
+    conn.close()
+    if not row:
+        return jsonify(ok=True, key=key, present=False, value=None, updated_at=0, updated_by="")
+    val = _shared_row_value(key, row["value"], slot)
+    return jsonify(ok=True, key=key, present=True, value=val, updated_at=row["updated_at"], updated_by=row["updated_by"] or "")
+
+
+@app.put("/api/shared/<key>")
+def api_shared_put(key):
+    if key not in SHARED_KEYS:
+        return fail("小院里没有这一项", 404)
+    raw = request.get_data(cache=False, as_text=False) or b""
+    if len(raw) > MAX_SHARED_BODY:
+        if key == "polaroids":
+            return fail("拍立得回忆墙太大了（云端上限 2.5MB），先撕掉几张旧照片再试", 413)
+        return fail("内容太大啦，小院装不下", 413)
+    if not raw:
+        return fail("内容不能是空的", 400)
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except Exception:
+        return fail("数据格式不对", 400)
+    if not isinstance(body, dict):
+        return fail("数据格式不对", 400)
+    conn = db()
+    ensure_db(conn)
+    slot = slot_of(conn)
+    now = now_ms()
+
+    if key == "blind_picks":
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+        except Exception:
+            pass
+        cur = conn.execute("SELECT value, updated_at FROM shared_kv WHERE k=?", (key,)).fetchone()
+        stored_raw = None
+        if cur:
+            try:
+                stored_raw = json.loads(cur["value"])
+            except Exception:
+                stored_raw = None
+        merged = _blind_merge(stored_raw, body, slot)
+        val_str = json.dumps(merged, ensure_ascii=False, separators=(",", ":"))
+        if cur and cur["value"] == val_str:
+            updated_at = cur["updated_at"]
+        else:
+            updated_at = max(now, (cur["updated_at"] + 1) if cur else now)
+            conn.execute(
+                "INSERT OR REPLACE INTO shared_kv(k, value, updated_at, updated_by) VALUES(?,?,?,?)",
+                (key, val_str, updated_at, slot),
+            )
+        conn.commit()
+        conn.close()
+        return jsonify(ok=True, key=key, value=_blind_public(merged, slot), updated_at=updated_at, updated_by=slot)
+
+    if "value" not in body:
+        return fail("缺少内容", 400)
+    try:
+        value = shared_clean(key, body.get("value"))
+    except SharedError as e:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        return fail(e.msg, e.code)
+    size = _shared_size(value)
+    if size > SHARED_LIMITS[key]:
+        conn.close()
+        if key == "polaroids":
+            msg = "拍立得回忆墙太大了（云端上限 2.5MB），先撕掉几张旧照片再试"
+        else:
+            msg = "内容太大啦（上限 %d KB）" % int(SHARED_LIMITS[key] / 1024)
+        return fail(msg, 413)
+    val_str = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+    except Exception:
+        pass
+    cur = conn.execute("SELECT value, updated_at, updated_by FROM shared_kv WHERE k=?", (key,)).fetchone()
+    if cur and cur["value"] == val_str:
+        updated_at = cur["updated_at"]
+        updated_by = cur["updated_by"] or ""
+        unchanged = True
+    else:
+        updated_at = max(now, (cur["updated_at"] + 1) if cur else now)
+        updated_by = slot
+        unchanged = False
+        conn.execute(
+            "INSERT OR REPLACE INTO shared_kv(k, value, updated_at, updated_by) VALUES(?,?,?,?)",
+            (key, val_str, updated_at, slot),
+        )
+    conn.commit()
+    conn.close()
+    return jsonify(ok=True, key=key, value=value, updated_at=updated_at, updated_by=updated_by, unchanged=unchanged)
 
 
 @app.get("/api/me")

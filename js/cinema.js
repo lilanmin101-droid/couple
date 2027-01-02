@@ -9,6 +9,7 @@ import {
   safeStorage, sheetHeader, svgEl, toast
 } from './core.js';
 import { dewReward } from './yard.js';
+import { cloudPush } from './cloud.js';
 /* ============================================================
    Screening: danmaku, tonight ticket, sync, watchlist, wheel, stubs
    ============================================================ */
@@ -859,11 +860,15 @@ function loadWatch(){
   if(!r || !r.ok || !r.val || typeof r.val !== 'object') return null;
   return cleanWatchData(r.val);
 }
-function saveWatch(){
+function persistWatch(){
   try {
     if(watchState) safeStorage.setJSON(WATCH_KEY, watchState);
     else safeStorage.remove(WATCH_KEY);
   } catch(e){}
+}
+function saveWatch(){
+  persistWatch();
+  try { cloudPush('watch_card', watchState); } catch(e){}
 }
 function renderWatchCard(){
   var box = $('#watchCard');
@@ -991,6 +996,28 @@ function applyWatchFromSync(raw){
   saveWatch();
   renderWatchCard();
   return w;
+}
+/* v9 云端同步 hook：收到远端值 → 存本机 + 重画卡片（正在改片名时先不抢输入框） */
+function watchApplyCloud(val, meta){
+  if(watchEditing) return false;
+  var w = val ? cleanWatchData(val) : null;
+  var incoming = '', prev = '';
+  try { incoming = JSON.stringify(w || null); prev = JSON.stringify(watchState || null); } catch(e){ return true; }
+  if(incoming === prev) return true;
+  if(embedState.active && w){ try { exitEmbed(true); } catch(e){} }
+  watchState = w;
+  watchEditing = false;
+  persistWatch();
+  renderWatchCard();
+  if(!meta.silent){
+    if(w){
+      var from = (meta.updated_by && meta.updated_by !== S.me) ? nick(meta.updated_by) : '';
+      toast((from ? from + ' ' : 'TA ') + (S.view === 'screening' ? '贴了一部今晚共看 · 点开就能一起看' : '贴了一部今晚共看，去放映厅看看'), 'good');
+    } else {
+      toast('今晚共看的卡片被 TA 收起来啦');
+    }
+  }
+  return true;
 }
 /* v6.1：全屏幕布（CSS 铺满视口，ESC 或再点退出；弹幕层与 5 键反应气泡依旧浮在上面） */
 function enterScreenFull(){
@@ -1153,5 +1180,5 @@ function setupCinemaV5(){
 
 export {
   setupScreening, emitDanmaku, spawnDanmaku, flushDanmaku, sendDanmaku, renderScreening, findTonightMovie, renderTonightTicket, renderWatchList, setTonight, removeMovie, openStubSheet, heartsEl, renderStubs, rateStub, setupCountFx, startSync, runCountdown, tickSync, pauseScreening, updateSyncClock, wheelItems, ptOnWheel, renderWheel, spinWheel, applyCinemaLights, toggleCinemaLights, setupBurstBar, fireBurst, stubPick, countFxEl, WHEEL_COLORS, CINEMA_LIGHTS_KEY, REACT_BURSTS, setupCinemaV2, CINEMA_SRC_KEY, CINEMA_PRESET_SOURCES, parseEmbedTarget, enterEmbed, exitEmbed, renderSources, setupCinemaV5, toggleScreenFull, enterScreenFull, exitScreenFull,
-  WATCH_KEY, setWatchCard, clearWatch, applyWatchFromSync, renderWatchCard
+  WATCH_KEY, setWatchCard, clearWatch, applyWatchFromSync, renderWatchCard, watchApplyCloud
 };

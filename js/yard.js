@@ -10,6 +10,7 @@ import {
   sheetHeader, spawnHearts, toast, todayStr, v3Clean, v3ReadJSON, v3Save, v3Slice, V3_PLANT_KEY,
   v3ValidDay, yardTitle
 } from './core.js';
+import { cloudPush } from './cloud.js';
 /* ============================================================
    Scene: themes, svg building, hotspots, pets
    ============================================================ */
@@ -698,7 +699,9 @@ function savePlane(text){
   try {
     var arr = loadPlanes();
     arr.push({ text: text, t: Date.now() });
-    localStorage.setItem(PLANE_KEY, JSON.stringify(arr.slice(-30)));
+    var keep = arr.slice(-30);
+    localStorage.setItem(PLANE_KEY, JSON.stringify(keep));
+    try { cloudPush('paper_planes', keep); } catch(e){}
   } catch(e){}
 }
 function launchPlane(text, opts){
@@ -1310,6 +1313,7 @@ function plantWater(){
   var after = plantStageOf(plantState.dew);
   if(after > before) plantAddDiary(after);
   v3Save(V3_PLANT_KEY, plantState);
+  try { cloudPush('plant', plantState); } catch(e){}
   plantDropFx();
   renderPlant();
   if(after > before){
@@ -1326,6 +1330,7 @@ function dewReward(what){
   var after = plantStageOf(plantState.dew);
   if(after > before) plantAddDiary(after);
   v3Save(V3_PLANT_KEY, plantState);
+  try { cloudPush('plant', plantState); } catch(e){}
   renderPlant();
   try { toast('窗台小花 +5 露珠 · ' + (what || '谢谢你们陪它'), 'good'); } catch(e){}
   if(after > before){
@@ -1433,7 +1438,10 @@ function loadLanterns(){
   return out;
 }
 function saveLanterns(list){
-  return v3Save(LANTERN_KEY, list.slice(-LANTERN_STORE_MAX));
+  var keep = list.slice(-LANTERN_STORE_MAX);
+  var ok = v3Save(LANTERN_KEY, keep);
+  try { cloudPush('lanterns', keep); } catch(e){}
+  return ok;
 }
 function renderLanternCount(){
   var n = loadLanterns().length;
@@ -1621,6 +1629,81 @@ function setupPlant(){
   });
 }
 
+/* ============================================================================
+   v9 云端同步 hook：收到远端值 → 写本机存储 + 无感刷新
+   ============================================================================ */
+function lanternsApplyCloud(val, meta){
+  if(!Array.isArray(val)) return true;
+  var list = [], seen = {}, i;
+  for(i = 0; i < val.length && list.length < LANTERN_STORE_MAX; i++){
+    var it = lanternSanitizeItem(val[i], i);
+    if(it && !seen[it.id]){ seen[it.id] = 1; list.push(it); }
+  }
+  var prev = [];
+  try { var praw = localStorage.getItem(LANTERN_KEY); var pj = praw ? JSON.parse(praw) : []; if(Array.isArray(pj)) prev = pj; } catch(e){ prev = []; }
+  var incoming = '', prevStr = '';
+  try { incoming = JSON.stringify(list); prevStr = JSON.stringify(prev); } catch(e){ return true; }
+  if(incoming === prevStr) return true;
+  try { v3Save(LANTERN_KEY, list); } catch(e){}
+  try { FX.setLanterns(list); } catch(e){}
+  try { renderLanternCount(); } catch(e){}
+  if(!meta.silent){
+    var seenIds = {};
+    prev.forEach(function(x){ seenIds[x.id] = 1; });
+    var added = null;
+    for(var k = list.length - 1; k >= 0; k--){ if(!seenIds[list[k].id]){ added = list[k]; break; } }
+    if(added && meta.updated_by && meta.updated_by !== S.me){
+      try { toast(nick(meta.updated_by) + ' 在夜空里放了一盏孔明灯 · ' + added.text, 'good'); } catch(e){}
+      try { playLanternChime(); } catch(e){}
+    }
+  }
+  return true;
+}
+function plantApplyCloud(val, meta){
+  if(!val || typeof val !== 'object' || Array.isArray(val)) return true;
+  var clean = plantSanitize(val);
+  var incoming = '', prev = '';
+  try { incoming = JSON.stringify(clean); prev = JSON.stringify(plantState); } catch(e){ return true; }
+  if(incoming === prev) return true;
+  var beforeDew = (plantState && isFinite(plantState.dew)) ? plantState.dew : 0;
+  var beforeStage = plantStageOf(beforeDew);
+  plantState = clean;
+  try { v3Save(V3_PLANT_KEY, plantState); } catch(e){}
+  try { renderPlant(); } catch(e){}
+  var afterStage = plantStageOf(plantState.dew);
+  if(!meta.silent && afterStage > beforeStage){
+    try { toast('窗台小花被 TA 浇到啦，长成了：' + PLANT_STAGES[afterStage].name, 'good'); } catch(e){}
+  }
+  return true;
+}
+function planeApplyCloud(val, meta){
+  if(!Array.isArray(val)) return true;
+  var clean = [], i;
+  for(i = 0; i < val.length && clean.length < 30; i++){
+    var it = val[i];
+    if(!it || typeof it !== 'object' || Array.isArray(it)) continue;
+    var text = v3Slice(String(it.text || '').trim(), 24);
+    if(!text) continue;
+    var t = Number(it.t);
+    if(!isFinite(t) || t <= 0) t = Date.now();
+    clean.push({ text: text, t: Math.floor(t) });
+  }
+  var prev = loadPlanes();
+  function sig(a){ return a.map(function(x){ return x.t + '|' + x.text; }).join('\n'); }
+  if(sig(prev) === sig(clean)) return true;
+  var seen = {};
+  prev.forEach(function(x){ seen[x.t + '|' + x.text] = 1; });
+  var fresh = clean.filter(function(x){ return !seen[x.t + '|' + x.text]; });
+  try { localStorage.setItem(PLANE_KEY, JSON.stringify(clean.slice(-30))); } catch(e){}
+  if(!meta.silent){
+    fresh.slice(-3).forEach(function(x){
+      if(S.view === 'yard'){ try { launchPlane(x.text, { remote: true }); } catch(e){} }
+      else toast('接到一封纸飞机 · ' + x.text + ' ♥', 'good');
+    });
+  }
+  return true;
+}
+
 export {
-  sceneFromHour, artKey, stageEl, applyScene, layoutStage, onStageResize, setupScene, sceneToPx, petPoke, syncStageMusic, renderSpotExtras, loadPlanes, savePlane, launchPlane, openPlaneSheet, setupPlane, beadPositions, renderJar, jarSvgString, openJarSheet, renderJarSheet, submitMood, renderHeroChips, renderYardBoard, plantStageOf, plantSanitize, plantLoad, plantDayNo, plantAddDiary, plLeafSvg, plBudSvg, plFlowerSvg, plDewSvg, plSparkSvg, plantSvg, updatePlantWeather, plantDropFx, plantStageUpFx, plantWhisper, plantWater, dewReward, renderPlant, lanternCleanText, lanternDayOf, lanternSanitizeItem, loadLanterns, saveLanterns, renderLanternCount, playLanternChime, launchLantern, openLanternSheet, openLanternWish, setupLantern, ART, SPOTS, NIGHT_BULBS, RIPPLE_SPOTS, MODE_CAPTIONS, LANTERN_SLOTS, LANTERN_PALETTE, FX, PET_LINES, petBubbleTimer, PLANE_LINES, PLANE_KEY, jarPick, jarNoteDraft, PLANT_THRESHOLDS, PLANT_STAGES, PLANT_WHISPERS, plantState, plantStageShown, plantWhisperIdx, plantBubbleTimer, LANTERN_KEY, LANTERN_TEXT_MAX, LANTERN_STORE_MAX, lanternLaunchAt
+  sceneFromHour, artKey, stageEl, applyScene, layoutStage, onStageResize, setupScene, sceneToPx, petPoke, syncStageMusic, renderSpotExtras, loadPlanes, savePlane, launchPlane, openPlaneSheet, setupPlane, beadPositions, renderJar, jarSvgString, openJarSheet, renderJarSheet, submitMood, renderHeroChips, renderYardBoard, plantStageOf, plantSanitize, plantLoad, plantDayNo, plantAddDiary, plLeafSvg, plBudSvg, plFlowerSvg, plDewSvg, plSparkSvg, plantSvg, updatePlantWeather, plantDropFx, plantStageUpFx, plantWhisper, plantWater, dewReward, renderPlant, lanternCleanText, lanternDayOf, lanternSanitizeItem, loadLanterns, saveLanterns, renderLanternCount, playLanternChime, launchLantern, openLanternSheet, openLanternWish, setupLantern, lanternsApplyCloud, plantApplyCloud, planeApplyCloud, ART, SPOTS, NIGHT_BULBS, RIPPLE_SPOTS, MODE_CAPTIONS, LANTERN_SLOTS, LANTERN_PALETTE, FX, PET_LINES, petBubbleTimer, PLANE_LINES, PLANE_KEY, jarPick, jarNoteDraft, PLANT_THRESHOLDS, PLANT_STAGES, PLANT_WHISPERS, plantState, plantStageShown, plantWhisperIdx, plantBubbleTimer, LANTERN_KEY, LANTERN_TEXT_MAX, LANTERN_STORE_MAX, lanternLaunchAt
 };

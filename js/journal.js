@@ -11,6 +11,7 @@ import {
 } from './core.js';
 import { dewReward, renderYardBoard } from './yard.js';
 import { LB_meData, LB_picCurrent, LB_setViewSlot, LB_viewSlot } from './local.js';
+import { cloudPush } from './cloud.js';
 /* ============================================================
    Mailbox: daily question + settings + history
    ============================================================ */
@@ -221,7 +222,7 @@ function loadSealed(){
     var id = (typeof it.id === 'string' && it.id) ? it.id.slice(0, 40) : ('s' + Date.now() + '_' + i);
     if(seen[id]) continue;
     seen[id] = 1;
-    out.push({ id: id, when: when, by: by, t: t, body: body.slice(0, 2000) });
+    out.push({ id: id, when: when, by: by, t: t, body: body.slice(0, 2000), opened: !!it.opened });
   }
   try { if(JSON.stringify(out) !== JSON.stringify(a)) saveSealed(out); } catch(e){}
   return out;
@@ -275,14 +276,14 @@ function renderSealed(){
     return;
   }
   list.slice().sort(function(a, b){ return (b.t || 0) - (a.t || 0); }).forEach(function(item){
-    var card = el('div', { class: 'wax-card', 'data-id': item.id });
-    var env = el('button', { type: 'button', class: 'env', 'aria-expanded': 'false', 'aria-label': '拆开慢信：当你' + item.when + '的时候再拆开' });
+    var card = el('div', { class: 'wax-card' + (item.opened ? ' open' : ''), 'data-id': item.id });
+    var env = el('button', { type: 'button', class: 'env', 'aria-expanded': item.opened ? 'true' : 'false', 'aria-label': '拆开慢信：当你' + item.when + '的时候再拆开' });
     env.innerHTML = '<span class="env-flap" aria-hidden="true"></span>' +
       '<span class="env-when">' + whenHtml(item.when, 'em') + '</span>' +
       '<span class="env-sub">封蜡慢信 · ' + escHtml(nick(item.by || 'a')) + ' 封好</span>' +
       '<span class="env-peek">点开蜡封，拆开这封信</span>' +
       '<span class="env-seal" aria-hidden="true">' + waxSealSvg() + '</span>';
-    var letter = el('div', { class: 'env-letter', 'aria-hidden': 'true' });
+    var letter = el('div', { class: 'env-letter', 'aria-hidden': item.opened ? 'false' : 'true' });
     letter.innerHTML = '<div class="letter-paper">' +
       '<div class="paper-when">' + whenHtml(item.when, 'b') + '，再拆开这封信</div>' +
       '<p class="paper-body">' + escHtml(item.body) + '</p>' +
@@ -292,11 +293,23 @@ function renderSealed(){
         '<button type="button" class="btn tiny ghost" data-act="delete">烧掉这封</button>' +
       '</div>' +
     '</div>';
+    /* v9：拆开 / 重新封好的状态也存起来并同步云端（B 拆开后，A 那边也看到已拆开） */
+    function setOpenedFlag(val){
+      if(!!item.opened === !!val) return;
+      item.opened = !!val;
+      var arr = loadSealed();
+      var hit = false;
+      for(var k = 0; k < arr.length; k++){ if(arr[k].id === item.id){ arr[k].opened = !!val; hit = true; break; } }
+      if(!hit) return;
+      saveSealed(arr);
+      try { cloudPush('letters', arr); } catch(e){}
+    }
     env.addEventListener('click', function(){
       var open = !card.classList.contains('open');
       card.classList.toggle('open', open);
       env.setAttribute('aria-expanded', open ? 'true' : 'false');
       letter.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if(open) setOpenedFlag(true);
     });
     letter.addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button[data-act]') : null;
@@ -306,10 +319,13 @@ function renderSealed(){
         card.classList.remove('open');
         env.setAttribute('aria-expanded', 'false');
         letter.setAttribute('aria-hidden', 'true');
+        setOpenedFlag(false);
         toast('重新封好蜡啦，等那个时刻再拆');
       } else if(act === 'delete'){
         openConfirm('把「' + item.when + '」这封慢信烧掉？', '蜡封和信纸都会从手账里消失，再也不能拆开了。', '烧掉', function(){
-          saveSealed(loadSealed().filter(function(x){ return x.id !== item.id; }));
+          var next = loadSealed().filter(function(x){ return x.id !== item.id; });
+          saveSealed(next);
+          try { cloudPush('letters', next); } catch(e){}
           renderSealed();
           toast('这封信化成了一缕烟');
         });
@@ -372,6 +388,7 @@ function openLetterComposer(){
       var arr = loadSealed();
       arr.push({ id: 's' + Date.now() + Math.floor(Math.random() * 1000), when: when.slice(0, 14), body: body.slice(0, 300), by: S.me, t: Date.now() });
       saveSealed(arr);
+      try { cloudPush('letters', arr); } catch(e){}
       closeSheet();
       renderSealed();
       toast('滴蜡封好啦，等那个时刻再拆', 'good');
@@ -657,6 +674,7 @@ function scratchReveal(){
     if(scratch.drawn.length > 80) scratch.drawn = scratch.drawn.slice(-80);
   }
   v3Save(V3_SCRATCH_KEY, scratch);
+  try { cloudPush('scratch_cards', scratch); } catch(e){}
   var cv = $('#scratchCanvas'); if(cv){ cv.classList.add('fade-out'); cv.style.pointerEvents = 'none'; }
   var stage = $('#scratchStage'); if(stage) stage.classList.add('revealed');
   var hint = $('#scratchHint'); if(hint) hint.classList.add('hide');
@@ -745,6 +763,7 @@ function scratchDrawNext(){
   scratchState.revealed = false;
   scratchState.drawing = false;
   v3Save(V3_SCRATCH_KEY, scratch);
+  try { cloudPush('scratch_cards', scratch); } catch(e){}
   renderScratch();
   toast('换了一张金箔卡，慢慢刮吧');
 }
@@ -767,6 +786,7 @@ function scratchAddCustom(text, cat, sign){
   scratchState.revealed = false;
   scratchState.drawing = false;
   v3Save(V3_SCRATCH_KEY, scratch);
+  try { cloudPush('scratch_cards', scratch); } catch(e){}
   renderScratch();
   return true;
 }
@@ -1164,6 +1184,7 @@ function openPolaroidSheet(id){
       openConfirm('把这张拍立得撕下来？', '「' + v3Clean(p.title, 16) + '」会从回忆墙上消失。', '撕掉', function(){
         polaroids.list = polaroids.list.filter(function(x){ return x.id !== p.id; });
         v3Save(V3_POLA_KEY, polaroids);
+        try { cloudPush('polaroids', polaroids); } catch(e){}
         polaSig = '';
         renderPolaroids();
         toast('拍立得取下来啦');
@@ -1237,6 +1258,7 @@ function openPolaroidCompose(dataUrl){
       };
       polaroids.list.unshift(item);
       if(!v3Save(V3_POLA_KEY, polaroids)){ polaroids.list.shift(); polaSig = ''; renderPolaroids(); return; }
+      try { cloudPush('polaroids', polaroids); } catch(e){}
       polaSig = '';
       closeSheet();
       renderPolaroids();
@@ -1288,6 +1310,7 @@ function setupPolaroids(){
     var item = { id: v3Id('demo'), title: demoTitles[tone], date: todayStr(), at: Date.now(), demo: true, tone: tone, src: '' };
     polaroids.list.unshift(item);
     if(!v3Save(V3_POLA_KEY, polaroids)){ polaroids.list.shift(); polaSig = ''; renderPolaroids(); return; }
+    try { cloudPush('polaroids', polaroids); } catch(e){}
     polaSig = '';
     renderPolaroids();
     toast('贴了一张暖光示例拍立得', 'good');
@@ -1411,6 +1434,7 @@ function setupJournal(){
     openConfirm('把这张心愿从心愿册里取走？', '「' + v3Clean(it.text, 28) + '」会从已刮开的心愿册里消失。', '取走', function(){
       scratch.drawn = scratch.drawn.filter(function(x){ return x.id !== id; });
       v3Save(V3_SCRATCH_KEY, scratch);
+      try { cloudPush('scratch_cards', scratch); } catch(e){}
       renderScratchDrawn();
       updateJournalBadges();
       toast('从心愿册里取走啦');
@@ -1420,7 +1444,84 @@ function setupJournal(){
 }
 function sealedLoadInit(){ try { loadSealed(); } catch(e){} }
 
+/* ============================================================================
+   v9 云端同步 hook：收到远端值 → 写本机存储 + 无感刷新
+   返回 false 表示「现在不能动（比如正刮到一半），下一轮再试」
+   ============================================================================ */
+function sealApplyCloud(val, meta){
+  if(!Array.isArray(val)) return true;
+  var incoming = '';
+  try { incoming = JSON.stringify(val.slice(-40)); } catch(e){ return true; }
+  var prev = null;
+  try { prev = localStorage.getItem(SEAL_KEY); } catch(e){}
+  if(prev === incoming) return true;
+  try { localStorage.setItem(SEAL_KEY, incoming); } catch(e){ return true; }
+  try { if(journalSectionOn('letters') && !$('#waxGrid .wax-card.open')) renderSealed(); } catch(e){}
+  try { updateJournalBadges(); } catch(e){}
+  if(!meta.silent){
+    var prevIds = {};
+    try { var pa = prev ? JSON.parse(prev) : []; if(Array.isArray(pa)) pa.forEach(function(x){ if(x && x.id) prevIds[x.id] = 1; }); } catch(e){}
+    var added = null;
+    for(var i = val.length - 1; i >= 0; i--){ var it = val[i]; if(it && it.id && !prevIds[it.id]){ added = it; break; } }
+    if(added){
+      var who = (added.by === S.me) ? '' : nick(added.by || otherSlot(S.me || 'a'));
+      toast((who ? who + ' ' : '') + '封好了一封新的封蜡慢信' + (added.when ? ' · 等你' + added.when : ''), 'good');
+    }
+  }
+  return true;
+}
+function scratchApplyCloud(val, meta){
+  if(scratchState.drawing) return false; /* 正在刮：下一轮再同步，绝不打断手势 */
+  var clean = scratchClean(val);
+  if(!clean) return true;
+  var incoming = '', prev = '';
+  try { incoming = JSON.stringify(clean); prev = JSON.stringify(scratch); } catch(e){ return true; }
+  if(incoming === prev) return true;
+  var prevCurId = (scratch && scratch.current) ? scratch.current.id : '';
+  var prevRevealed = !!(scratch && scratch.current && scratch.current.revealed);
+  var prevDrawn = (scratch && Array.isArray(scratch.drawn)) ? scratch.drawn.length : 0;
+  scratch = clean;
+  try { v3Save(V3_SCRATCH_KEY, scratch); } catch(e){}
+  if(!scratch.current || scratch.current.id !== prevCurId || (!prevRevealed && scratch.current.revealed)){
+    scratchPaintedId = '';
+    scratchStarted = false;
+    scratchState.revealed = false;
+  }
+  try { if(journalSectionOn('scratch')) renderScratch(); } catch(e){}
+  try { updateJournalBadges(); } catch(e){}
+  if(!meta.silent){
+    if(scratch.current && scratch.current.revealed && prevCurId === scratch.current.id && !prevRevealed){
+      toast('TA 刮开了这张心愿卡 · ' + scratch.current.text, 'good');
+    } else if(scratch.current && scratch.current.id !== prevCurId){
+      toast('刮刮乐里来了一张新的金箔心愿卡', 'good');
+    } else if((scratch.drawn ? scratch.drawn.length : 0) > prevDrawn){
+      toast('心愿册里多了一张刮开的心愿', 'good');
+    }
+  }
+  return true;
+}
+function polaApplyCloud(val, meta){
+  if(!val || typeof val !== 'object' || !Array.isArray(val.list)) return true;
+  var list = [], seen = {};
+  for(var i = 0; i < val.list.length && list.length < 24; i++){
+    var it = polaSanitizeItem(val.list[i]);
+    if(it && !seen[it.id]){ seen[it.id] = 1; list.push(it); }
+  }
+  var clean = { v: 1, list: list };
+  var incoming = '', prev = '';
+  try { incoming = JSON.stringify(clean); prev = JSON.stringify(polaroids); } catch(e){ return true; }
+  if(incoming === prev) return true;
+  var prevCount = (polaroids && polaroids.list) ? polaroids.list.length : 0;
+  polaroids = clean;
+  try { v3Save(V3_POLA_KEY, polaroids); } catch(e){}
+  polaSig = '';
+  try { if(journalSectionOn('polaroid')) renderPolaroids(); } catch(e){}
+  try { updateJournalBadges(); } catch(e){}
+  if(!meta.silent && list.length > prevCount) toast('回忆墙上新贴了一张拍立得', 'good');
+  return true;
+}
+
 
 export {
-  setupMailbox, renderMailbox, renderHistory, seedSealed, loadSealed, saveSealed, fmtSealDate, whenParts, whenHtml, waxSealSvg, renderSealed, openLetterComposer, scratchCardClean, scratchSeed, scratchClean, scratchLoad, scratchPaintFoil, scratchEnsureCanvas, scratchOnShow, scratchEraseAt, scratchEraseLine, scratchMeasure, scratchSpawnSparks, scratchConfettiFx, scratchCheckReveal, scratchReveal, renderScratchDrawn, renderScratch, scratchResetPaint, scratchDrawNext, scratchAddCustom, openScratchAddSheet, setupScratch, polaDemoSvg, polaSanitizeItem, polaSeed, polaLoad, polaFind, renderPolaroids, roundedRectPath, drawCoverSquare, polaroidDrawPNG, polaroidExport, openPolaroidSheet, v3DataBytes, polaCompress, openPolaroidCompose, polaHandleFile, setupPolaroids, journalSectionOn, applyJournalTab, updateJournalBadges, renderJournal, setupJournalTabs, setupJournal, sealedLoadInit, lastRevealKey, SEAL_KEY, WAX_WHENS, sealUid, SCRATCH_PRESETS, SCRATCH_CATS, scratch, scratchPaintedId, scratchStarted, scratchState, POLA_MAX_BYTES, polaroids, polaSig, polaDemoCache, JOURNAL_TAB_KEY, JOURNAL_TABS, journalTab
+  setupMailbox, renderMailbox, renderHistory, seedSealed, loadSealed, saveSealed, fmtSealDate, whenParts, whenHtml, waxSealSvg, renderSealed, openLetterComposer, scratchCardClean, scratchSeed, scratchClean, scratchLoad, scratchPaintFoil, scratchEnsureCanvas, scratchOnShow, scratchEraseAt, scratchEraseLine, scratchMeasure, scratchSpawnSparks, scratchConfettiFx, scratchCheckReveal, scratchReveal, renderScratchDrawn, renderScratch, scratchResetPaint, scratchDrawNext, scratchAddCustom, openScratchAddSheet, setupScratch, polaDemoSvg, polaSanitizeItem, polaSeed, polaLoad, polaFind, renderPolaroids, roundedRectPath, drawCoverSquare, polaroidDrawPNG, polaroidExport, openPolaroidSheet, v3DataBytes, polaCompress, openPolaroidCompose, polaHandleFile, setupPolaroids, journalSectionOn, applyJournalTab, updateJournalBadges, renderJournal, setupJournalTabs, setupJournal, sealedLoadInit, sealApplyCloud, scratchApplyCloud, polaApplyCloud, lastRevealKey, SEAL_KEY, WAX_WHENS, sealUid, SCRATCH_PRESETS, SCRATCH_CATS, scratch, scratchPaintedId, scratchStarted, scratchState, POLA_MAX_BYTES, polaroids, polaSig, polaDemoCache, JOURNAL_TAB_KEY, JOURNAL_TABS, journalTab
 };

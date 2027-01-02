@@ -4,6 +4,7 @@
    在同一台设备上也能完整体验；数据格式与后端快照保持 100% 一致。
    ============================================================================ */
 import { MOODS, MOOD_NOTES, S, apiGet, otherSlot, pad2, todayStr, rerenderAll } from './core.js';
+import { cloudInit } from './cloud.js';
 /* ============================================================
    Local backend (standalone / GitHub Pages mode): localStorage
    ============================================================ */
@@ -517,6 +518,8 @@ function probeBackend(){
     S.local = false;
     S.data = d;
     rerenderAll();
+    /* v9：真后端模式立刻拉一次全量共享数据（慢信/刮刮乐/孔明灯/拍立得/盲选/共看/队列/小纸条/纸飞机） */
+    try { cloudInit(); } catch(e){}
     return bootBackendExtras();
   }).catch(function(){
     if(settled) return;

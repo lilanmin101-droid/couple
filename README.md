@@ -176,3 +176,46 @@ v6.1 曾把朋友的观影站用 `<iframe>` 直接塞进幕布，但第三方登
 2. **每台设备一个身份（`X-User` 请求头）**：`js/core.js` 为每台设备在 `localStorage`（`yard.device.v1`）存一个稳定 ID，所有 `apiGet/apiPost` 都带上 `X-User`；后端 `slot_of()` 据此分配 A/B——第一台打开小院的设备是 A（小猫），第二台是 B（小狗），同一个浏览器多开标签页算同一个人。这样后端模式下两个人的每日问答互判、五子棋轮流落子、你画我猜画手/猜手才真正成立。
 3. **院名也进后端**：`/api/settings` 新增 `yardTitle`（≤12 字，留空=默认「猫狗的四季小院」），`/api/load` 的 `settings.yardTitle` 返回它；后端模式下门牌改名后另一台设备刷新/轮询就会看到同一个名字（本地模式仍存 `localStorage`）。
 4. **Wispbyte 部署备忘**：Startup 变量 `GIT_ADDRESS=https://github.com/lilanmin101-droid/couple.git`、`BRANCH=main`、`PY_FILE=app.py`、`REQUIREMENTS_FILE=requirements.txt`、Auto Update 开；每次启动会自动 `git pull` + `pip install --prefix .local -r requirements.txt` 后跑 `python app.py`。数据落在 `/home/container/data/yard.db`。免费机每 14 天需登录面板保活。
+
+---
+
+## ☁️ v9 · 全站数据真后端云同步（`shared_kv` · Flask + SQLite）
+
+v9 把剩下所有原本只存在 `localStorage` 的核心情侣功能全部接上真后端：**任意一端改动，另一端打开页面 / 轻轮询（12 秒）或切回前台就自动同步**，不用再复制 `#gift=` 信封。GitHub Pages 静态模式（`/couple/` 路径，`S.local === true`）行为 100% 不变。
+
+### 同步的 10 项（白名单，只放行这些 key）
+
+| `shared_kv.k` | 对应本机存储 | 内容 | 上限 |
+|---|---|---|---|
+| `letters` | `yard.sealed.v1` | 封蜡慢信（含「已拆开」状态，B 拆开后 A 也看到已拆开） | 256 KB |
+| `scratch_cards` | `yard.scratch.v1` | 刮刮乐金箔心愿卡（含 `revealed` 与自定义心愿） | 256 KB |
+| `lanterns` | `yard.lanterns.v1` | 夜空孔明灯（存最近 40 盏，天空同时亮 8 盏） | 256 KB |
+| `plant` | `yard.plant.v1` | 窗台小花成长状态与露珠 | 256 KB |
+| `polaroids` | `yard.polaroids.v1` | 拍立得回忆墙（≤24 张，压缩图单张 ≤200KB 字符串） | **2.5 MB** |
+| `blind_picks` | `yard.blind.v1` | 盲选心动卡（按 slot 私密合并，见下） | 256 KB |
+| `watch_card` | `yard.cinema.watch.v1` | 放映厅「今晚共看」卡片（可设 `null` 清除） | 256 KB |
+| `music_queue` | `yard.playlist.v1` | 留声机今晚队列（保留 `platform`/`trackId`） | 256 KB |
+| `lyric_notes` | `yard.songnotes.v1` | 歌词时刻小纸条 | 256 KB |
+| `paper_planes` | `yard.planes.v1` | 折纸飞机轻敲小纸条 | 256 KB |
+
+### 后端接口（`app.py`）
+
+- 新表：`shared_kv(k TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT DEFAULT '')`（10 行封顶，老库启动时自动补表）。`/api/load` 完全不动，保持轻量快响应。
+- `GET /api/shared`：一次返回全部共享 key `{ok, items:{key:{value, updated_at, updated_by}}, meta:{...}, slot}`；`?meta=1` 只回极小的 `{key:{updated_at, updated_by}}` 清单；`?skip=polaroids` 可跳过大图。
+- `GET /api/shared/<key>`：取单项（白名单外 `404`）。
+- `PUT /api/shared/<key>`：白名单 + JSON 结构校验 + 大小限制（超限 `413`，413 错误统一 JSON）+ 原子 upsert（`BEGIN IMMEDIATE`；同值重复 PUT 不涨 `updated_at`，避免双端回声循环）。全局 `MAX_CONTENT_LENGTH = 4MB`。
+- **`blind_picks` 私密合并**：客户端 PUT `{slot, round, phase, picks, rewarded}`；服务器把 A/B 两侧的选择分开存。揭晓前任何一端 GET 只拿得到**自己那一侧**的 picks；只剩一方没选完时也看不到对方半截选择；只有两边 8 张都选完 → `phase: reveal`，且回给两端的只保留**双方都点了「想」的配对**（没配上的选择连原始数据都不下发）。
+
+### 前端（`js/cloud.js` + 各模块一行调用）
+
+- `cloudReady()` 只在真后端探测成功（`S.local === false`）后为真；`cloudInit()` 打开页面即拉一次全量共享数据并静默刷新各模块。
+- 各模块写入后调用 `cloudPush(key, value)`：**400ms 防抖** → `PUT /api/shared/<key>`；失败静默重试（网络抖动 3 秒后再试一次），413 给一句温和 toast（拍立得超 2.5MB 提示先撕几张）。
+- 每 **12 秒**只拉 `?meta=1` 极小清单，哪个 key 的 `updated_at` 变了才 `GET` 那一条；`visibilitychange` 切回前台立刻拉一次；`online` 事件也会补拉。
+- 收到远端更新时由各模块 hook **无感刷新**：不打断正在播放的音频（队列变化时保留在唱那首的指针）、正在编辑的片名输入框、正在刮金箔的手势（刮到一半顺延到下一轮）、已拆开在读的信；盲选有回执竞态保护（本地点得更快时不被旧回执回滚）。
+- 门牌底部小胶囊在真后端模式下变成柔和绿点「**云端自动同步**」（aria/title：已连小院云端 · 双端自动同步）；设置弹层「双人同频」块里也显示「已连小院云端 · 双端自动同步」。静态模式仍是原来的「同频」胶囊。
+
+### 测试脚本（`/workspace/v9_tests/`）
+
+- `api_test.py`：白名单外 key 404、畸形 JSON 400、结构错误 400、>256KB / >2.5MB / >4MB 413、同值 PUT 幂等、`blind_picks` 隐私（未揭晓看不到对方、揭晓只回配对、旧 round 忽略）等。
+- `dual_device.py`：独立 Context A/B 对真实 Flask + SQLite 的双端全项实测（慢信/孔明灯/共看/队列/小纸条/纸飞机/小花/拍立得/刮刮乐/盲选/413/12 秒自动轮询/0 报错）。
+- `local_mode_check.py`：`/couple/` 静态路径零回归（仍走 `localStorage` 与本地模拟后端，不发 `/api/shared` 请求）。

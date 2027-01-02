@@ -27,6 +27,7 @@ import { blindLoad, renderBlind } from './games-blind.js';
 import { LB_reload, LB_applyLocalState } from './local.js';
 import { spawnDanmaku, fireBurst, REACT_BURSTS, runCountdown, applyWatchFromSync } from './cinema.js';
 import { acceptSharedPlaylist } from './music.js';
+import { cloudReady } from './cloud.js';
 
 /* ============================================================
    0) 通用小工具
@@ -1041,6 +1042,14 @@ function importBackupFile(file){
    4) 门牌弹层里的两块：双人同频 / 小院回忆备份
    ============================================================ */
 function syncStatusInfo(){
+  if(cloudReady()){
+    return {
+      code: 'cloud', on: true, live: false, pill: '云端自动同步',
+      block: '已连小院云端 · 双端自动同步',
+      hint: '两边的封蜡慢信、刮刮乐、孔明灯、窗台小花、拍立得、盲选心动卡、今晚共看、留声机队列、歌词小纸条和纸飞机都会自动同步，不用再发信封链接。',
+      aria: '已连小院云端 · 双端自动同步'
+    };
+  }
   if(rtc.connected){
     return {
       code: 'rtc', on: true, live: true, pill: '同频中',
@@ -1076,6 +1085,7 @@ function syncUI(){
   if(pill){
     pill.classList.toggle('on', st.on);
     pill.classList.toggle('live', st.live);
+    pill.classList.toggle('cloud', st.code === 'cloud');
     pill.setAttribute('aria-pressed', st.on ? 'true' : 'false');
     pill.setAttribute('aria-label', st.aria);
     pill.setAttribute('title', st.aria);
@@ -1085,6 +1095,7 @@ function syncUI(){
   if(box){
     box.classList.toggle('on', st.on);
     box.classList.toggle('live', st.live);
+    box.classList.toggle('cloud', st.code === 'cloud');
   }
   setTxt($('#syncStateText'), st.block);
   setTxt($('#syncStateHint'), st.hint);

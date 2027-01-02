@@ -8,18 +8,19 @@ import {
 } from './core.js';
 import {
   FX, layoutStage, openJarSheet, petPoke, renderHeroChips, renderJar, renderYardBoard,
-  renderPlant, renderSpotExtras, setupScene, plantLoad
+  renderPlant, renderSpotExtras, setupScene, plantLoad,
+  lanternsApplyCloud, plantApplyCloud, planeApplyCloud
 } from './yard.js';
 import {
   LB_applyLocalState, LB_get, LB_post, bootBackendExtras, probeBackend, startLocal
 } from './local.js';
 import {
   applyCinemaLights, flushDanmaku, pauseScreening, renderScreening, setupCinemaV2,
-  setupScreening, tickSync
+  setupScreening, tickSync, watchApplyCloud
 } from './cinema.js';
 import {
   pauseBreath, renderNowPlaying, renderSongNotes, renderSongs, resumeBreath,
-  setupMusic, setupMusicSleep
+  setupMusic, setupMusicSleep, queueApplyCloud, notesApplyCloud
 } from './music.js';
 import {
   closeGame, pauseGameLoops, renderForfeitCount, renderMemoryBoard, renderMinerBoard,
@@ -27,10 +28,12 @@ import {
   syncGomokuFromState
 } from './games.js';
 import {
-  applyJournalTab, journalTab, renderJournal, scratchOnShow, setupJournal
+  applyJournalTab, journalTab, renderJournal, scratchOnShow, setupJournal,
+  sealApplyCloud, scratchApplyCloud, polaApplyCloud
 } from './journal.js';
-import { blindLoad, renderBlind } from './games-blind.js';
-import { setupSync } from './sync.js';
+import { blindLoad, renderBlind, blindApplyCloud } from './games-blind.js';
+import { setupSync, syncUI } from './sync.js';
+import { cloudRegister, cloudInit, setupCloudDebug } from './cloud.js';
 
 /* ============================================================
    Navigation + global events
@@ -143,6 +146,19 @@ function boot(){
   try { plantLoad(); } catch(e){}
   try { blindLoad(); } catch(e){}
   try { setupSync(); } catch(e){}   // v6 信封链接 + 双人同频 + 回忆备份
+  /* v9 云端同步：把各模块的状态刷新钩子登记给 cloud.js（只在真后端模式生效） */
+  cloudRegister('letters', sealApplyCloud);
+  cloudRegister('scratch_cards', scratchApplyCloud);
+  cloudRegister('polaroids', polaApplyCloud);
+  cloudRegister('blind_picks', blindApplyCloud);
+  cloudRegister('lanterns', lanternsApplyCloud);
+  cloudRegister('plant', plantApplyCloud);
+  cloudRegister('paper_planes', planeApplyCloud);
+  cloudRegister('watch_card', watchApplyCloud);
+  cloudRegister('music_queue', queueApplyCloud);
+  cloudRegister('lyric_notes', notesApplyCloud);
+  S.syncRefresh = syncUI;
+  setupCloudDebug();
   S.playingSongId = null;
   renderAll();
   setInterval(tickSync, 250);
@@ -174,6 +190,7 @@ function boot(){
   if(init0){
     S.local = false;
     bootBackendExtras();
+    try { cloudInit(); } catch(e){}
   } else if(window.location.protocol === 'file:' || /github\.io$/i.test(window.location.hostname) || window.location.pathname.indexOf('/couple/') === 0){
     startLocal();
   } else {

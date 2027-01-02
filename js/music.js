@@ -11,6 +11,7 @@ import {
 } from './core.js';
 import { APPLE_PREVIEW } from './local.js';
 import { syncStageMusic } from './yard.js';
+import { cloudPush } from './cloud.js';
 
 /* ============================================================
    Music: ambient mixer + gas noises + breathing + sleep timer
@@ -754,8 +755,12 @@ function loadQueue(){
   }
   return q;
 }
-function saveQueue(){
+function persistQueue(){
   try { safeStorage.setJSON(PLAYLIST_KEY, { v: 1, items: queue.items, cur: queue.cur, mode: queue.mode }); } catch(e){}
+}
+function saveQueue(){
+  persistQueue();
+  try { cloudPush('music_queue', { v: 1, items: queue.items, cur: queue.cur, mode: queue.mode }); } catch(e){}
 }
 function currentTrack(){
   if(queue.cur >= 0 && queue.cur < queue.items.length) return queue.items[queue.cur];
@@ -2612,6 +2617,7 @@ function loadSongNotes(){
 }
 function saveSongNotes(a){
   try { localStorage.setItem(SNOTE_KEY, JSON.stringify(a.slice(-60))); } catch(e){ try { v3QuotaWarn(); } catch(e2){} }
+  try { cloudPush('lyric_notes', a.slice(-60)); } catch(e){}
 }
 function parseTs(s){
   s = String(s || '').trim();
@@ -2671,6 +2677,76 @@ function submitSongNote(){
   toast('小纸条钉在唱片旁啦');
 }
 
+/* ============================================================================
+   v9 云端同步 hook：今晚队列 / 歌词小纸条
+   ============================================================================ */
+function queueApplyCloud(val, meta){
+  if(!val || typeof val !== 'object' || Array.isArray(val) || !Array.isArray(val.items)) return true;
+  var q = { items: [], cur: -1, mode: 'loop' };
+  var seen = {};
+  val.items.slice(0, 80).forEach(function(it){
+    var t = sanitizeTrack(it);
+    if(t && !seen[t.key]){ seen[t.key] = 1; q.items.push(t); }
+  });
+  var c = parseInt(val.cur, 10);
+  q.cur = (isFinite(c) && c >= 0 && c < q.items.length) ? c : (q.items.length ? 0 : -1);
+  q.mode = (val.mode === 'loop' || val.mode === 'one' || val.mode === 'shuffle') ? val.mode : 'loop';
+  /* 绝不打断正在播放的音频：正在唱的那首还在新队列里，就让指针留在它身上 */
+  var playing = null;
+  try { playing = currentTrack(); } catch(e){}
+  var playingNow = false;
+  try { playingNow = !!(S.audioEl && !S.audioEl.paused); } catch(e){}
+  if(playing && playingNow){
+    var pi = -1;
+    q.items.forEach(function(it, i){ if(it.key === playing.key) pi = i; });
+    if(pi >= 0) q.cur = pi;
+  }
+  var incoming = '', prev = '';
+  try {
+    incoming = JSON.stringify({ items: q.items, cur: q.cur, mode: q.mode });
+    prev = JSON.stringify({ items: queue.items, cur: queue.cur, mode: queue.mode });
+  } catch(e){ return true; }
+  if(incoming === prev) return true;
+  var grew = q.items.length > queue.items.length;
+  queue.items = q.items;
+  queue.cur = q.cur;
+  queue.mode = q.mode;
+  persistQueue();
+  try { renderQueue(); } catch(e){}
+  try { updateTransportUI(); } catch(e){}
+  if(!meta.silent && grew){
+    var from = (meta.updated_by && meta.updated_by !== S.me) ? nick(meta.updated_by) + ' ' : '';
+    toast(from + '往留声机今晚队列里加歌啦', 'good');
+  }
+  return true;
+}
+function notesApplyCloud(val, meta){
+  if(!Array.isArray(val)) return true;
+  var clean = [];
+  for(var i = 0; i < val.length && clean.length < 60; i++){
+    var n = val[i];
+    if(!n || typeof n !== 'object' || Array.isArray(n)) continue;
+    var text = (typeof n.text === 'string') ? n.text.replace(/\s+/g, ' ').trim() : '';
+    if(!text) continue;
+    var sec = Number(n.sec) || 0;
+    var time = (typeof n.time === 'string' && /^\d{1,3}:[0-5]\d$/.test(n.time)) ? n.time : fmtTs(sec);
+    clean.push({
+      id: (typeof n.id === 'string' && n.id) ? n.id.slice(0, 40) : ('n' + i + '_' + Date.now()),
+      songId: (n.songId === undefined || n.songId === null) ? '' : n.songId,
+      songTitle: (typeof n.songTitle === 'string') ? n.songTitle.slice(0, 40) : '',
+      time: time, sec: sec, text: text.slice(0, 40),
+      t: isFinite(Number(n.t)) ? Number(n.t) : Date.now()
+    });
+  }
+  var incoming = '', prev = '';
+  try { incoming = JSON.stringify(clean); prev = JSON.stringify(loadSongNotes()); } catch(e){ return true; }
+  if(incoming === prev) return true;
+  try { localStorage.setItem(SNOTE_KEY, JSON.stringify(clean)); } catch(e){ return true; }
+  try { renderSongNotes(); } catch(e){}
+  if(!meta.silent) toast('歌词小纸条更新啦', 'good');
+  return true;
+}
+
 /* 绑定 4-4-4 深呼吸、助眠定时、此刻小纸条 */
 function setupMusicSleep(){
   var brb = $('#breathBtn');
@@ -2694,5 +2770,6 @@ function setupMusicSleep(){
 export {
   mixVol, buildBuffers, ensureAudio, startMix, applyMixGains, toggleMix, stopAllMix, updateMixToggles, setupMixer, currentSong, setupMusic, updateVinylVisual, renderNowPlaying, stepSong, renderSongs, likeSong, breathNow, breathEase, breathFrame, pauseBreath, resumeBreath, startBreath, stopBreath, fmtSleep, updateSleepUI, setSleepTimer, sleepAsleep, loadSongNotes, saveSongNotes, parseTs, fmtTs, syncNoteTimeField, renderSongNotes, submitSongNote, AudioCtor, actx, mixVols, MIX_MAX, MIX_DEFS, MIX_SUB_UNUSED, nowKey, breath, BREATH_PH, sleepT, SNOTE_KEY, noteTimeAuto, setupMusicSleep,
   MUSIC_SERVER_KEY, DEFAULT_MUSIC_SERVER, PLAYLIST_KEY, LOCAL_AUDIO_DB, SRC_LABEL, searchTracks, fetchItunes, runSearch, loadReco, playTrackAt, playTrackNow, queueAdd, queueInsertNext, queueMove, queueRemoveAt, resolveTrackSource, parseLyricsPayload, importLocalFiles,
+  queueApplyCloud, notesApplyCloud,
   sharePlaylistToTA, acceptSharedPlaylist
 };
