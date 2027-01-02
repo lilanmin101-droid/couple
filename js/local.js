@@ -490,24 +490,25 @@ function startLocal(){
   }
 }
 function bootBackendExtras(){
-  return apiGet('api/me').then(function(me){
+  /* 并行拿「我是谁」和「你画我猜当前一轮」，少串两次请求，云服务器慢的时候也能快点出来 */
+  var pMe = apiGet('api/me').then(function(me){
     if(me && me.ok){ S.me = me.slot; S.role = me.role || ''; S.myAnswer = me.answer; S.liked = me.liked || []; }
-    return apiGet('api/load');
-  }).then(function(d){
-    if(d && d.settings) S.data = d;
-    return apiGet('api/pictionary/current').catch(function(){ return null; });
-  }).then(function(p){
+  });
+  var pPic = apiGet('api/pictionary/current').then(function(p){
     if(p && p.ok) S.pic = p.round;
+  }).catch(function(){ return null; });
+  return Promise.all([pMe, pPic]).then(function(){
     rerenderAll();
   }).catch(function(){ S.readonly = true; rerenderAll(); });
 }
 function probeBackend(){
   var settled = false;
+  /* 云服务器（尤其 Wispbyte 免费机）一次 api/load 可能就要 1–2 秒，超时放宽到 6 秒，避免被误判成没有后端而静默降级到本机 localStorage */
   var timer = setTimeout(function(){
     if(settled) return;
     settled = true;
     startLocal();
-  }, 1800);
+  }, 6000);
   apiGet('api/load').then(function(d){
     if(settled) return;
     if(!d || !d.settings) throw new Error('no backend payload');
@@ -515,6 +516,7 @@ function probeBackend(){
     clearTimeout(timer);
     S.local = false;
     S.data = d;
+    rerenderAll();
     return bootBackendExtras();
   }).catch(function(){
     if(settled) return;
