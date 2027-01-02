@@ -1250,7 +1250,8 @@ def api_pictionary_img(pid):
 
 if __name__ == "__main__":
     # 云容器（Pterodactyl / Wispbyte 等）会注入 SERVER_PORT / PORT，并要求监听 0.0.0.0
-    host = os.environ.get("HOST") or os.environ.get("SERVER_IP") or "0.0.0.0"
+    # 注意：不要用 SERVER_IP 当绑定地址——那通常是容器内网 IP（如 10.x），绑定会报 Cannot assign requested address
+    host = os.environ.get("HOST") or "0.0.0.0"
     raw_port = os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "5000"
     try:
         port = int(raw_port)

@@ -82,7 +82,7 @@ python3 app.py                    # 默认 http://127.0.0.1:5000/
 直接把仓库挂到一台 Python 主机上跑 `app.py`，页面会自动探测到 `/api/load` 并切到**后端模式**：两个人的数据不再只存各自浏览器，而是写进服务器上的 `data/yard.db`（可用 `DATA_DIR` 改位置），双端共享。
 
 - 依赖只有 `flask>=3.0`（见 `requirements.txt`，Python 3.11+ 均可）。
-- 端口与监听地址：依次读取 `PORT` → `SERVER_PORT`（Pterodactyl / Wispbyte 等容器自动注入）→ 默认 `5000`，默认监听 `0.0.0.0`；也可用 `HOST`、`SERVER_IP` 显式指定。
+- 端口与监听地址：依次读取 `PORT` → `SERVER_PORT`（Pterodactyl / Wispbyte 等容器自动注入）→ 默认 `5000`，默认监听 `0.0.0.0`（可用 `HOST` 显式指定；不要用容器注入的 `SERVER_IP` 作为绑定地址，那通常是不可绑定的内网地址）。
 - 启动命令：`python app.py`（根目录的 `index.html`、`assets/`、`css/`、`js/` 都会由它一并托管）。
 - 首次启动会自动建库、建表并写入种子数据；之后每次启动只做只读快路径，不会覆盖已有数据。
 - 例：Wispbyte 的 Python 蛋（startup variables）里填 `GIT_ADDRESS=https://github.com/lilanmin101-droid/couple.git`、`BRANCH=main`、`PY_FILE=app.py`，`requirements.txt` 会被自动安装，`SERVER_PORT` 就是分配给你的端口。
