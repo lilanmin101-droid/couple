@@ -202,9 +202,21 @@ var safeStorage = (function(){
 /* ============================================================
    API client
    ============================================================ */
+/* 每台设备一个稳定的身份 ID（存 localStorage）：后端用 X-User 区分两个人，
+   第一台打开小院的设备成为 A（小猫），第二台成为 B（小狗）；同一个浏览器多个标签页视为同一个人。 */
+var DEVICE_UID_KEY = 'yard.device.v1';
+function deviceUid(){
+  var v = null;
+  try { v = localStorage.getItem(DEVICE_UID_KEY); } catch(e){}
+  if(!v || !/^[A-Za-z0-9_-]{8,48}$/.test(v)){
+    v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(DEVICE_UID_KEY, v); } catch(e){}
+  }
+  return v;
+}
 function apiGet(path){
   if(S.local && S.localApi){ return S.localApi.get(path); }
-  return fetch(path, { headers: { 'Accept': 'application/json' } }).then(function(r){
+  return fetch(path, { headers: { 'Accept': 'application/json', 'X-User': deviceUid() } }).then(function(r){
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   });
@@ -214,7 +226,7 @@ function apiPost(path, body){
   if(S.readonly) return Promise.reject(new Error('小院现在是只读状态，稍后再试试'));
   return fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-User': deviceUid() },
     body: JSON.stringify(body || {})
   }).then(function(r){
     return r.text().then(function(txt){
@@ -441,8 +453,14 @@ function openMoonSheet(){
 /* ---- doorplate / rename settings drawer ---- */
 var YARD_TITLE_KEY = 'yard.title.v1';
 function yardTitle(){
-  var t = null;
-  try { t = localStorage.getItem(YARD_TITLE_KEY); } catch(e){ return '猫狗的四季小院'; }
+  var bt = null;
+  try {
+    if(!S.local && S.data && S.data.settings && typeof S.data.settings.yardTitle === 'string') bt = S.data.settings.yardTitle;
+  } catch(e){}
+  var t = bt || null;
+  if(!t){
+    try { t = localStorage.getItem(YARD_TITLE_KEY); } catch(e){ return '猫狗的四季小院'; }
+  }
   if(typeof t !== 'string') return '猫狗的四季小院';
   t = t.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
   if(/^[\[{"]/.test(t) || /^(null|undefined|true|false)$/i.test(t) || /^\d+$/.test(t)) return '猫狗的四季小院';
@@ -489,7 +507,7 @@ function openSettingsSheet(){
       var tt = yardIn.value.trim().slice(0, 12) || '猫狗的四季小院';
       setYardTitle(tt);
       saveBtn.disabled = true;
-      apiPost('api/settings', { nickA: na.value, nickB: nb.value, anniversary: an.value, meetDate: mt.value }).then(function(){
+      apiPost('api/settings', { nickA: na.value, nickB: nb.value, anniversary: an.value, meetDate: mt.value, yardTitle: tt }).then(function(){
         closeSheet();
         toast('门牌挂好啦', 'good');
         return refresh();
@@ -603,5 +621,5 @@ function setupCoreV2(){
 }
 
 export {
-  $, $$, clear, svgEl, addKid, el, icon, pad2, todayStr, parseDate, daysBetween, fmtDay, relTime, fmtClock, moodColor, defaultData, nick, otherSlot, rerenderAll, apiGet, apiPost, refresh, toast, spawnHearts, celebrate, showSeal, dualHearts, openSheet, closeSheet, sheetHeader, escapeHTML, renderBrand, moonInfo, moonSvg, renderMoon, fmtMonthDay, fmtWhen, openMoonSheet, yardTitle, setYardTitle, openSettingsSheet, addSettingsExtra, openConfirm, v3StorageGet, v3ReadJSON, v3QuotaWarn, v3Save, v3Slice, v3Clean, v3CleanMulti, v3Id, v3ValidDay, v3FmtDay, v3FmtDate, v3Download, SVGNS, MOODS, MOOD_NOTES, REACTIONS, TIERS, HOT, S, BOOT_AT, mixOn, safeStorage, escHtml, SYNODIC, MOON_EPOCH, moonUid, moonPillSig, YARD_TITLE_KEY, V3_SCRATCH_KEY, V3_PLANT_KEY, V3_POLA_KEY, V3_BLIND_KEY, v3Ready, v3QuotaToastAt, setupCoreV2
+  $, $$, clear, svgEl, addKid, el, icon, pad2, todayStr, parseDate, daysBetween, fmtDay, relTime, fmtClock, moodColor, defaultData, nick, otherSlot, rerenderAll, deviceUid, apiGet, apiPost, refresh, toast, spawnHearts, celebrate, showSeal, dualHearts, openSheet, closeSheet, sheetHeader, escapeHTML, renderBrand, moonInfo, moonSvg, renderMoon, fmtMonthDay, fmtWhen, openMoonSheet, yardTitle, setYardTitle, openSettingsSheet, addSettingsExtra, openConfirm, v3StorageGet, v3ReadJSON, v3QuotaWarn, v3Save, v3Slice, v3Clean, v3CleanMulti, v3Id, v3ValidDay, v3FmtDay, v3FmtDate, v3Download, SVGNS, MOODS, MOOD_NOTES, REACTIONS, TIERS, HOT, S, BOOT_AT, mixOn, safeStorage, escHtml, SYNODIC, MOON_EPOCH, moonUid, moonPillSig, YARD_TITLE_KEY, DEVICE_UID_KEY, V3_SCRATCH_KEY, V3_PLANT_KEY, V3_POLA_KEY, V3_BLIND_KEY, v3Ready, v3QuotaToastAt, setupCoreV2
 };

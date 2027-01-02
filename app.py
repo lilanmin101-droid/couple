@@ -458,6 +458,7 @@ def snapshot():
             "nickB": get_setting(conn, "nickB", "小狗"),
             "anniversary": get_setting(conn, "anniversary", ""),
             "meetDate": get_setting(conn, "meetDate", ""),
+            "yardTitle": get_setting(conn, "yardTitle", ""),
         },
         "stats": stats,
         "moods": moods,
@@ -675,6 +676,12 @@ def api_settings():
             if not valid_date(val):
                 return fail(label + "格式要像 2024-05-20 这样")
             set_setting(conn, key, val)
+    if "yardTitle" in data:
+        # 小院门牌名字（留空 = 用默认「猫狗的四季小院」），两个人共享同一个名字
+        val = clean(data.get("yardTitle"), 12)
+        if val == "猫狗的四季小院":
+            val = ""
+        set_setting(conn, "yardTitle", val)
     conn.commit()
     conn.close()
     return jsonify(ok=True)

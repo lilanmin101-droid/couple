@@ -167,3 +167,12 @@ v6.1 曾把朋友的观影站用 `<iframe>` 直接塞进幕布，但第三方登
    - 搜索结果封面统一走 mhub 封面代理（https + CORS），修掉网易云 http 封面在 https 线上被当混合内容拦掉的问题。
    - 今晚队列 / 「送给 TA 听」歌单信封 / 收件端 / 刷新持久化全程保留各自 `platform` + `trackId`，收件端点开就能放对应平台的整首。
 2. **备用音源文档**：`docs/openmusic-worker.md` + `docs/openmusic-worker.js` —— 可自行部署到 Cloudflare Worker 免费版的 OpenMusic 只读中转（CORS、Range、`/health`，Cookie 只放 Secret），当前不接入主流程、不含任何真实密钥。
+
+---
+
+## ☁️ v8 · 云服务器后端部署（Wispbyte 免费 Python 容器）+ 双人身份与院名同步
+
+1. **`app.py` 容器适配**：监听 `0.0.0.0`，端口依次读 `PORT` → `SERVER_PORT`（Pterodactyl / Wispbyte 自动注入）→ 默认 `5000`；`HOST` 可显式覆盖（不要用容器注入的 `SERVER_IP` 当绑定地址，那通常是不可绑定的内网 IP）。新增 `requirements.txt`（仅 `flask>=3.0,<4.0`）。
+2. **每台设备一个身份（`X-User` 请求头）**：`js/core.js` 为每台设备在 `localStorage`（`yard.device.v1`）存一个稳定 ID，所有 `apiGet/apiPost` 都带上 `X-User`；后端 `slot_of()` 据此分配 A/B——第一台打开小院的设备是 A（小猫），第二台是 B（小狗），同一个浏览器多开标签页算同一个人。这样后端模式下两个人的每日问答互判、五子棋轮流落子、你画我猜画手/猜手才真正成立。
+3. **院名也进后端**：`/api/settings` 新增 `yardTitle`（≤12 字，留空=默认「猫狗的四季小院」），`/api/load` 的 `settings.yardTitle` 返回它；后端模式下门牌改名后另一台设备刷新/轮询就会看到同一个名字（本地模式仍存 `localStorage`）。
+4. **Wispbyte 部署备忘**：Startup 变量 `GIT_ADDRESS=https://github.com/lilanmin101-droid/couple.git`、`BRANCH=main`、`PY_FILE=app.py`、`REQUIREMENTS_FILE=requirements.txt`、Auto Update 开；每次启动会自动 `git pull` + `pip install --prefix .local -r requirements.txt` 后跑 `python app.py`。数据落在 `/home/container/data/yard.db`。免费机每 14 天需登录面板保活。
